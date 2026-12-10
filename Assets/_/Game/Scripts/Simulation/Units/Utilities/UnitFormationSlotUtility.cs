@@ -7,6 +7,42 @@ namespace ModernWarfareRTS.Simulation.Units
     /// </summary>
     public static class UnitFormationSlotUtility
     {
+        /// <summary>
+        /// Рассчитывает размеры построения для заданного количества участников.
+        /// </summary>
+        public static void CalculateDimensions(
+            int memberCount,
+            UnitFormationType formationType,
+            out int columns,
+            out int rows)
+        {
+            int safeMemberCount = math.max(1, memberCount);
+
+            switch (formationType)
+            {
+                case UnitFormationType.Line:
+                    columns = safeMemberCount;
+                    rows = 1;
+                    break;
+
+                case UnitFormationType.Column:
+                    columns = 1;
+                    rows = safeMemberCount;
+                    break;
+
+                default:
+                    columns = math.max(
+                        1,
+                        (int)math.ceil(math.sqrt(safeMemberCount))
+                    );
+
+                    rows = (int)math.ceil(
+                        (float)safeMemberCount / columns
+                    );
+                    break;
+            }
+        }
+
         public static float2 CalculatePosition(
             in UnitFormationGroup group,
             int slotIndex)
