@@ -43,12 +43,15 @@ namespace ModernWarfareRTS.Simulation.Units
             }
         }
 
+        /// <summary>
+        /// Рассчитывает мировую позицию слота относительно текущего центра группы.
+        /// </summary>
         public static float2 CalculatePosition(
             in UnitFormationGroup group,
             int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= group.MemberCount)
-                return group.Destination;
+                return group.CurrentPosition;
 
             int columns = math.max(1, group.Columns);
             int rows = math.max(1, group.Rows);
@@ -94,7 +97,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
             float2 right = new float2(forward.y, -forward.x);
 
-            return group.Destination +
+            return group.CurrentPosition +
                 right * localX +
                 forward * localY;
         }
