@@ -104,21 +104,19 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 float velocityLengthSq = math.lengthsq(velocitySum);
 
-                // При боевом сближении фронт всегда направлен на общую цель.
                 // В обычном движении сохраняем ориентацию по движению участников.
-                if (hasTacticalDestination)
+                // При боевом сближении направление фронта задаёт тактическая система.
+                if (!hasTacticalDestination)
                 {
-                    // Тактическая система уже направила фронт на противника.
-                    // Не меняем его, даже если группе приходится отходить назад.
-                }
-                else if (velocityLengthSq > DIRECTION_EPSILON_SQ)
-                {
-                    group.Forward =
-                        math.normalizesafe(velocitySum, directionToDestination);
-                }
-                else
-                {
-                    group.Forward = directionToDestination;
+                    if (velocityLengthSq > DIRECTION_EPSILON_SQ)
+                    {
+                        group.Forward =
+                            math.normalizesafe(velocitySum, directionToDestination);
+                    }
+                    else
+                    {
+                        group.Forward = directionToDestination;
+                    }
                 }
 
                 float averageSpeed =
