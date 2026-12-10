@@ -122,6 +122,9 @@ namespace ModernWarfareRTS.Simulation.Units
                             slotIndex
                         );
 
+                    // После изменения состава участник должен занять новый слот.
+                    order.HasMoveOrder = 1;
+
                     entityManager.SetComponentData(memberEntity, order);
                 }
 
