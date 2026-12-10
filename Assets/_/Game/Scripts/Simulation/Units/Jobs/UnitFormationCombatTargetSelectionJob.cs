@@ -1,13 +1,13 @@
 using Unity.Burst;
 using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Collections.LowLevel.Unsafe;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Выбирает единую боевую цель для всех участников атакующей формации.
+    /// Выбирает общую цель формации только среди целей, обнаруженных её участниками.
     /// </summary>
     [BurstCompile]
     public partial struct UnitFormationCombatTargetSelectionJob : IJobEntity
@@ -40,22 +40,19 @@ namespace ModernWarfareRTS.Simulation.Units
             bool canAcquireTarget = true;
             int activeMemberCount = 0;
 
-            // Общая цель включается только для группы с приказом Attack.
+            // Общая цель используется только однородной атакующей группой.
             for (int i = 0; i < members.Length; i++)
             {
                 Entity memberEntity = members[i].Value;
 
                 if (!PlayerOrderLookup.HasComponent(memberEntity) ||
                     !TeamLookup.HasComponent(memberEntity) ||
-                    !HealthLookup.HasComponent(memberEntity))
+                    !HealthLookup.HasComponent(memberEntity) ||
+                    HealthLookup[memberEntity].Current <= 0f)
                 {
                     continue;
                 }
 
-                if (HealthLookup[memberEntity].Current <= 0f)
-                    continue;
-
-                UnitPlayerOrder order = PlayerOrderLookup[memberEntity];
                 int memberTeam = TeamLookup[memberEntity].Value;
 
                 if (groupTeam < 0)
@@ -63,8 +60,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 else if (groupTeam != memberTeam)
                     canAcquireTarget = false;
 
-                if (order.OrderType != UnitPlayerOrderType.Attack)
+                if (PlayerOrderLookup[memberEntity].OrderType !=
+                    UnitPlayerOrderType.Attack)
+                {
                     canAcquireTarget = false;
+                }
 
                 activeMemberCount++;
             }
@@ -75,37 +75,37 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
+            bool clearLastKnownPosition = false;
+
+            // Если текущая цель достоверно уничтожена, её память больше не нужна.
+            if (combatState.HasTarget != 0 &&
+                combatState.Target != Entity.Null)
+            {
+                if (HealthLookup.HasComponent(combatState.Target) &&
+                    HealthLookup[combatState.Target].Current <= 0f)
+                {
+                    clearLastKnownPosition = true;
+                }
+                else if (TeamLookup.HasComponent(combatState.Target) &&
+                         TeamLookup[combatState.Target].Value == groupTeam)
+                {
+                    clearLastKnownPosition = true;
+                }
+            }
+
             Entity bestTarget = Entity.Null;
             float2 bestTargetPosition = combatState.LastKnownPosition;
             float bestDistanceSq = float.MaxValue;
 
-            // Сохраняем прежнюю цель, пока она существует и остаётся вражеской.
-            if (combatState.HasTarget != 0 &&
-                IsValidEnemy(combatState.Target, groupTeam))
-            {
-                bestTarget = combatState.Target;
-                bestTargetPosition = PositionLookup[bestTarget].Value;
-                bestDistanceSq = math.distancesq(
-                    group.CurrentPosition,
-                    bestTargetPosition
-                );
-            }
-
-            // Собираем кандидатов из буферов обнаружения всех участников.
+            // Ищем только среди целей, которые сейчас видит хотя бы один участник.
             for (int memberIndex = 0;
                  memberIndex < members.Length;
                  memberIndex++)
             {
                 Entity memberEntity = members[memberIndex].Value;
 
-                if (!PlayerOrderLookup.HasComponent(memberEntity) ||
-                    !TeamLookup.HasComponent(memberEntity) ||
-                    !HealthLookup.HasComponent(memberEntity) ||
-                    HealthLookup[memberEntity].Current <= 0f ||
-                    TeamLookup[memberEntity].Value != groupTeam)
-                {
+                if (!PlayerPlayerIsAliveAndFriendly(memberEntity, groupTeam))
                     continue;
-                }
 
                 if (!DetectedTargetsLookup.HasBuffer(memberEntity))
                     continue;
@@ -141,12 +141,30 @@ namespace ModernWarfareRTS.Simulation.Units
                 }
             }
 
-            combatState.Target = bestTarget;
-            combatState.LastKnownPosition = bestTargetPosition;
-            combatState.HasTarget =
-                bestTarget == Entity.Null ? (byte)0 : (byte)1;
+            if (bestTarget != Entity.Null)
+            {
+                // Контакт подтверждён: обновляем цель и её последнюю известную позицию.
+                combatState.Target = bestTarget;
+                combatState.LastKnownPosition = bestTargetPosition;
+                combatState.HasTarget = 1;
+                combatState.HasLastKnownPosition = 1;
+            }
+            else
+            {
+                // Контакт потерян: цель больше не доступна для стрельбы,
+                // но координаты последнего обнаружения сохраняются.
+                combatState.Target = Entity.Null;
+                combatState.HasTarget = 0;
 
-            // Все живые участники атакующей группы получают одну цель.
+                if (clearLastKnownPosition)
+                {
+                    combatState.LastKnownPosition = float2.zero;
+                    combatState.HasLastKnownPosition = 0;
+                }
+            }
+
+            // Записываем цель всем живым участникам. При потере контакта
+            // Entity.Null немедленно прекращает стрельбу по невидимому врагу.
             for (int i = 0; i < members.Length; i++)
             {
                 Entity memberEntity = members[i].Value;
@@ -164,6 +182,17 @@ namespace ModernWarfareRTS.Simulation.Units
                 currentTarget.Value = bestTarget;
                 CurrentTargetLookup[memberEntity] = currentTarget;
             }
+        }
+
+        private bool PlayerPlayerIsAliveAndFriendly(
+            Entity memberEntity,
+            int groupTeam)
+        {
+            return PlayerOrderLookup.HasComponent(memberEntity) &&
+                   TeamLookup.HasComponent(memberEntity) &&
+                   HealthLookup.HasComponent(memberEntity) &&
+                   HealthLookup[memberEntity].Current > 0f &&
+                   TeamLookup[memberEntity].Value == groupTeam;
         }
 
         private bool IsValidEnemy(Entity target, int groupTeam)
@@ -197,6 +226,10 @@ namespace ModernWarfareRTS.Simulation.Units
             // Для Move и других приказов индивидуальные цели участников не меняем.
             combatState.Target = Entity.Null;
             combatState.LastKnownPosition = float2.zero;
+            combatState.TacticalDestination = float2.zero;
             combatState.HasTarget = 0;
+            combatState.HasLastKnownPosition = 0;
+            combatState.HasTacticalDestination = 0;
         }
     }
+}
