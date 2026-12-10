@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags: []
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - Player
+  - Ground
+  - Decorations
+  - Resources
+  - Buildings
+  - Units
+  - Effects
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: WorldObjects
+    uniqueID: 86438959
+    locked: 0
+  - name: Selection
+    uniqueID: 208511495
+    locked: 0
+  - name: Decorations
+    uniqueID: 2342681453
+    locked: 0
+  - name: Ground
+    uniqueID: 1803455353
+    locked: 0
+  m_RenderingLayers:
+  - Default

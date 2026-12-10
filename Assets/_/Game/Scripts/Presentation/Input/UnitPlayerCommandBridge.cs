@@ -1,0 +1,599 @@
+﻿
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ModernWarfareRTS.Simulation.Units
+{
+    public sealed class UnitPlayerCommandBridge : MonoBehaviour
+    {
+        private const float SELECTION_RADIUS = 1.5f;
+        private const float FORMATION_SPACING = 1.5f;
+        private const float DRAG_THRESHOLD = 8f;
+
+        private EntityManager _entityManager;
+        private EntityQuery _unitQuery;
+        private Camera _camera;
+        private World _world;
+
+        private bool _queryCreated;
+        private bool _isDragging;
+
+        private Vector2 _dragStart;
+        private Vector2 _dragCurrent;
+
+        private void Start()
+        {
+            _camera = Camera.main;
+
+            if (_camera == null)
+            {
+                UnityEngine.Debug.LogError(
+                    "Не найдена основная камера. Назначьте камере тег MainCamera."
+                );
+
+                enabled = false;
+                return;
+            }
+
+            _world = World.DefaultGameObjectInjectionWorld;
+
+            if (_world == null || !_world.IsCreated)
+            {
+                UnityEngine.Debug.LogError("Не найден активный ECS World.");
+
+                enabled = false;
+                return;
+            }
+
+            _entityManager = _world.EntityManager;
+
+            _unitQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<UnitTag>(),
+                ComponentType.ReadOnly<UnitPosition>(),
+                ComponentType.ReadOnly<UnitTeam>(),
+                ComponentType.ReadWrite<UnitPlayerOrder>(),
+                ComponentType.ReadWrite<UnitAttackTargetOrder>()
+            );
+
+            _queryCreated = true;
+        }
+
+        private void Update()
+        {
+            if (Mouse.current == null || !_queryCreated)
+                return;
+
+            HandleSelectionInput();
+
+            if (Mouse.current.rightButton.wasPressedThisFrame)
+            {
+                if (Keyboard.current != null &&
+                    Keyboard.current.fKey.isPressed)
+                {
+                    IssueFocusFireOrder();
+                }
+                else
+                {
+                    IssueMoveOrder();
+                }
+            }
+        }
+
+        private void HandleSelectionInput()
+        {
+            if (Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                _dragStart = Mouse.current.position.ReadValue();
+                _dragCurrent = _dragStart;
+                _isDragging = false;
+            }
+
+            if (Mouse.current.leftButton.isPressed)
+            {
+                _dragCurrent = Mouse.current.position.ReadValue();
+
+                float distance = Vector2.Distance(
+                    _dragStart,
+                    _dragCurrent
+                );
+
+                if (distance >= DRAG_THRESHOLD)
+                    _isDragging = true;
+            }
+
+            if (Mouse.current.leftButton.wasReleasedThisFrame)
+            {
+                _dragCurrent = Mouse.current.position.ReadValue();
+
+                if (_isDragging)
+                    SelectUnitsInRectangle();
+                else
+                    SelectSingleUnit();
+
+                _isDragging = false;
+            }
+        }
+
+        private float2 GetMouseWorldPosition()
+        {
+            Vector2 mousePosition =
+                Mouse.current.position.ReadValue();
+
+            float cameraDistance =
+                Mathf.Abs(_camera.transform.position.z);
+
+            Vector3 screenPosition = new Vector3(
+                mousePosition.x,
+                mousePosition.y,
+                cameraDistance
+            );
+
+            Vector3 worldPosition =
+                _camera.ScreenToWorldPoint(screenPosition);
+
+            return new float2(
+                worldPosition.x,
+                worldPosition.y
+            );
+        }
+
+        private Rect GetSelectionRectangle()
+        {
+            float minX = Mathf.Min(_dragStart.x, _dragCurrent.x);
+            float maxX = Mathf.Max(_dragStart.x, _dragCurrent.x);
+
+            float minY = Mathf.Min(_dragStart.y, _dragCurrent.y);
+            float maxY = Mathf.Max(_dragStart.y, _dragCurrent.y);
+
+            return Rect.MinMaxRect(minX, minY, maxX, maxY);
+        }
+
+        private void SelectSingleUnit()
+        {
+            float2 mousePosition = GetMouseWorldPosition();
+
+            using NativeArray<Entity> entities =
+                _unitQuery.ToEntityArray(Allocator.Temp);
+
+            Entity nearestEntity = Entity.Null;
+
+            float bestDistanceSq =
+                SELECTION_RADIUS * SELECTION_RADIUS;
+
+            ClearSelection(entities);
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+
+                UnitPosition position =
+                    _entityManager.GetComponentData<UnitPosition>(entity);
+
+                float distanceSq = math.distancesq(
+                    mousePosition,
+                    position.Value
+                );
+
+                if (distanceSq < bestDistanceSq)
+                {
+                    bestDistanceSq = distanceSq;
+                    nearestEntity = entity;
+                }
+            }
+
+            if (nearestEntity != Entity.Null)
+                SetSelected(nearestEntity, true);
+        }
+
+        private void SelectUnitsInRectangle()
+        {
+            Rect selectionRect = GetSelectionRectangle();
+
+            using NativeArray<Entity> entities =
+                _unitQuery.ToEntityArray(Allocator.Temp);
+
+            ClearSelection(entities);
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+
+                UnitPosition position =
+                    _entityManager.GetComponentData<UnitPosition>(entity);
+
+                Vector3 worldPosition = new Vector3(
+                    position.Value.x,
+                    position.Value.y,
+                    0f
+                );
+
+                Vector3 screenPosition =
+                    _camera.WorldToScreenPoint(worldPosition);
+
+                if (screenPosition.z < 0f)
+                    continue;
+
+                bool insideRectangle = selectionRect.Contains(
+                    new Vector2(
+                        screenPosition.x,
+                        screenPosition.y
+                    )
+                );
+
+                if (insideRectangle)
+                    SetSelected(entity, true);
+            }
+        }
+
+        private void ClearSelection(NativeArray<Entity> entities)
+        {
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+
+                UnitPlayerOrder order =
+                    _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+                if (order.IsSelected == 0)
+                    continue;
+
+                order.IsSelected = 0;
+
+                _entityManager.SetComponentData(entity, order);
+            }
+        }
+
+        private void SetSelected(Entity entity, bool selected)
+        {
+            UnitPlayerOrder order =
+                _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+            order.IsSelected = selected ? (byte)1 : (byte)0;
+
+            _entityManager.SetComponentData(entity, order);
+        }
+
+        private int GetSelectedTeam(
+            NativeArray<Entity> entities,
+            out bool found)
+        {
+            found = false;
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+
+                UnitPlayerOrder order =
+                    _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+                if (order.IsSelected == 0)
+                    continue;
+
+                found = true;
+
+                return _entityManager
+                    .GetComponentData<UnitTeam>(entity).Value;
+            }
+
+            return -1;
+        }
+
+        private Entity FindEnemyAtMouse(
+            float2 mousePosition,
+            int selectedTeam)
+        {
+            using NativeArray<Entity> entities =
+                _unitQuery.ToEntityArray(Allocator.Temp);
+
+            Entity nearestEnemy = Entity.Null;
+
+            float bestDistanceSq =
+                SELECTION_RADIUS * SELECTION_RADIUS;
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+
+                UnitTeam team =
+                    _entityManager.GetComponentData<UnitTeam>(entity);
+
+                if (team.Value == selectedTeam)
+                    continue;
+
+                UnitHealth health =
+                    _entityManager.GetComponentData<UnitHealth>(entity);
+
+                if (health.Current <= 0f)
+                    continue;
+
+                UnitPosition position =
+                    _entityManager.GetComponentData<UnitPosition>(entity);
+
+                float distanceSq = math.distancesq(
+                    mousePosition,
+                    position.Value
+                );
+
+                if (distanceSq < bestDistanceSq)
+                {
+                    bestDistanceSq = distanceSq;
+                    nearestEnemy = entity;
+                }
+            }
+
+            return nearestEnemy;
+        }
+
+        private void IssueFocusFireOrder()
+        {
+            float2 mousePosition = GetMouseWorldPosition();
+
+            using NativeArray<Entity> entities =
+                _unitQuery.ToEntityArray(Allocator.Temp);
+
+            int selectedTeam = GetSelectedTeam(
+                entities,
+                out bool hasSelection
+            );
+
+            if (!hasSelection)
+                return;
+
+            Entity target = FindEnemyAtMouse(
+                mousePosition,
+                selectedTeam
+            );
+
+            if (target == Entity.Null)
+                return;
+
+            int targetTeam =
+                _entityManager.GetComponentData<UnitTeam>(target).Value;
+
+            int assignedCount = 0;
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+
+                UnitPlayerOrder order =
+                    _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+                if (order.IsSelected == 0)
+                    continue;
+
+                UnitTeam team =
+                    _entityManager.GetComponentData<UnitTeam>(entity);
+
+                if (team.Value == targetTeam)
+                    continue;
+
+                UnitAttackTargetOrder attackOrder =
+                    _entityManager.GetComponentData<UnitAttackTargetOrder>(
+                        entity
+                    );
+
+                attackOrder.Target = target;
+                attackOrder.HasTarget = 1;
+
+                order.OrderType = UnitPlayerOrderType.Attack;
+                order.HasMoveOrder = 0;
+
+                _entityManager.SetComponentData(entity, attackOrder);
+                _entityManager.SetComponentData(entity, order);
+
+                assignedCount++;
+            }
+
+            if (assignedCount > 0)
+            {
+                UnityEngine.Debug.Log(
+                    "Приказ фокусировки огня назначен. Количество юнитов: " +
+                    assignedCount
+                );
+            }
+        }
+
+        private void IssueMoveOrder()
+        {
+            if (Keyboard.current == null)
+                return;
+
+            UnitPlayerOrderType orderType =
+                GetRequestedOrderType();
+
+            float2 destination = GetMouseWorldPosition();
+
+            using NativeArray<Entity> entities =
+                _unitQuery.ToEntityArray(Allocator.Temp);
+
+            int selectedCount = 0;
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                UnitPlayerOrder order =
+                    _entityManager.GetComponentData<UnitPlayerOrder>(
+                        entities[i]
+                    );
+
+                if (order.IsSelected != 0)
+                    selectedCount++;
+            }
+
+            if (selectedCount == 0)
+                return;
+
+            if (orderType == UnitPlayerOrderType.Hold)
+            {
+                for (int i = 0; i < entities.Length; i++)
+                {
+                    Entity entity = entities[i];
+
+                    UnitPlayerOrder order =
+                        _entityManager.GetComponentData<UnitPlayerOrder>(
+                            entity
+                        );
+
+                    if (order.IsSelected == 0)
+                        continue;
+
+                    order.OrderType = UnitPlayerOrderType.Hold;
+                    order.HasMoveOrder = 0;
+
+                    UnitAttackTargetOrder attackOrder =
+                        _entityManager.GetComponentData<UnitAttackTargetOrder>(
+                            entity
+                        );
+
+                    attackOrder.Target = Entity.Null;
+                    attackOrder.HasTarget = 0;
+
+                    _entityManager.SetComponentData(entity, order);
+                    _entityManager.SetComponentData(entity, attackOrder);
+                }
+
+                return;
+            }
+
+            int columns =
+                Mathf.CeilToInt(Mathf.Sqrt(selectedCount));
+
+            int index = 0;
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+
+                UnitPlayerOrder order =
+                    _entityManager.GetComponentData<UnitPlayerOrder>(
+                        entity
+                    );
+
+                if (order.IsSelected == 0)
+                    continue;
+
+                int column = index % columns;
+                int row = index / columns;
+
+                float offsetX =
+                    (column - (columns - 1) * 0.5f) *
+                    FORMATION_SPACING;
+
+                float offsetY =
+                    (row - (columns - 1) * 0.5f) *
+                    FORMATION_SPACING;
+
+                order.Destination =
+                    destination + new float2(offsetX, offsetY);
+
+                order.OrderType = orderType;
+                order.HasMoveOrder = 1;
+
+                UnitAttackTargetOrder attackOrder =
+                    _entityManager.GetComponentData<UnitAttackTargetOrder>(
+                        entity
+                    );
+
+                attackOrder.Target = Entity.Null;
+                attackOrder.HasTarget = 0;
+
+                _entityManager.SetComponentData(entity, order);
+                _entityManager.SetComponentData(entity, attackOrder);
+
+                index++;
+            }
+        }
+
+        private UnitPlayerOrderType GetRequestedOrderType()
+        {
+            if (Keyboard.current.rKey.isPressed)
+                return UnitPlayerOrderType.Retreat;
+
+            if (Keyboard.current.hKey.isPressed)
+                return UnitPlayerOrderType.Hold;
+
+            if (Keyboard.current.aKey.isPressed)
+                return UnitPlayerOrderType.Attack;
+
+            return UnitPlayerOrderType.Move;
+        }
+
+        private void OnGUI()
+        {
+            if (!_isDragging)
+                return;
+
+            Rect selectionRect = GetSelectionRectangle();
+
+            selectionRect.y =
+                Screen.height - selectionRect.yMax;
+
+            Color previousColor = GUI.color;
+
+            GUI.color = new Color(0.2f, 0.8f, 1f, 0.2f);
+
+            GUI.DrawTexture(
+                selectionRect,
+                Texture2D.whiteTexture
+            );
+
+            GUI.color = new Color(0.2f, 0.8f, 1f, 0.9f);
+
+            GUI.DrawTexture(
+                new Rect(
+                    selectionRect.x,
+                    selectionRect.y,
+                    selectionRect.width,
+                    2f
+                ),
+                Texture2D.whiteTexture
+            );
+
+            GUI.DrawTexture(
+                new Rect(
+                    selectionRect.x,
+                    selectionRect.yMax - 2f,
+                    selectionRect.width,
+                    2f
+                ),
+                Texture2D.whiteTexture
+            );
+
+            GUI.DrawTexture(
+                new Rect(
+                    selectionRect.x,
+                    selectionRect.y,
+                    2f,
+                    selectionRect.height
+                ),
+                Texture2D.whiteTexture
+            );
+
+            GUI.DrawTexture(
+                new Rect(
+                    selectionRect.xMax - 2f,
+                    selectionRect.y,
+                    2f,
+                    selectionRect.height
+                ),
+                Texture2D.whiteTexture
+            );
+
+            GUI.color = previousColor;
+        }
+
+        private void OnDestroy()
+        {
+            if (_queryCreated &&
+                _world != null &&
+                _world.IsCreated)
+            {
+                _unitQuery.Dispose();
+                _queryCreated = false;
+            }
+        }
+    }
+}
