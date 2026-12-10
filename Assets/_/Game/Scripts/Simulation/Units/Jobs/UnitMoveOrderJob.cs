@@ -1,4 +1,3 @@
-﻿
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -19,7 +18,7 @@ namespace ModernWarfareRTS.Simulation.Units
             in UnitPosition position,
             in UnitCurrentTarget currentTarget,
             ref UnitPlayerOrder playerOrder,
-            ref UnitMovement movement)
+            ref UnitMovementIntent intent)
         {
             if (playerOrder.HasMoveOrder == 0)
                 return;
@@ -36,27 +35,28 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
-            float2 delta =
-                playerOrder.Destination - position.Value;
-
+            float2 delta = playerOrder.Destination - position.Value;
             float distanceSq = math.lengthsq(delta);
 
             // Завершаем приказ при достижении точки назначения.
             if (distanceSq <= ARRIVAL_DISTANCE * ARRIVAL_DISTANCE)
             {
-                movement.Direction = float2.zero;
+                intent.Direction = float2.zero;
+                intent.Priority = UnitMovementIntent.PriorityPlayerOrder;
                 playerOrder.HasMoveOrder = 0;
 
                 // После отхода юнит удерживает достигнутую позицию.
                 if (playerOrder.OrderType == UnitPlayerOrderType.Retreat)
                 {
                     playerOrder.OrderType = UnitPlayerOrderType.Hold;
+                    intent.Priority = UnitMovementIntent.PriorityHold;
                 }
 
                 return;
             }
 
-            movement.Direction = math.normalizesafe(delta);
+            intent.Direction = math.normalizesafe(delta);
+            intent.Priority = UnitMovementIntent.PriorityPlayerOrder;
         }
     }
 }
