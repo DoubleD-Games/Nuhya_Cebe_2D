@@ -14,7 +14,11 @@ namespace ModernWarfareRTS.Simulation.Units
         [ReadOnly]
         public ComponentLookup<UnitHealth> HealthLookup;
 
+        [ReadOnly]
+        public ComponentLookup<UnitFormationMember> FormationMemberLookup;
+
         public void Execute(
+            Entity entity,
             in UnitPosition position,
             in UnitCurrentTarget currentTarget,
             ref UnitPlayerOrder playerOrder,
@@ -26,8 +30,10 @@ namespace ModernWarfareRTS.Simulation.Units
             Entity target = currentTarget.Value;
 
             // Обычное движение и атака с продвижением уступают
-            // приоритет боевому преследованию.
+            // боевому преследованию только у юнитов вне формаций.
+            // Участники группы продолжают выполнять движение к своим слотам.
             if (playerOrder.OrderType != UnitPlayerOrderType.Retreat &&
+                !FormationMemberLookup.HasComponent(entity) &&
                 target != Entity.Null &&
                 HealthLookup.HasComponent(target) &&
                 HealthLookup[target].Current > 0f)
