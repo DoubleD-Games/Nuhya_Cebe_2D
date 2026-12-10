@@ -2,6 +2,7 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Collections.LowLevel.Unsafe;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
@@ -26,6 +27,7 @@ namespace ModernWarfareRTS.Simulation.Units
         [ReadOnly]
         public ComponentLookup<UnitPlayerOrder> PlayerOrderLookup;
 
+        [NativeDisableParallelForRestriction]
         public ComponentLookup<UnitCurrentTarget> CurrentTargetLookup;
 
         public void Execute(
@@ -69,7 +71,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
             if (!canAcquireTarget || activeMemberCount == 0)
             {
-                ClearGroupTarget(members, ref combatState);
+                ResetGroupTarget(ref combatState);
                 return;
             }
 
@@ -189,26 +191,12 @@ namespace ModernWarfareRTS.Simulation.Units
             return candidate.Version < current.Version;
         }
 
-        private void ClearGroupTarget(
-            DynamicBuffer<UnitFormationMemberElement> members,
+        private static void ResetGroupTarget(
             ref UnitFormationCombatState combatState)
         {
+            // Для Move и других приказов индивидуальные цели участников не меняем.
             combatState.Target = Entity.Null;
             combatState.LastKnownPosition = float2.zero;
             combatState.HasTarget = 0;
-
-            for (int i = 0; i < members.Length; i++)
-            {
-                Entity memberEntity = members[i].Value;
-
-                if (!CurrentTargetLookup.HasComponent(memberEntity))
-                    continue;
-
-                UnitCurrentTarget currentTarget =
-                    CurrentTargetLookup[memberEntity];
-
-                currentTarget.Value = Entity.Null;
-                CurrentTargetLookup[memberEntity] = currentTarget;
-            }
         }
     }
