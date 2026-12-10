@@ -16,7 +16,10 @@ namespace ModernWarfareRTS.Simulation.Units
             UnitMoveOrderJob job = new UnitMoveOrderJob
             {
                 HealthLookup =
-                    SystemAPI.GetComponentLookup<UnitHealth>(true)
+                    SystemAPI.GetComponentLookup<UnitHealth>(true),
+
+                FormationMemberLookup =
+                    SystemAPI.GetComponentLookup<UnitFormationMember>(true)
             };
 
             state.Dependency =
