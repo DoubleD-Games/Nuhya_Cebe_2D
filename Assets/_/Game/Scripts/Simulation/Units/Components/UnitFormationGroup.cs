@@ -13,6 +13,8 @@ namespace ModernWarfareRTS.Simulation.Units
         public float2 Forward;
         public float Spacing;
         public int Columns;
+        public int Rows;
+        public int MemberCount;
         public UnitFormationType FormationType;
     }
 }
