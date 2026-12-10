@@ -8,7 +8,7 @@ namespace ModernWarfareRTS.Simulation.Units
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(UnitMoveOrderSystem))]
+    [UpdateAfter(typeof(UnitFormationSeparationSystem))]
     [UpdateBefore(typeof(UnitAttackSystem))]
     public partial struct UnitMovementIntentResolveSystem : ISystem
     {
@@ -20,8 +20,10 @@ namespace ModernWarfareRTS.Simulation.Units
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            state.Dependency = new UnitMovementIntentResolveJob()
-                .ScheduleParallel(state.Dependency);
+            state.Dependency = new UnitMovementIntentResolveJob
+            {
+                DeltaTime = SystemAPI.Time.DeltaTime
+            }.ScheduleParallel(state.Dependency);
         }
     }
 }
