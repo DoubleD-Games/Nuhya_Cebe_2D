@@ -104,7 +104,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 PositionLookup[combatState.Target].Value;
 
             float2 toTarget = targetPosition - group.CurrentPosition;
-            float distanceSq = math.lengthsq(toTarget);
 
             float2 forward = math.normalizesafe(
                 toTarget,
@@ -119,7 +118,7 @@ namespace ModernWarfareRTS.Simulation.Units
             UnitFormationSlotUtility.CalculateDimensions(
                 members.Length,
                 group.FormationType,
-                out int columns,
+                out _,
                 out int rows
             );
 
