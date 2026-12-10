@@ -108,7 +108,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 // В обычном движении сохраняем ориентацию по движению участников.
                 if (hasTacticalDestination)
                 {
-                    group.Forward = directionToDestination;
+                    // Тактическая система уже направила фронт на противника.
+                    // Не меняем его, даже если группе приходится отходить назад.
                 }
                 else if (velocityLengthSq > DIRECTION_EPSILON_SQ)
                 {
