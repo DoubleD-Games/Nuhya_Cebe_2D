@@ -124,24 +124,31 @@ namespace ModernWarfareRTS.Simulation.Units
             );
 
             float rearwardExtent = 0f;
+            float forwardExtent = 0f;
+            float halfFormationDepth =
+                math.max(0, rows - 1) * 0.5f *
+                math.max(0f, group.Spacing);
 
             switch (group.FormationType)
             {
                 case UnitFormationType.Column:
+                    // Первый ряд колонны находится в центре, остальные позади.
                     rearwardExtent = math.max(0, rows - 1) *
                         math.max(0f, group.Spacing);
                     break;
 
                 case UnitFormationType.Rectangle:
-                    rearwardExtent = math.max(0, rows - 1) *
-                        0.5f * math.max(0f, group.Spacing);
+                    forwardExtent = halfFormationDepth;
+                    rearwardExtent = halfFormationDepth;
                     break;
             }
 
-            // Учитываем короткую дальность оружия и глубину построения:
-            // даже задние ряды должны по возможности оставаться в зоне огня.
+            // Не допускаем, чтобы передний ряд пересекал позицию цели.
+            // Короткая дальность оружия учитывается по заднему ряду.
+            // Если глубина построения больше эффективной дальности,
+            // группа сохраняет безопасную дистанцию передним рядом.
             float desiredCenterDistance = math.max(
-                MINIMUM_STANDOFF_DISTANCE,
+                forwardExtent + MINIMUM_STANDOFF_DISTANCE,
                 minimumWeaponRange - rearwardExtent - STANDOFF_MARGIN
             );
 
