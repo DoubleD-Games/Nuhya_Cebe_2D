@@ -17,7 +17,7 @@ namespace ModernWarfareRTS.Simulation.Units
         {
             state.RequireForUpdate<UnitFormationGroup>();
 
-            _formationQuery = state.GetEntityManager().CreateEntityQuery(
+            _formationQuery = state.EntityManager.CreateEntityQuery(
                 ComponentType.ReadWrite<UnitFormationGroup>(),
                 ComponentType.ReadWrite<UnitFormationMemberElement>()
             );
