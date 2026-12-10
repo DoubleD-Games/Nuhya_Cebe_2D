@@ -1,4 +1,3 @@
-﻿
 using Unity.Collections;
 using Unity.Entities;
 
@@ -9,6 +8,7 @@ namespace ModernWarfareRTS.Simulation.Units
     {
         private EntityQuery _unitsWithoutOrder;
         private EntityQuery _unitsWithoutAttackTargetOrder;
+        private EntityQuery _unitsWithoutMovementIntent;
 
         public void OnCreate(ref SystemState state)
         {
@@ -20,6 +20,11 @@ namespace ModernWarfareRTS.Simulation.Units
             _unitsWithoutAttackTargetOrder = state.GetEntityQuery(
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.Exclude<UnitAttackTargetOrder>()
+            );
+
+            _unitsWithoutMovementIntent = state.GetEntityQuery(
+                ComponentType.ReadOnly<UnitTag>(),
+                ComponentType.Exclude<UnitMovementIntent>()
             );
         }
 
@@ -61,6 +66,21 @@ namespace ModernWarfareRTS.Simulation.Units
                     {
                         Target = Entity.Null,
                         HasTarget = 0
+                    }
+                );
+            }
+
+            using NativeArray<Entity> entitiesWithoutMovementIntent =
+                _unitsWithoutMovementIntent.ToEntityArray(Allocator.Temp);
+
+            for (int i = 0; i < entitiesWithoutMovementIntent.Length; i++)
+            {
+                commandBuffer.AddComponent(
+                    entitiesWithoutMovementIntent[i],
+                    new UnitMovementIntent
+                    {
+                        Direction = Unity.Mathematics.float2.zero,
+                        Priority = UnitMovementIntent.PriorityNone
                     }
                 );
             }
