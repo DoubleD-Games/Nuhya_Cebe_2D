@@ -35,11 +35,8 @@ namespace ModernWarfareRTS.Simulation.Units
             Entity groupEntity,
             ref UnitFormationGroup group)
         {
-            if (group.IsMoving == 0 ||
-                !MembersLookup.HasBuffer(groupEntity))
-            {
+            if (!MembersLookup.HasBuffer(groupEntity))
                 return;
-            }
 
             DynamicBuffer<UnitFormationMemberElement> members =
                 MembersLookup[groupEntity];
@@ -64,6 +61,11 @@ namespace ModernWarfareRTS.Simulation.Units
                     hasTacticalDestination = true;
                 }
             }
+
+            // Даже остановившаяся атакующая группа обновляет позиции слотов,
+            // если её фронт повернулся к новой тактической цели.
+            if (group.IsMoving == 0 && !hasTacticalDestination)
+                return;
 
             float speedSum = 0f;
             float2 velocitySum = float2.zero;
