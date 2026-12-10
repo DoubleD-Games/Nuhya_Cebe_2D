@@ -15,7 +15,11 @@ namespace ModernWarfareRTS.Simulation.Units
         [ReadOnly]
         public ComponentLookup<UnitHealth> HealthLookup;
 
+        [ReadOnly]
+        public ComponentLookup<UnitFormationMember> FormationMemberLookup;
+
         public void Execute(
+            Entity entity,
             in UnitPosition unitPosition,
             in UnitCurrentTarget currentTarget,
             in UnitWeaponStats weaponStats,
@@ -29,6 +33,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 intent.Priority = UnitMovementIntent.PriorityHold;
                 return;
             }
+
+            // Участники формации не преследуют цели поодиночке.
+            // Их движение определяется приказом группы и индивидуальным слотом.
+            if (FormationMemberLookup.HasComponent(entity))
+                return;
 
             Entity target = currentTarget.Value;
 
