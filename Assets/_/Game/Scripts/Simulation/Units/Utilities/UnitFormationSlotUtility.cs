@@ -3,7 +3,7 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Детерминированно рассчитывает локальное и мировое положение слота формации.
+    /// Детерминированно рассчитывает положение слота формации.
     /// </summary>
     public static class UnitFormationSlotUtility
     {
@@ -11,15 +11,11 @@ namespace ModernWarfareRTS.Simulation.Units
             in UnitFormationGroup group,
             int slotIndex)
         {
-            if (slotIndex < 0)
+            if (slotIndex < 0 || slotIndex >= group.MemberCount)
                 return group.Destination;
 
-            int columns = group.FormationType switch
-            {
-                UnitFormationType.Line => math.max(1, group.Columns),
-                UnitFormationType.Column => 1,
-                _ => math.max(1, group.Columns)
-            };
+            int columns = math.max(1, group.Columns);
+            int rows = math.max(1, group.Rows);
 
             int column = slotIndex % columns;
             int row = slotIndex / columns;
@@ -27,25 +23,32 @@ namespace ModernWarfareRTS.Simulation.Units
             float localX;
             float localY;
 
-            if (group.FormationType == UnitFormationType.Line)
+            switch (group.FormationType)
             {
-                localX = (column - (columns - 1) * 0.5f) * group.Spacing;
-                localY = 0f;
-            }
-            else if (group.FormationType == UnitFormationType.Column)
-            {
-                localX = 0f;
-                localY = -row * group.Spacing;
-            }
-            else
-            {
-                int rows = math.max(1, (int)math.ceil(
-                    (slotIndex + 1f) / columns
-                ));
+                case UnitFormationType.Line:
+                    localX = (column - (group.MemberCount - 1) * 0.5f)
+                        * group.Spacing;
+                    localY = 0f;
+                    break;
 
-                int rowLength = columns;
-                localX = (column - (rowLength - 1) * 0.5f) * group.Spacing;
-                localY = ((rows - 1) * 0.5f - row) * group.Spacing;
+                case UnitFormationType.Column:
+                    localX = 0f;
+                    localY = -row * group.Spacing;
+                    break;
+
+                default:
+                    int firstSlotInRow = row * columns;
+                    int membersInRow = math.min(
+                        columns,
+                        group.MemberCount - firstSlotInRow
+                    );
+
+                    localX = (column - (membersInRow - 1) * 0.5f)
+                        * group.Spacing;
+
+                    localY = ((rows - 1) * 0.5f - row)
+                        * group.Spacing;
+                    break;
             }
 
             float2 forward = math.normalizesafe(
