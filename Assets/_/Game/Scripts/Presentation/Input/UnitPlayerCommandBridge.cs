@@ -487,8 +487,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 typeof(UnitFormationGroup)
             );
 
-            DynamicBuffer<UnitFormationMemberElement> groupMembers =
-                _entityManager.AddBuffer<UnitFormationMemberElement>(groupEntity);
+            _entityManager.AddBuffer<UnitFormationMemberElement>(groupEntity);
 
             UnitFormationGroup group = new UnitFormationGroup
             {
@@ -527,10 +526,12 @@ namespace ModernWarfareRTS.Simulation.Units
                 };
 
                 _entityManager.AddComponentData(entity, member);
-                groupMembers.Add(new UnitFormationMemberElement
-                {
-                    Value = entity
-                });
+                _entityManager
+                    .GetBuffer<UnitFormationMemberElement>(groupEntity)
+                    .Add(new UnitFormationMemberElement
+                    {
+                        Value = entity
+                    });
 
                 // На этом этапе индивидуальная точка назначения сохраняется
                 // для совместимости с текущей системой приказов.
