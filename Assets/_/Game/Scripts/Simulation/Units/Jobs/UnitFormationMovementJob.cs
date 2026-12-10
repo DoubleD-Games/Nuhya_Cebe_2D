@@ -130,13 +130,13 @@ namespace ModernWarfareRTS.Simulation.Units
                 UnitPlayerOrder order =
                     PlayerOrderLookup[memberEntity];
 
-                UnitFormationMember member;
                 // Индекс слота хранится на самом юните.
                 // Буфер группы содержит только ссылки на участников.
-                if (!SystemAPIHasFormationMember(memberEntity))
+                if (!FormationMemberLookup.HasComponent(memberEntity))
                     continue;
 
-                member = FormationMemberLookup[memberEntity];
+                UnitFormationMember member =
+                    FormationMemberLookup[memberEntity];
 
                 order.Destination =
                     UnitFormationSlotUtility.CalculatePosition(
@@ -151,10 +151,5 @@ namespace ModernWarfareRTS.Simulation.Units
 
         [ReadOnly]
         public ComponentLookup<UnitFormationMember> FormationMemberLookup;
-
-        private bool SystemAPIHasFormationMember(Entity entity)
-        {
-            return FormationMemberLookup.HasComponent(entity);
-        }
     }
 }
