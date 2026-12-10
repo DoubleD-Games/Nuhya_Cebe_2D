@@ -19,7 +19,10 @@ namespace ModernWarfareRTS.Simulation.Units
                     SystemAPI.GetComponentLookup<UnitPosition>(true),
 
                 HealthLookup =
-                    SystemAPI.GetComponentLookup<UnitHealth>(true)
+                    SystemAPI.GetComponentLookup<UnitHealth>(true),
+
+                FormationMemberLookup =
+                    SystemAPI.GetComponentLookup<UnitFormationMember>(true)
             };
 
             // Параллельно обновляем направление движения каждого юнита.
