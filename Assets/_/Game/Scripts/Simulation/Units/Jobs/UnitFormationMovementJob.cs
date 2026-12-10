@@ -12,6 +12,7 @@ namespace ModernWarfareRTS.Simulation.Units
     public partial struct UnitFormationMovementJob : IJobEntity
     {
         private const float ARRIVAL_DISTANCE = 0.5f;
+        private const float FORMATION_SPEED_FACTOR = 0.75f;
         private const float DIRECTION_EPSILON_SQ = 0.0001f;
 
         [ReadOnly]
@@ -94,7 +95,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     group.Forward = directionToDestination;
                 }
 
-                float averageSpeed = speedSum / validMemberCount;
+                float averageSpeed =
+                    speedSum / validMemberCount * FORMATION_SPEED_FACTOR;
                 float distance = math.sqrt(distanceSq);
                 float stepDistance = math.min(
                     distance,
