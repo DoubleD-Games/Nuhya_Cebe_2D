@@ -4,7 +4,7 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Хранит общую боевую цель и тактическую точку движения формации.
+    /// Хранит общую боевую цель, последнюю известную позицию и тактическую точку формации.
     /// </summary>
     public struct UnitFormationCombatState : IComponentData
     {
@@ -12,6 +12,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public float2 LastKnownPosition;
         public float2 TacticalDestination;
         public byte HasTarget;
+        public byte HasLastKnownPosition;
         public byte HasTacticalDestination;
     }
 }
