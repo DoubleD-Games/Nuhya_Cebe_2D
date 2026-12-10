@@ -37,6 +37,20 @@ namespace ModernWarfareRTS.Simulation.Units
                 if (!entityManager.Exists(groupEntity))
                     continue;
 
+                // Добавляем состояние коллективной боевой цели новым и старым группам.
+                if (!entityManager.HasComponent<UnitFormationCombatState>(groupEntity))
+                {
+                    entityManager.AddComponentData(
+                        groupEntity,
+                        new UnitFormationCombatState
+                        {
+                            Target = Entity.Null,
+                            LastKnownPosition = float2.zero,
+                            HasTarget = 0
+                        }
+                    );
+                }
+
                 DynamicBuffer<UnitFormationMemberElement> members =
                     entityManager.GetBuffer<UnitFormationMemberElement>(
                         groupEntity
