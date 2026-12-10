@@ -31,7 +31,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public void Execute(
             Entity groupEntity,
             in UnitFormationGroup group,
-            in DynamicBuffer<UnitFormationMemberElement> members,
+            DynamicBuffer<UnitFormationMemberElement> members,
             ref UnitFormationCombatState combatState)
         {
             int groupTeam = -1;
