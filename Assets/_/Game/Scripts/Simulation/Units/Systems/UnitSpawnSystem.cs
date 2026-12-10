@@ -1,4 +1,4 @@
-﻿using Unity.Collections;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -46,6 +46,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitTag),
                     typeof(UnitPosition),
                     typeof(UnitMovement),
+                    typeof(UnitMovementIntent),
                     typeof(UnitDetectionRange),
                     typeof(UnitTeam),
                     typeof(UnitDetectedTarget),
@@ -152,8 +153,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         MaxLifetime = definition.MaxLifetime,
                         MaxTravelDistance = definition.MaxTravelDistance,
 
-                        SpreadAngleDegrees =
-                            definition.SpreadAngleDegrees,
+                        SpreadAngleDegrees = definition.SpreadAngleDegrees,
 
                         ExplosionRadius = definition.ExplosionRadius,
                         FuseDelay = definition.FuseDelay,
