@@ -1,4 +1,3 @@
-﻿
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -21,50 +20,52 @@ namespace ModernWarfareRTS.Simulation.Units
             in UnitCurrentTarget currentTarget,
             in UnitWeaponStats weaponStats,
             in UnitPlayerOrder playerOrder,
-            ref UnitMovement movement)
+            ref UnitMovementIntent intent)
         {
             // При удержании позиции запрещаем преследование.
             if (playerOrder.OrderType == UnitPlayerOrderType.Hold)
             {
-                movement.Direction = float2.zero;
+                intent.Direction = float2.zero;
+                intent.Priority = UnitMovementIntent.PriorityHold;
                 return;
             }
 
             Entity target = currentTarget.Value;
 
-            // Если цель отсутствует, останавливаем юнита.
+            // Если цель отсутствует, боевое поведение не предлагает движение.
             if (target == Entity.Null ||
                 !PositionLookup.HasComponent(target) ||
                 !HealthLookup.HasComponent(target))
             {
-                movement.Direction = float2.zero;
+                intent.Direction = float2.zero;
+                intent.Priority = UnitMovementIntent.PriorityNone;
                 return;
             }
 
             // Не преследуем уничтоженную цель.
             if (HealthLookup[target].Current <= 0f)
             {
-                movement.Direction = float2.zero;
+                intent.Direction = float2.zero;
+                intent.Priority = UnitMovementIntent.PriorityNone;
                 return;
             }
 
             float2 targetPosition = PositionLookup[target].Value;
-
-            float2 direction =
-                targetPosition - unitPosition.Value;
-
+            float2 direction = targetPosition - unitPosition.Value;
             float distanceSq = math.lengthsq(direction);
             float attackRange = math.max(0f, weaponStats.Range);
 
-            // Если цель уже в радиусе стрельбы, останавливаемся.
+            // Если цель уже в радиусе стрельбы, остаёмся на месте.
             if (distanceSq <= attackRange * attackRange)
             {
-                movement.Direction = float2.zero;
+                intent.Direction = float2.zero;
+                intent.Priority = UnitMovementIntent.PriorityCombat;
                 return;
             }
 
-            // Иначе движемся к противнику.
-            movement.Direction = math.normalizesafe(direction);
+            // Иначе предлагаем движение к противнику.
+            intent.Direction = math.normalizesafe(direction);
+            intent.Priority = UnitMovementIntent.PriorityCombat;
         }
     }
 }
