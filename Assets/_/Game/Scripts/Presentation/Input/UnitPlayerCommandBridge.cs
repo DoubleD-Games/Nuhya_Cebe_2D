@@ -20,6 +20,9 @@ namespace ModernWarfareRTS.Simulation.Units
         private bool _queryCreated;
         private bool _isDragging;
 
+        private UnitFormationType _selectedFormationType =
+            UnitFormationType.Rectangle;
+
         private Vector2 _dragStart;
         private Vector2 _dragCurrent;
 
@@ -66,6 +69,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
 
             HandleSelectionInput();
+            HandleFormationTypeInput();
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
             {
@@ -78,6 +82,40 @@ namespace ModernWarfareRTS.Simulation.Units
                 {
                     IssueMoveOrder();
                 }
+            }
+        }
+
+        private void HandleFormationTypeInput()
+        {
+            if (Keyboard.current == null)
+                return;
+
+            if (Keyboard.current.digit1Key.wasPressedThisFrame)
+            {
+                _selectedFormationType = UnitFormationType.Rectangle;
+            }
+            else if (Keyboard.current.digit2Key.wasPressedThisFrame)
+            {
+                _selectedFormationType = UnitFormationType.Line;
+            }
+            else if (Keyboard.current.digit3Key.wasPressedThisFrame)
+            {
+                _selectedFormationType = UnitFormationType.Column;
+            }
+        }
+
+        private string GetFormationTypeName()
+        {
+            switch (_selectedFormationType)
+            {
+                case UnitFormationType.Line:
+                    return "Линия";
+
+                case UnitFormationType.Column:
+                    return "Колонна";
+
+                default:
+                    return "Прямоугольник";
             }
         }
 
@@ -474,12 +512,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 new float2(0f, 1f)
             );
 
-            int columns = Mathf.CeilToInt(
-                Mathf.Sqrt(selectedCount)
-            );
-
-            int rows = Mathf.CeilToInt(
-                (float)selectedCount / columns
+            UnitFormationSlotUtility.CalculateDimensions(
+                selectedCount,
+                _selectedFormationType,
+                out int columns,
+                out int rows
             );
 
             // Создаём отдельную ECS-сущность для нового приказа группы.
@@ -497,7 +534,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 Columns = columns,
                 Rows = rows,
                 MemberCount = selectedCount,
-                FormationType = UnitFormationType.Rectangle
+                FormationType = _selectedFormationType
             };
 
             _entityManager.SetComponentData(groupEntity, group);
@@ -565,6 +602,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 columns +
                 ". Количество рядов: " +
                 rows +
+                ". Тип построения: " +
+                GetFormationTypeName() +
                 "."
             );
         }
@@ -639,6 +678,12 @@ namespace ModernWarfareRTS.Simulation.Units
 
         private void OnGUI()
         {
+            GUI.Label(
+                new Rect(12f, 12f, 420f, 24f),
+                "Формация: " + GetFormationTypeName() +
+                " | 1 — прямоугольник, 2 — линия, 3 — колонна"
+            );
+
             if (!_isDragging)
                 return;
 
