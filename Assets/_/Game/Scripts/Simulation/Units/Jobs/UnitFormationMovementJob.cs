@@ -21,6 +21,12 @@ namespace ModernWarfareRTS.Simulation.Units
         [ReadOnly]
         public ComponentLookup<UnitMovement> MovementLookup;
 
+        [ReadOnly]
+        public ComponentLookup<UnitFormationCombatState> CombatStateLookup;
+
+        [ReadOnly]
+        public ComponentLookup<UnitFormationMember> FormationMemberLookup;
+
         public ComponentLookup<UnitPlayerOrder> PlayerOrderLookup;
 
         public float DeltaTime;
@@ -44,6 +50,21 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
+            float2 movementDestination = group.Destination;
+            bool hasTacticalDestination = false;
+
+            if (CombatStateLookup.HasComponent(groupEntity))
+            {
+                UnitFormationCombatState combatState =
+                    CombatStateLookup[groupEntity];
+
+                if (combatState.HasTacticalDestination != 0)
+                {
+                    movementDestination = combatState.TacticalDestination;
+                    hasTacticalDestination = true;
+                }
+            }
+
             float speedSum = 0f;
             float2 velocitySum = float2.zero;
             int validMemberCount = 0;
@@ -58,9 +79,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     continue;
                 }
 
-                UnitMovement movement =
-                    MovementLookup[memberEntity];
-
+                UnitMovement movement = MovementLookup[memberEntity];
                 float speed = math.max(0f, movement.Speed);
 
                 speedSum += speed;
@@ -72,7 +91,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
 
             float2 toDestination =
-                group.Destination - group.CurrentPosition;
+                movementDestination - group.CurrentPosition;
 
             float distanceSq = math.lengthsq(toDestination);
 
@@ -83,9 +102,13 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 float velocityLengthSq = math.lengthsq(velocitySum);
 
-                // Ориентируем фронт по фактическому движению группы.
-                // Если юниты пока не движутся, сохраняем курс к приказу.
-                if (velocityLengthSq > DIRECTION_EPSILON_SQ)
+                // При боевом сближении фронт всегда направлен на общую цель.
+                // В обычном движении сохраняем ориентацию по движению участников.
+                if (hasTacticalDestination)
+                {
+                    group.Forward = directionToDestination;
+                }
+                else if (velocityLengthSq > DIRECTION_EPSILON_SQ)
                 {
                     group.Forward =
                         math.normalizesafe(velocitySum, directionToDestination);
@@ -97,6 +120,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 float averageSpeed =
                     speedSum / validMemberCount * FORMATION_SPEED_FACTOR;
+
                 float distance = math.sqrt(distanceSq);
                 float stepDistance = math.min(
                     distance,
@@ -108,32 +132,30 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 if (distance - stepDistance <= ARRIVAL_DISTANCE)
                 {
-                    group.CurrentPosition = group.Destination;
+                    group.CurrentPosition = movementDestination;
                     group.IsMoving = 0;
                 }
             }
             else
             {
-                group.CurrentPosition = group.Destination;
+                group.CurrentPosition = movementDestination;
                 group.IsMoving = 0;
             }
 
-            // Пока центр группы движется, каждый участник продолжает
-            // следовать за своим слотом, даже если ранее уже достиг его.
+            // Каждый участник продолжает следовать за своим слотом,
+            // пока центр группы движется к приказу или боевой позиции.
             for (int i = 0; i < members.Length; i++)
             {
                 Entity memberEntity = members[i].Value;
 
-                if (!PlayerOrderLookup.HasComponent(memberEntity))
+                if (!PlayerOrderLookup.HasComponent(memberEntity) ||
+                    !FormationMemberLookup.HasComponent(memberEntity))
+                {
                     continue;
+                }
 
                 UnitPlayerOrder order =
                     PlayerOrderLookup[memberEntity];
-
-                // Индекс слота хранится на самом юните.
-                // Буфер группы содержит только ссылки на участников.
-                if (!FormationMemberLookup.HasComponent(memberEntity))
-                    continue;
 
                 UnitFormationMember member =
                     FormationMemberLookup[memberEntity];
@@ -148,8 +170,5 @@ namespace ModernWarfareRTS.Simulation.Units
                 PlayerOrderLookup[memberEntity] = order;
             }
         }
-
-        [ReadOnly]
-        public ComponentLookup<UnitFormationMember> FormationMemberLookup;
     }
 }
