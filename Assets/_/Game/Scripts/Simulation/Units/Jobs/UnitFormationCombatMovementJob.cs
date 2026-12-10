@@ -6,7 +6,7 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Рассчитывает тактическую точку сближения атакующей формации с общей целью.
+    /// Рассчитывает тактическую точку сближения или поиска по последней известной позиции.
     /// </summary>
     [BurstCompile]
     public partial struct UnitFormationCombatMovementJob : IJobEntity
@@ -36,12 +36,7 @@ namespace ModernWarfareRTS.Simulation.Units
             ref UnitFormationGroup group,
             ref UnitFormationCombatState combatState)
         {
-            if (combatState.HasTarget == 0 ||
-                combatState.Target == Entity.Null ||
-                !PositionLookup.HasComponent(combatState.Target) ||
-                !HealthLookup.HasComponent(combatState.Target) ||
-                HealthLookup[combatState.Target].Current <= 0f ||
-                !MembersLookup.HasBuffer(groupEntity))
+            if (!MembersLookup.HasBuffer(groupEntity))
             {
                 ReturnToPlayerDestination(ref group, ref combatState);
                 return;
@@ -56,8 +51,31 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
+            bool hasLiveContact =
+                combatState.HasTarget != 0 &&
+                combatState.Target != Entity.Null &&
+                PositionLookup.HasComponent(combatState.Target) &&
+                HealthLookup.HasComponent(combatState.Target) &&
+                HealthLookup[combatState.Target].Current > 0f;
+
+            bool hasLastKnownPosition =
+                combatState.HasLastKnownPosition != 0;
+
+            if (!hasLiveContact && !hasLastKnownPosition)
+            {
+                ReturnToPlayerDestination(ref group, ref combatState);
+                return;
+            }
+
+            // При потере контакта используем только сохранённые координаты.
+            // Текущая позиция невидимого противника здесь не читается.
+            float2 referencePosition = hasLiveContact
+                ? PositionLookup[combatState.Target].Value
+                : combatState.LastKnownPosition;
+
             float minimumWeaponRange = float.MaxValue;
             int rangedMemberCount = 0;
+            int activeMemberCount = 0;
             bool allMembersAttack = true;
 
             for (int i = 0; i < members.Length; i++)
@@ -70,6 +88,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 {
                     continue;
                 }
+
+                activeMemberCount++;
 
                 if (PlayerOrderLookup[memberEntity].OrderType !=
                     UnitPlayerOrderType.Attack)
@@ -94,19 +114,19 @@ namespace ModernWarfareRTS.Simulation.Units
                 rangedMemberCount++;
             }
 
-            if (!allMembersAttack || rangedMemberCount == 0)
+            if (!allMembersAttack ||
+                activeMemberCount == 0 ||
+                rangedMemberCount == 0)
             {
                 ReturnToPlayerDestination(ref group, ref combatState);
                 return;
             }
 
-            float2 targetPosition =
-                PositionLookup[combatState.Target].Value;
-
-            float2 toTarget = targetPosition - group.CurrentPosition;
+            float2 toReference =
+                referencePosition - group.CurrentPosition;
 
             float2 forward = math.normalizesafe(
-                toTarget,
+                toReference,
                 group.Forward
             );
 
@@ -142,24 +162,21 @@ namespace ModernWarfareRTS.Simulation.Units
                     break;
             }
 
-            // Не допускаем, чтобы передний ряд пересекал позицию цели.
-            // Короткая дальность оружия учитывается по заднему ряду.
-            // Если глубина построения больше эффективной дальности,
-            // группа сохраняет безопасную дистанцию передним рядом.
+            // Сохраняем безопасную дистанцию переднего ряда и учитываем дальность
+            // оружия заднего ряда, насколько это позволяет геометрия построения.
             float desiredCenterDistance = math.max(
                 forwardExtent + MINIMUM_STANDOFF_DISTANCE,
                 minimumWeaponRange - rearwardExtent - STANDOFF_MARGIN
             );
 
-            float2 tacticalDestination =
-                targetPosition - forward * desiredCenterDistance;
+            combatState.TacticalDestination =
+                referencePosition - forward * desiredCenterDistance;
 
-            combatState.TacticalDestination = tacticalDestination;
             combatState.HasTacticalDestination = 1;
 
             float tacticalDistanceSq = math.distancesq(
                 group.CurrentPosition,
-                tacticalDestination
+                combatState.TacticalDestination
             );
 
             group.IsMoving = tacticalDistanceSq >
