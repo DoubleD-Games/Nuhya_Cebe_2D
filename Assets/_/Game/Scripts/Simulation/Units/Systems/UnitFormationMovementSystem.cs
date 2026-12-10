@@ -28,11 +28,14 @@ namespace ModernWarfareRTS.Simulation.Units
                 MovementLookup =
                     SystemAPI.GetComponentLookup<UnitMovement>(true),
 
-                PlayerOrderLookup =
-                    SystemAPI.GetComponentLookup<UnitPlayerOrder>(false),
+                CombatStateLookup =
+                    SystemAPI.GetComponentLookup<UnitFormationCombatState>(true),
 
                 FormationMemberLookup =
                     SystemAPI.GetComponentLookup<UnitFormationMember>(true),
+
+                PlayerOrderLookup =
+                    SystemAPI.GetComponentLookup<UnitPlayerOrder>(false),
 
                 DeltaTime = SystemAPI.Time.DeltaTime
             };
