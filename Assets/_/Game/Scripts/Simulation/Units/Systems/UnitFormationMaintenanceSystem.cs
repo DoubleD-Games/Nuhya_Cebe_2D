@@ -87,13 +87,11 @@ namespace ModernWarfareRTS.Simulation.Units
                         groupEntity
                     );
 
-                int columns = math.max(
-                    1,
-                    (int)math.ceil(math.sqrt(members.Length))
-                );
-
-                int rows = (int)math.ceil(
-                    (float)members.Length / columns
+                UnitFormationSlotUtility.CalculateDimensions(
+                    members.Length,
+                    group.FormationType,
+                    out int columns,
+                    out int rows
                 );
 
                 group.MemberCount = members.Length;
