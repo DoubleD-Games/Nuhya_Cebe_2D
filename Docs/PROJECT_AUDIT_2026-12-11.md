@@ -250,3 +250,49 @@ README пока содержит только название репозито�
 4. проверяются Move, Attack, Hold, Retreat и автоматическое преследование в Play Mode.
 
 Только после проверки этого этапа добавлять ECS-сущности групп, членство и стабильные слоты. Формации не должны начинаться с массового изменения существующего `UnitPlayerCommandBridge`.
+
+
+## 11. Первый этап единого разрешения движения
+
+Компонент `UnitMovementIntent` и инфраструктура его обработки добавлены в репозиторий. Это первый шаг рефакторинга перед формациями.
+
+### Новые файлы
+
+- `Assets/_/Game/Scripts/Simulation/Units/Components/UnitMovementIntent.cs`
+- `Assets/_/Game/Scripts/Simulation/Units/Jobs/UnitMovementIntentResetJob.cs`
+- `Assets/_/Game/Scripts/Simulation/Units/Systems/UnitMovementIntentResetSystem.cs`
+- `Assets/_/Game/Scripts/Simulation/Units/Jobs/UnitMovementIntentResolveJob.cs`
+- `Assets/_/Game/Scripts/Simulation/Units/Systems/UnitMovementIntentResolveSystem.cs`
+
+Для новых C# файлов добавлены Unity `.meta` файлы.
+
+### Изменённые файлы
+
+- `Assets/_/Game/Scripts/Simulation/Units/Jobs/UnitCombatSteeringJob.cs`: больше не записывает `UnitMovement.Direction`; записывает боевое намерение в `UnitMovementIntent`.
+- `Assets/_/Game/Scripts/Simulation/Units/Jobs/UnitMoveOrderJob.cs`: записывает намерение приказа игрока, сохраняя правила приоритета боевого преследования и отхода.
+- `Assets/_/Game/Scripts/Simulation/Units/Systems/UnitPlayerOrderSetupSystem.cs`: добавляет `UnitMovementIntent` сущностям, у которых его нет.
+- `Assets/_/Game/Scripts/Simulation/Units/Systems/UnitSpawnSystem.cs`: включает `UnitMovementIntent` в архетип создаваемых юнитов.
+
+### Новый порядок обработки намерений
+
+1. `UnitMovementIntentResetSystem` после выбора цели сбрасывает направление и приоритет намерения.
+2. `UnitCombatSteeringSystem` записывает боевое намерение.
+3. `UnitMoveOrderSystem` при необходимости заменяет его намерением приказа игрока (например, Retreat).
+4. `UnitMovementIntentResolveSystem` после обработки приказа переносит итоговое направление в `UnitMovement.Direction` и выполняется до `UnitAttackSystem`.
+5. `UnitMovementSystem` на следующем шаге симуляции применяет это направление к позиции юнита.
+
+Приоритеты в компоненте сейчас фиксируют происхождение выбранного намерения: None, Combat, PlayerOrder, Hold. Фактическое разрешение текущих конфликтов пока обеспечивается явно заданным порядком систем и сохранёнными условиями в Jobs. Будущая система формаций сможет добавить собственное намерение и отдельные правила приоритета без прямой записи в `UnitMovement`.
+
+### Важные ограничения и проверка
+
+Это первый кодовый этап рефакторинга, а не завершённая система формаций. Пользователь должен подтянуть изменения и проверить:
+- компиляцию Unity Entities 1.3.15;
+- движение без приказа и остановку при отсутствии цели;
+- обычный Move;
+- Attack и автоматическое преследование;
+- Hold;
+- Retreat, включая остановку и переход в Hold по достижении точки;
+- стрельбу и работу снарядов после перемещения resolver-системы перед `UnitAttackSystem`;
+- отсутствие ошибок Job Safety и ECS в Console.
+
+**Статус:** изменения отправлены в GitHub, но ещё не подтверждены компиляцией и Play Mode. До подтверждения не добавлять групповые сущности и формации. При ошибках сначала получить полный текст Unity Console.
