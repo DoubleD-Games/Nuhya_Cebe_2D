@@ -529,12 +529,14 @@ namespace ModernWarfareRTS.Simulation.Units
             UnitFormationGroup group = new UnitFormationGroup
             {
                 Destination = destination,
+                CurrentPosition = center,
                 Forward = forward,
                 Spacing = FORMATION_SPACING,
                 Columns = columns,
                 Rows = rows,
                 MemberCount = selectedCount,
-                FormationType = _selectedFormationType
+                FormationType = _selectedFormationType,
+                IsMoving = 1
             };
 
             _entityManager.SetComponentData(groupEntity, group);
