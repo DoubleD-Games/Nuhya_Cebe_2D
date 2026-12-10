@@ -1,4 +1,3 @@
-﻿
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -371,6 +370,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 if (team.Value == targetTeam)
                     continue;
 
+                DetachFromFormation(entity);
+
                 UnitAttackTargetOrder attackOrder =
                     _entityManager.GetComponentData<UnitAttackTargetOrder>(
                         entity
@@ -411,16 +412,22 @@ namespace ModernWarfareRTS.Simulation.Units
                 _unitQuery.ToEntityArray(Allocator.Temp);
 
             int selectedCount = 0;
+            float2 center = float2.zero;
 
             for (int i = 0; i < entities.Length; i++)
             {
-                UnitPlayerOrder order =
-                    _entityManager.GetComponentData<UnitPlayerOrder>(
-                        entities[i]
-                    );
+                Entity entity = entities[i];
 
-                if (order.IsSelected != 0)
-                    selectedCount++;
+                UnitPlayerOrder order =
+                    _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+                if (order.IsSelected == 0)
+                    continue;
+
+                selectedCount++;
+
+                center += _entityManager
+                    .GetComponentData<UnitPosition>(entity).Value;
             }
 
             if (selectedCount == 0)
@@ -440,6 +447,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     if (order.IsSelected == 0)
                         continue;
 
+                    DetachFromFormation(entity);
+
                     order.OrderType = UnitPlayerOrderType.Hold;
                     order.HasMoveOrder = 0;
 
@@ -458,10 +467,40 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
-            int columns =
-                Mathf.CeilToInt(Mathf.Sqrt(selectedCount));
+            center /= selectedCount;
 
-            int index = 0;
+            float2 forward = math.normalizesafe(
+                destination - center,
+                new float2(0f, 1f)
+            );
+
+            int columns = Mathf.CeilToInt(
+                Mathf.Sqrt(selectedCount)
+            );
+
+            int rows = Mathf.CeilToInt(
+                (float)selectedCount / columns
+            );
+
+            // Создаём отдельную ECS-сущность для нового приказа группы.
+            Entity groupEntity = _entityManager.CreateEntity(
+                typeof(UnitFormationGroup)
+            );
+
+            UnitFormationGroup group = new UnitFormationGroup
+            {
+                Destination = destination,
+                Forward = forward,
+                Spacing = FORMATION_SPACING,
+                Columns = columns,
+                Rows = rows,
+                MemberCount = selectedCount,
+                FormationType = UnitFormationType.Rectangle
+            };
+
+            _entityManager.SetComponentData(groupEntity, group);
+
+            int slotIndex = 0;
 
             for (int i = 0; i < entities.Length; i++)
             {
@@ -475,19 +514,24 @@ namespace ModernWarfareRTS.Simulation.Units
                 if (order.IsSelected == 0)
                     continue;
 
-                int column = index % columns;
-                int row = index / columns;
+                // Повторный приказ освобождает прежний слот.
+                DetachFromFormation(entity);
 
-                float offsetX =
-                    (column - (columns - 1) * 0.5f) *
-                    FORMATION_SPACING;
+                UnitFormationMember member = new UnitFormationMember
+                {
+                    Group = groupEntity,
+                    SlotIndex = slotIndex
+                };
 
-                float offsetY =
-                    (row - (columns - 1) * 0.5f) *
-                    FORMATION_SPACING;
+                _entityManager.AddComponentData(entity, member);
 
+                // На этом этапе индивидуальная точка назначения сохраняется
+                // для совместимости с текущей системой приказов.
                 order.Destination =
-                    destination + new float2(offsetX, offsetY);
+                    UnitFormationSlotUtility.CalculatePosition(
+                        group,
+                        slotIndex
+                    );
 
                 order.OrderType = orderType;
                 order.HasMoveOrder = 1;
@@ -503,8 +547,49 @@ namespace ModernWarfareRTS.Simulation.Units
                 _entityManager.SetComponentData(entity, order);
                 _entityManager.SetComponentData(entity, attackOrder);
 
-                index++;
+                slotIndex++;
             }
+
+            UnityEngine.Debug.Log(
+                "Создана группа юнитов. Участников: " +
+                selectedCount +
+                ". Количество колонок: " +
+                columns +
+                ". Количество рядов: " +
+                rows +
+                "."
+            );
+        }
+
+        private void DetachFromFormation(Entity entity)
+        {
+            if (!_entityManager.HasComponent<UnitFormationMember>(entity))
+                return;
+
+            UnitFormationMember member =
+                _entityManager.GetComponentData<UnitFormationMember>(entity);
+
+            if (_entityManager.Exists(member.Group) &&
+                _entityManager.HasComponent<UnitFormationGroup>(member.Group))
+            {
+                UnitFormationGroup group =
+                    _entityManager.GetComponentData<UnitFormationGroup>(
+                        member.Group
+                    );
+
+                group.MemberCount = math.max(0, group.MemberCount - 1);
+
+                if (group.MemberCount == 0)
+                {
+                    _entityManager.DestroyEntity(member.Group);
+                }
+                else
+                {
+                    _entityManager.SetComponentData(member.Group, group);
+                }
+            }
+
+            _entityManager.RemoveComponent<UnitFormationMember>(entity);
         }
 
         private UnitPlayerOrderType GetRequestedOrderType()
