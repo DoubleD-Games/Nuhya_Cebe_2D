@@ -26,7 +26,6 @@ namespace ModernWarfareRTS.Simulation.Units
             RequireForUpdate(_unitQuery);
         }
 
-        [BurstCompile]
         protected override void OnUpdate()
         {
             SpatialGridSystem gridSystem =
