@@ -27,6 +27,8 @@ namespace ModernWarfareRTS.Simulation.Units
         [ReadOnly]
         public ComponentLookup<UnitFormationMember> FormationMemberLookup;
 
+        // Запись безопасна при условии, что каждый юнит принадлежит не более чем одной группе.
+        [NativeDisableParallelForRestriction]
         public ComponentLookup<UnitPlayerOrder> PlayerOrderLookup;
 
         public float DeltaTime;
