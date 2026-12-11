@@ -72,7 +72,10 @@ namespace ModernWarfareRTS.Simulation.Units
                 ApplyNonAssaultMode(
                     ref group,
                     ref combatState,
+                    hasLiveContact,
                     hasLiveContact
+                        ? PositionLookup[combatState.Target].Value
+                        : float2.zero
                 );
 
                 return;
@@ -228,7 +231,8 @@ namespace ModernWarfareRTS.Simulation.Units
         private static void ApplyNonAssaultMode(
             ref UnitFormationGroup group,
             ref UnitFormationCombatState combatState,
-            bool hasLiveContact)
+            bool hasLiveContact,
+            float2 liveTargetPosition)
         {
             // Неагрессивные режимы не используют преследование и маршрут поиска.
             combatState.TacticalDestination = float2.zero;
@@ -272,9 +276,8 @@ namespace ModernWarfareRTS.Simulation.Units
             if (hasLiveContact &&
                 group.TacticalMode != UnitFormationTacticalMode.HoldPosition)
             {
-                float2 toTarget = combatState.Target == Entity.Null
-                    ? float2.zero
-                    : toTargetPosition(ref group, ref combatState);
+                float2 toTarget =
+                    liveTargetPosition - group.CurrentPosition;
 
                 if (math.lengthsq(toTarget) > DIRECTION_EPSILON_SQ)
                 {
@@ -284,15 +287,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     );
                 }
             }
-        }
-
-        private static float2 toTargetPosition(
-            ref UnitFormationGroup group,
-            ref UnitFormationCombatState combatState)
-        {
-            // LastKnownPosition обновляется только системой обнаружения,
-            // поэтому здесь нет обращения к позиции скрытого противника.
-            return combatState.LastKnownPosition - group.CurrentPosition;
         }
 
         private void UpdateSearch(
