@@ -5,7 +5,7 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Удаляет отсутствующих участников формаций и переназначает слоты.
+    /// Удаляет отсутствующих участников, сортирует роли и переназначает слоты формаций.
     /// Выполняется в начале следующего кадра после playback EndSimulation ECB.
     /// </summary>
     [UpdateInGroup(typeof(InitializationSystemGroup))]
@@ -16,7 +16,6 @@ namespace ModernWarfareRTS.Simulation.Units
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<UnitFormationGroup>();
-
             _formationQuery = state.EntityManager.CreateEntityQuery(
                 ComponentType.ReadWrite<UnitFormationGroup>(),
                 ComponentType.ReadWrite<UnitFormationMemberElement>()
@@ -26,22 +25,18 @@ namespace ModernWarfareRTS.Simulation.Units
         public void OnUpdate(ref SystemState state)
         {
             EntityManager entityManager = state.EntityManager;
-
             using NativeArray<Entity> groups =
                 _formationQuery.ToEntityArray(Allocator.Temp);
 
             for (int groupIndex = 0; groupIndex < groups.Length; groupIndex++)
             {
                 Entity groupEntity = groups[groupIndex];
-
                 if (!entityManager.Exists(groupEntity))
                     continue;
 
-                // Добавляем состояние коллективной боевой цели новым и старым группам.
                 if (!entityManager.HasComponent<UnitFormationCombatState>(groupEntity))
                 {
-                    entityManager.AddComponentData(
-                        groupEntity,
+                    entityManager.AddComponentData(groupEntity,
                         new UnitFormationCombatState
                         {
                             Target = Entity.Null,
@@ -57,37 +52,25 @@ namespace ModernWarfareRTS.Simulation.Units
                             HasTacticalDestination = 0,
                             IsSearching = 0,
                             HasSearchDestination = 0
-                        }
-                    );
+                        });
                 }
 
                 DynamicBuffer<UnitFormationMemberElement> members =
-                    entityManager.GetBuffer<UnitFormationMemberElement>(
-                        groupEntity
-                    );
+                    entityManager.GetBuffer<UnitFormationMemberElement>(groupEntity);
 
                 int memberIndex = 0;
-
                 while (memberIndex < members.Length)
                 {
                     Entity memberEntity = members[memberIndex].Value;
-
                     bool isValid =
                         entityManager.Exists(memberEntity) &&
-                        entityManager.HasComponent<UnitFormationMember>(
-                            memberEntity
-                        ) &&
-                        entityManager.HasComponent<UnitPlayerOrder>(
-                            memberEntity
-                        );
+                        entityManager.HasComponent<UnitFormationMember>(memberEntity) &&
+                        entityManager.HasComponent<UnitPlayerOrder>(memberEntity);
 
                     if (isValid)
                     {
                         UnitFormationMember member =
-                            entityManager.GetComponentData<UnitFormationMember>(
-                                memberEntity
-                            );
-
+                            entityManager.GetComponentData<UnitFormationMember>(memberEntity);
                         isValid = member.Group == groupEntity;
                     }
 
@@ -106,17 +89,14 @@ namespace ModernWarfareRTS.Simulation.Units
                     continue;
                 }
 
+                SortMembersByRole(entityManager, members);
+
                 UnitFormationGroup group =
-                    entityManager.GetComponentData<UnitFormationGroup>(
-                        groupEntity
-                    );
+                    entityManager.GetComponentData<UnitFormationGroup>(groupEntity);
 
                 UnitFormationSlotUtility.CalculateDimensions(
-                    members.Length,
-                    group.FormationType,
-                    out int columns,
-                    out int rows
-                );
+                    members.Length, group.FormationType,
+                    out int columns, out int rows);
 
                 group.MemberCount = members.Length;
                 group.Columns = columns;
@@ -125,35 +105,79 @@ namespace ModernWarfareRTS.Simulation.Units
                 for (int slotIndex = 0; slotIndex < members.Length; slotIndex++)
                 {
                     Entity memberEntity = members[slotIndex].Value;
-
                     UnitFormationMember member =
-                        entityManager.GetComponentData<UnitFormationMember>(
-                            memberEntity
-                        );
+                        entityManager.GetComponentData<UnitFormationMember>(memberEntity);
 
                     member.SlotIndex = slotIndex;
-
                     entityManager.SetComponentData(memberEntity, member);
 
                     UnitPlayerOrder order =
-                        entityManager.GetComponentData<UnitPlayerOrder>(
-                            memberEntity
-                        );
+                        entityManager.GetComponentData<UnitPlayerOrder>(memberEntity);
 
                     order.Destination =
-                        UnitFormationSlotUtility.CalculatePosition(
-                            group,
-                            slotIndex
-                        );
-
-                    // После изменения состава участник должен занять новый слот.
+                        UnitFormationSlotUtility.CalculatePosition(group, slotIndex);
                     order.HasMoveOrder = 1;
-
                     entityManager.SetComponentData(memberEntity, order);
                 }
 
                 entityManager.SetComponentData(groupEntity, group);
             }
+        }
+
+        private static void SortMembersByRole(
+            EntityManager entityManager,
+            DynamicBuffer<UnitFormationMemberElement> members)
+        {
+            // Сортировка выполняется только при обслуживании состава группы.
+            for (int i = 0; i < members.Length - 1; i++)
+            {
+                int bestIndex = i;
+                Entity bestEntity = members[i].Value;
+                int bestPriority = GetMemberPriority(entityManager, bestEntity);
+
+                for (int j = i + 1; j < members.Length; j++)
+                {
+                    Entity candidate = members[j].Value;
+                    int candidatePriority = GetMemberPriority(entityManager, candidate);
+
+                    bool better = candidatePriority < bestPriority;
+                    bool tieWins = candidatePriority == bestPriority &&
+                        IsEntityBefore(candidate, bestEntity);
+
+                    if (!better && !tieWins)
+                        continue;
+
+                    bestIndex = j;
+                    bestEntity = candidate;
+                    bestPriority = candidatePriority;
+                }
+
+                if (bestIndex == i)
+                    continue;
+
+                UnitFormationMemberElement temp = members[i];
+                members[i] = members[bestIndex];
+                members[bestIndex] = temp;
+            }
+        }
+
+        private static int GetMemberPriority(
+            EntityManager entityManager,
+            Entity memberEntity)
+        {
+            if (!entityManager.HasComponent<UnitRoleComponent>(memberEntity))
+                return UnitRoleUtility.GetFormationPriority(UnitRole.Support);
+
+            UnitRole role =
+                entityManager.GetComponentData<UnitRoleComponent>(memberEntity).Value;
+            return UnitRoleUtility.GetFormationPriority(role);
+        }
+
+        private static bool IsEntityBefore(Entity left, Entity right)
+        {
+            if (left.Index != right.Index)
+                return left.Index < right.Index;
+            return left.Version < right.Version;
         }
     }
 }
