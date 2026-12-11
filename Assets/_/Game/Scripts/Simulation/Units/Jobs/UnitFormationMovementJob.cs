@@ -50,6 +50,12 @@ namespace ModernWarfareRTS.Simulation.Units
             float2 movementDestination = group.Destination;
             bool hasTacticalDestination = false;
 
+            if (group.TacticalMode == UnitFormationTacticalMode.Defend ||
+                group.TacticalMode == UnitFormationTacticalMode.HoldPosition)
+            {
+                movementDestination = group.CurrentPosition;
+            }
+
             if (group.TacticalMode == UnitFormationTacticalMode.Assault &&
                 CombatStateLookup.HasComponent(groupEntity))
             {
