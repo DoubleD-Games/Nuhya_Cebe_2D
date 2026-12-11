@@ -36,7 +36,8 @@ namespace ModernWarfareRTS.Simulation.Units
             DynamicBuffer<UnitFormationMemberElement> members,
             ref UnitFormationCombatState combatState)
         {
-            int groupTeam = -1;
+            int groupTeam = 0;
+            bool hasGroupTeam = false;
             bool canAcquireTarget = true;
             int activeMemberCount = 0;
 
@@ -55,10 +56,15 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 int memberTeam = TeamLookup[memberEntity].Value;
 
-                if (groupTeam < 0)
+                if (!hasGroupTeam)
+                {
                     groupTeam = memberTeam;
+                    hasGroupTeam = true;
+                }
                 else if (groupTeam != memberTeam)
+                {
                     canAcquireTarget = false;
+                }
 
                 if (PlayerOrderLookup[memberEntity].OrderType !=
                     UnitPlayerOrderType.Attack)
@@ -104,7 +110,7 @@ namespace ModernWarfareRTS.Simulation.Units
             {
                 Entity memberEntity = members[memberIndex].Value;
 
-                if (!PlayerPlayerIsAliveAndFriendly(memberEntity, groupTeam))
+                if (!IsAliveFriendlyMember(memberEntity, groupTeam))
                     continue;
 
                 if (!DetectedTargetsLookup.HasBuffer(memberEntity))
@@ -184,7 +190,7 @@ namespace ModernWarfareRTS.Simulation.Units
             }
         }
 
-        private bool PlayerPlayerIsAliveAndFriendly(
+        private bool IsAliveFriendlyMember(
             Entity memberEntity,
             int groupTeam)
         {
