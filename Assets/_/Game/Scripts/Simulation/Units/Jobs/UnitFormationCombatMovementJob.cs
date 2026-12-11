@@ -67,6 +67,17 @@ namespace ModernWarfareRTS.Simulation.Units
                 HealthLookup.HasComponent(combatState.Target) &&
                 HealthLookup[combatState.Target].Current > 0f;
 
+            if (group.TacticalMode != UnitFormationTacticalMode.Assault)
+            {
+                ApplyNonAssaultMode(
+                    ref group,
+                    ref combatState,
+                    hasLiveContact
+                );
+
+                return;
+            }
+
             bool hasLastKnownPosition =
                 combatState.HasLastKnownPosition != 0;
 
@@ -212,6 +223,76 @@ namespace ModernWarfareRTS.Simulation.Units
                 ARRIVAL_DISTANCE * ARRIVAL_DISTANCE
                 ? (byte)1
                 : (byte)0;
+        }
+
+        private static void ApplyNonAssaultMode(
+            ref UnitFormationGroup group,
+            ref UnitFormationCombatState combatState,
+            bool hasLiveContact)
+        {
+            // Неагрессивные режимы не используют преследование и маршрут поиска.
+            combatState.TacticalDestination = float2.zero;
+            combatState.HasTacticalDestination = 0;
+            combatState.SearchElapsed = 0f;
+            combatState.SearchRadius = 0f;
+            combatState.SearchWaypointIndex = 0;
+            combatState.SearchDestination = float2.zero;
+            combatState.IsSearching = 0;
+            combatState.HasSearchDestination = 0;
+
+            if (!hasLiveContact)
+            {
+                combatState.Target = Entity.Null;
+                combatState.LastKnownTarget = Entity.Null;
+                combatState.LastKnownPosition = float2.zero;
+                combatState.HasTarget = 0;
+                combatState.HasLastKnownPosition = 0;
+            }
+
+            // Оборона и удержание не перемещают центр группы.
+            // Отход следует к точке, которую игрок задал обычным приказом.
+            if (group.TacticalMode == UnitFormationTacticalMode.Withdraw)
+            {
+                float distanceSq = math.distancesq(
+                    group.CurrentPosition,
+                    group.Destination
+                );
+
+                group.IsMoving = distanceSq > ARRIVAL_DISTANCE * ARRIVAL_DISTANCE
+                    ? (byte)1
+                    : (byte)0;
+            }
+            else
+            {
+                group.IsMoving = 0;
+            }
+
+            // В обороне и при организованном отходе фронт может быть направлен
+            // на видимую угрозу. При удержании направление остаётся неизменным.
+            if (hasLiveContact &&
+                group.TacticalMode != UnitFormationTacticalMode.HoldPosition)
+            {
+                float2 toTarget = combatState.Target == Entity.Null
+                    ? float2.zero
+                    : toTargetPosition(ref group, ref combatState);
+
+                if (math.lengthsq(toTarget) > DIRECTION_EPSILON_SQ)
+                {
+                    group.Forward = math.normalizesafe(
+                        toTarget,
+                        group.Forward
+                    );
+                }
+            }
+        }
+
+        private static float2 toTargetPosition(
+            ref UnitFormationGroup group,
+            ref UnitFormationCombatState combatState)
+        {
+            // LastKnownPosition обновляется только системой обнаружения,
+            // поэтому здесь нет обращения к позиции скрытого противника.
+            return combatState.LastKnownPosition - group.CurrentPosition;
         }
 
         private void UpdateSearch(
