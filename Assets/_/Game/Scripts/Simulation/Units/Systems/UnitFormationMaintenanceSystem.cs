@@ -128,37 +128,77 @@ namespace ModernWarfareRTS.Simulation.Units
             EntityManager entityManager,
             DynamicBuffer<UnitFormationMemberElement> members)
         {
-            // Сортировка выполняется только при обслуживании состава группы.
-            for (int i = 0; i < members.Length - 1; i++)
+            // Пирамидальная сортировка ограничивает стоимость O(n log n).
+            int count = members.Length;
+
+            for (int start = count / 2 - 1; start >= 0; start--)
+                SiftDown(entityManager, members, start, count);
+
+            for (int end = count - 1; end > 0; end--)
             {
-                int bestIndex = i;
-                Entity bestEntity = members[i].Value;
-                int bestPriority = GetMemberPriority(entityManager, bestEntity);
+                UnitFormationMemberElement temp = members[0];
+                members[0] = members[end];
+                members[end] = temp;
 
-                for (int j = i + 1; j < members.Length; j++)
+                SiftDown(entityManager, members, 0, end);
+            }
+        }
+
+        private static void SiftDown(
+            EntityManager entityManager,
+            DynamicBuffer<UnitFormationMemberElement> members,
+            int root,
+            int endExclusive)
+        {
+            while (true)
+            {
+                int child = root * 2 + 1;
+
+                if (child >= endExclusive)
+                    return;
+
+                if (child + 1 < endExclusive &&
+                    CompareMembers(
+                        entityManager,
+                        members[child].Value,
+                        members[child + 1].Value
+                    ) < 0)
                 {
-                    Entity candidate = members[j].Value;
-                    int candidatePriority = GetMemberPriority(entityManager, candidate);
-
-                    bool better = candidatePriority < bestPriority;
-                    bool tieWins = candidatePriority == bestPriority &&
-                        IsEntityBefore(candidate, bestEntity);
-
-                    if (!better && !tieWins)
-                        continue;
-
-                    bestIndex = j;
-                    bestEntity = candidate;
-                    bestPriority = candidatePriority;
+                    child++;
                 }
 
-                if (bestIndex == i)
-                    continue;
+                if (CompareMembers(
+                    entityManager,
+                    members[root].Value,
+                    members[child].Value
+                ) >= 0)
+                {
+                    return;
+                }
 
-                UnitFormationMemberElement temp = members[i];
-                members[i] = members[bestIndex];
-                members[bestIndex] = temp;
+                UnitFormationMemberElement temp = members[root];
+                members[root] = members[child];
+                members[child] = temp;
+
+                root = child;
             }
+        }
+
+        private static int CompareMembers(
+            EntityManager entityManager,
+            Entity left,
+            Entity right)
+        {
+            int leftPriority = GetMemberPriority(entityManager, left);
+            int rightPriority = GetMemberPriority(entityManager, right);
+
+            if (leftPriority != rightPriority)
+                return leftPriority.CompareTo(rightPriority);
+
+            if (left.Index != right.Index)
+                return left.Index.CompareTo(right.Index);
+
+            return left.Version.CompareTo(right.Version);
         }
 
         private static int GetMemberPriority(
@@ -170,14 +210,8 @@ namespace ModernWarfareRTS.Simulation.Units
 
             UnitRole role =
                 entityManager.GetComponentData<UnitRoleComponent>(memberEntity).Value;
-            return UnitRoleUtility.GetFormationPriority(role);
-        }
 
-        private static bool IsEntityBefore(Entity left, Entity right)
-        {
-            if (left.Index != right.Index)
-                return left.Index < right.Index;
-            return left.Version < right.Version;
+            return UnitRoleUtility.GetFormationPriority(role);
         }
     }
 }
