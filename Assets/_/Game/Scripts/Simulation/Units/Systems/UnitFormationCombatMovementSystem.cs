@@ -4,7 +4,7 @@ using Unity.Entities;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Обновляет тактическую точку движения атакующих формаций.
+    /// Обновляет тактическое сближение и поиск атакующих формаций.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
@@ -36,7 +36,12 @@ namespace ModernWarfareRTS.Simulation.Units
                         SystemAPI.GetComponentLookup<UnitPlayerOrder>(true),
 
                     WeaponStatsLookup =
-                        SystemAPI.GetComponentLookup<UnitWeaponStats>(true)
+                        SystemAPI.GetComponentLookup<UnitWeaponStats>(true),
+
+                    DetectionRangeLookup =
+                        SystemAPI.GetComponentLookup<UnitDetectionRange>(true),
+
+                    DeltaTime = SystemAPI.Time.DeltaTime
                 };
 
             state.Dependency = job.ScheduleParallel(state.Dependency);
