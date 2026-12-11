@@ -195,6 +195,10 @@ namespace ModernWarfareRTS.Simulation.Units
                     members,
                     stagingDestination
                 );
+
+                // Поиск мог завершиться в этом же обновлении.
+                if (combatState.HasLastKnownPosition == 0)
+                    return;
             }
 
             combatState.HasTacticalDestination = 1;
