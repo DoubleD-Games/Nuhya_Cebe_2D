@@ -11,13 +11,6 @@ namespace ModernWarfareRTS.Simulation.Units
     public partial struct UnitSpawnSystem : ISystem
     {
         private const int UNIT_COUNT = 50;
-
-        private const float DETECTION_RANGE = 5f;
-
-        private const float UNIT_HEALTH = 100f;
-        private const float WEAPON_RANGE = 4f;
-        private const float WEAPON_RELOAD = 1f;
-
         private const int BLUE_TEAM = 0;
         private const int RED_TEAM = 1;
 
@@ -49,6 +42,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitMovementIntent),
                     typeof(UnitDetectionRange),
                     typeof(UnitTeam),
+                    typeof(UnitRoleComponent),
                     typeof(UnitDetectedTarget),
                     typeof(UnitCurrentTarget),
                     typeof(UnitHealth),
@@ -58,17 +52,12 @@ namespace ModernWarfareRTS.Simulation.Units
                 );
 
             using NativeArray<Entity> entities =
-                entityManager.CreateEntity(
-                    archetype,
-                    UNIT_COUNT,
-                    Allocator.Temp
-                );
+                entityManager.CreateEntity(archetype, UNIT_COUNT, Allocator.Temp);
 
-            int gridWidth =
-                (int)math.ceil(math.sqrt(UNIT_COUNT));
-
+            int gridWidth = (int)math.ceil(math.sqrt(UNIT_COUNT));
             int blueCount = 0;
             int redCount = 0;
+            int[] roleCounts = new int[6];
 
             for (int i = 0; i < UNIT_COUNT; i++)
             {
@@ -80,116 +69,113 @@ namespace ModernWarfareRTS.Simulation.Units
                     (y - (gridWidth - 1) * 0.5f) * 1.25f
                 );
 
-                int team = x < gridWidth / 2
-                    ? BLUE_TEAM
-                    : RED_TEAM;
+                int team = x < gridWidth / 2 ? BLUE_TEAM : RED_TEAM;
 
-                if (team == BLUE_TEAM)
-                    blueCount++;
-                else
-                    redCount++;
+                if (team == BLUE_TEAM) blueCount++;
+                else redCount++;
 
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitPosition
-                    {
-                        Value = position
-                    }
+                UnitRole role = (UnitRole)(i % 6);
+                roleCounts[(int)role]++;
+
+                GetRoleStats(
+                    role,
+                    out float speed,
+                    out float detectionRange,
+                    out float health,
+                    out float weaponRange,
+                    out float damageMultiplier,
+                    out float reloadTime
                 );
 
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitMovement
-                    {
-                        Direction = new float2(1f, 0f),
-                        Speed = 2f
-                    }
-                );
-
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitDetectionRange
-                    {
-                        Radius = DETECTION_RANGE
-                    }
-                );
-
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitTeam
-                    {
-                        Value = team
-                    }
-                );
-
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitCurrentTarget
-                    {
-                        Value = Entity.Null
-                    }
-                );
-
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitHealth
-                    {
-                        Current = UNIT_HEALTH,
-                        Max = UNIT_HEALTH
-                    }
-                );
-
-                entityManager.SetComponentData(
-                    entities[i],
+                entityManager.SetComponentData(entities[i],
+                    new UnitPosition { Value = position });
+                entityManager.SetComponentData(entities[i],
+                    new UnitMovement { Direction = new float2(1f, 0f), Speed = speed });
+                entityManager.SetComponentData(entities[i],
+                    new UnitDetectionRange { Radius = detectionRange });
+                entityManager.SetComponentData(entities[i],
+                    new UnitTeam { Value = team });
+                entityManager.SetComponentData(entities[i],
+                    new UnitRoleComponent { Value = role });
+                entityManager.SetComponentData(entities[i],
+                    new UnitCurrentTarget { Value = Entity.Null });
+                entityManager.SetComponentData(entities[i],
+                    new UnitHealth { Current = health, Max = health });
+                entityManager.SetComponentData(entities[i],
                     new UnitWeaponStats
                     {
-                        Damage = definition.Damage,
-                        Range = WEAPON_RANGE,
-                        ReloadTime = WEAPON_RELOAD,
+                        Damage = definition.Damage * damageMultiplier,
+                        Range = weaponRange,
+                        ReloadTime = reloadTime,
                         ProjectileSpeed = definition.Speed,
-
                         ProjectileType = definition.Type,
-
                         MaxLifetime = definition.MaxLifetime,
                         MaxTravelDistance = definition.MaxTravelDistance,
-
                         SpreadAngleDegrees = definition.SpreadAngleDegrees,
-
                         ExplosionRadius = definition.ExplosionRadius,
                         FuseDelay = definition.FuseDelay,
-
                         GravityScale = definition.GravityScale
-                    }
-                );
-
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitWeaponCooldown
-                    {
-                        Remaining = 0f
-                    }
-                );
-
-                entityManager.SetComponentData(
-                    entities[i],
-                    new UnitShotSequence
-                    {
-                        Value = 0
-                    }
-                );
+                    });
+                entityManager.SetComponentData(entities[i],
+                    new UnitWeaponCooldown { Remaining = 0f });
+                entityManager.SetComponentData(entities[i],
+                    new UnitShotSequence { Value = 0 });
             }
 
             _hasSpawned = true;
 
             UnityEngine.Debug.Log(
                 $"Создано юнитов: {UNIT_COUNT}. " +
-                $"Синяя команда: {blueCount}. " +
-                $"Красная команда: {redCount}. " +
-                $"Тип боеприпаса: {definition.Type}. " +
-                $"Урон: {definition.Damage}. " +
-                $"Скорость снаряда: {definition.Speed}. " +
-                $"Разброс: {definition.SpreadAngleDegrees} градусов."
+                $"Синяя команда: {blueCount}. Красная команда: {redCount}. " +
+                $"Танки: {roleCounts[(int)UnitRole.Armor]}. " +
+                $"Пехота: {roleCounts[(int)UnitRole.Infantry]}. " +
+                $"БМП: {roleCounts[(int)UnitRole.InfantryFightingVehicle]}. " +
+                $"Разведка: {roleCounts[(int)UnitRole.Recon]}. " +
+                $"Огневая поддержка: {roleCounts[(int)UnitRole.FireSupport]}. " +
+                $"Поддержка: {roleCounts[(int)UnitRole.Support]}."
             );
+        }
+
+        private static void GetRoleStats(
+            UnitRole role,
+            out float speed,
+            out float detectionRange,
+            out float health,
+            out float weaponRange,
+            out float damageMultiplier,
+            out float reloadTime)
+        {
+            switch (role)
+            {
+                case UnitRole.Armor:
+                    speed = 1.5f; detectionRange = 6f; health = 240f;
+                    weaponRange = 6f; damageMultiplier = 2f; reloadTime = 1.8f;
+                    break;
+                case UnitRole.Infantry:
+                    speed = 2f; detectionRange = 5f; health = 100f;
+                    weaponRange = 4f; damageMultiplier = 1f; reloadTime = 1f;
+                    break;
+                case UnitRole.InfantryFightingVehicle:
+                    speed = 2.1f; detectionRange = 6f; health = 160f;
+                    weaponRange = 4.5f; damageMultiplier = 1.4f; reloadTime = 1.1f;
+                    break;
+                case UnitRole.Recon:
+                    speed = 3.2f; detectionRange = 8f; health = 70f;
+                    weaponRange = 3f; damageMultiplier = 0.7f; reloadTime = 0.8f;
+                    break;
+                case UnitRole.FireSupport:
+                    speed = 1.25f; detectionRange = 7f; health = 90f;
+                    weaponRange = 8f; damageMultiplier = 2.5f; reloadTime = 2.5f;
+                    break;
+                case UnitRole.Support:
+                    speed = 1.7f; detectionRange = 5f; health = 120f;
+                    weaponRange = 3.5f; damageMultiplier = 0.8f; reloadTime = 1.4f;
+                    break;
+                default:
+                    speed = 2f; detectionRange = 5f; health = 100f;
+                    weaponRange = 4f; damageMultiplier = 1f; reloadTime = 1f;
+                    break;
+            }
         }
     }
 }
