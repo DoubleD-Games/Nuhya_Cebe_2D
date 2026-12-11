@@ -50,7 +50,8 @@ namespace ModernWarfareRTS.Simulation.Units
             float2 movementDestination = group.Destination;
             bool hasTacticalDestination = false;
 
-            if (CombatStateLookup.HasComponent(groupEntity))
+            if (group.TacticalMode == UnitFormationTacticalMode.Assault &&
+                CombatStateLookup.HasComponent(groupEntity))
             {
                 UnitFormationCombatState combatState =
                     CombatStateLookup[groupEntity];
@@ -106,7 +107,8 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 // В обычном движении сохраняем ориентацию по движению участников.
                 // При боевом сближении направление фронта задаёт тактическая система.
-                if (!hasTacticalDestination)
+                if (!hasTacticalDestination &&
+                    group.TacticalMode == UnitFormationTacticalMode.Assault)
                 {
                     if (velocityLengthSq > DIRECTION_EPSILON_SQ)
                     {
