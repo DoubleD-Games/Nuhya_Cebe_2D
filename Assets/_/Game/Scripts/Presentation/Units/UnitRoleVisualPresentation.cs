@@ -43,6 +43,8 @@ namespace ModernWarfareRTS.Presentation.Units
             new Matrix4x4[ROLE_COUNT * TEAM_COUNT][];
 
         private readonly int[] _counts = new int[ROLE_COUNT * TEAM_COUNT];
+        private readonly Matrix4x4[] _batchMatrices =
+            new Matrix4x4[MAX_BATCH_SIZE];
         private readonly Mesh[] _roleMeshes = new Mesh[ROLE_COUNT];
         private readonly Material[] _teamMaterials = new Material[TEAM_COUNT];
 
@@ -205,13 +207,10 @@ namespace ModernWarfareRTS.Presentation.Units
                             totalCount - offset
                         );
 
-                        Matrix4x4[] batch =
-                            new Matrix4x4[batchCount];
-
                         System.Array.Copy(
                             _matrices[groupIndex],
                             offset,
-                            batch,
+                            _batchMatrices,
                             0,
                             batchCount
                         );
@@ -220,7 +219,7 @@ namespace ModernWarfareRTS.Presentation.Units
                             mesh,
                             0,
                             _teamMaterials[team],
-                            batch,
+                            _batchMatrices,
                             batchCount,
                             null,
                             ShadowCastingMode.Off,
