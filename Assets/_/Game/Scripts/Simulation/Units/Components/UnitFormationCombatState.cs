@@ -9,6 +9,7 @@ namespace ModernWarfareRTS.Simulation.Units
     public struct UnitFormationCombatState : IComponentData
     {
         public Entity Target;
+        public Entity LastKnownTarget;
         public float2 LastKnownPosition;
         public float2 TacticalDestination;
         public byte HasTarget;
