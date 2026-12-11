@@ -109,11 +109,15 @@ namespace ModernWarfareRTS.Presentation.Units
             if (!_queryCreated)
                 return;
 
-            if (Time.unscaledTime < _nextRefreshTime)
-                return;
+            // ECS-позиции обновляем с ограниченной частотой, чтобы не перегружать CPU.
+            if (Time.unscaledTime >= _nextRefreshTime)
+            {
+                _nextRefreshTime = Time.unscaledTime + REFRESH_INTERVAL;
+                CollectInstances();
+            }
 
-            _nextRefreshTime = Time.unscaledTime + REFRESH_INTERVAL;
-            CollectInstances();
+            // Graphics.DrawMeshInstanced нужно вызывать каждый кадр:
+            // команды отрисовки не сохраняются между кадрами.
             DrawInstances();
         }
 
