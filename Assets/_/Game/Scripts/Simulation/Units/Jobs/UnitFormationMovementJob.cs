@@ -65,8 +65,16 @@ namespace ModernWarfareRTS.Simulation.Units
 
             // Даже остановившаяся атакующая группа обновляет позиции слотов,
             // если её фронт повернулся к новой тактической цели.
-            if (group.IsMoving == 0 && !hasTacticalDestination)
+            bool mustRefreshFacing =
+                group.TacticalMode == UnitFormationTacticalMode.Defend ||
+                group.TacticalMode == UnitFormationTacticalMode.Withdraw;
+
+            if (group.IsMoving == 0 &&
+                !hasTacticalDestination &&
+                !mustRefreshFacing)
+            {
                 return;
+            }
 
             float speedSum = 0f;
             float2 velocitySum = float2.zero;
