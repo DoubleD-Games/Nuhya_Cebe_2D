@@ -83,17 +83,21 @@ namespace ModernWarfareRTS.Simulation.Units
 
             bool clearLastKnownPosition = false;
 
-            // Если текущая цель достоверно уничтожена, её память больше не нужна.
-            if (combatState.HasTarget != 0 &&
-                combatState.Target != Entity.Null)
+            // Сохраняем ссылку на последнюю цель даже после потери контакта,
+            // чтобы распознать её уничтожение или удаление из ECS World.
+            if (combatState.HasLastKnownPosition != 0 &&
+                combatState.LastKnownTarget != Entity.Null)
             {
-                if (HealthLookup.HasComponent(combatState.Target) &&
-                    HealthLookup[combatState.Target].Current <= 0f)
+                Entity rememberedTarget = combatState.LastKnownTarget;
+
+                if (!PositionLookup.HasComponent(rememberedTarget) ||
+                    !TeamLookup.HasComponent(rememberedTarget) ||
+                    !HealthLookup.HasComponent(rememberedTarget))
                 {
                     clearLastKnownPosition = true;
                 }
-                else if (TeamLookup.HasComponent(combatState.Target) &&
-                         TeamLookup[combatState.Target].Value == groupTeam)
+                else if (HealthLookup[rememberedTarget].Current <= 0f ||
+                         TeamLookup[rememberedTarget].Value == groupTeam)
                 {
                     clearLastKnownPosition = true;
                 }
@@ -151,6 +155,7 @@ namespace ModernWarfareRTS.Simulation.Units
             {
                 // Контакт подтверждён: обновляем цель и её последнюю известную позицию.
                 combatState.Target = bestTarget;
+                combatState.LastKnownTarget = bestTarget;
                 combatState.LastKnownPosition = bestTargetPosition;
                 combatState.HasTarget = 1;
                 combatState.HasLastKnownPosition = 1;
@@ -164,6 +169,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 if (clearLastKnownPosition)
                 {
+                    combatState.LastKnownTarget = Entity.Null;
                     combatState.LastKnownPosition = float2.zero;
                     combatState.HasLastKnownPosition = 0;
                 }
@@ -231,6 +237,7 @@ namespace ModernWarfareRTS.Simulation.Units
         {
             // Для Move и других приказов индивидуальные цели участников не меняем.
             combatState.Target = Entity.Null;
+            combatState.LastKnownTarget = Entity.Null;
             combatState.LastKnownPosition = float2.zero;
             combatState.TacticalDestination = float2.zero;
             combatState.HasTarget = 0;
