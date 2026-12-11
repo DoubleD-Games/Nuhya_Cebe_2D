@@ -46,7 +46,10 @@ namespace ModernWarfareRTS.Simulation.Units
                         {
                             Target = Entity.Null,
                             LastKnownPosition = float2.zero,
-                            HasTarget = 0
+                            TacticalDestination = float2.zero,
+                            HasTarget = 0,
+                            HasLastKnownPosition = 0,
+                            HasTacticalDestination = 0
                         }
                     );
                 }
