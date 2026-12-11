@@ -160,6 +160,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 combatState.HasTarget = 1;
                 combatState.HasLastKnownPosition = 1;
                 combatState.SearchElapsed = 0f;
+                combatState.SearchRadius = 0f;
                 combatState.SearchWaypointIndex = 0;
                 combatState.SearchDestination = float2.zero;
                 combatState.IsSearching = 0;
@@ -178,6 +179,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     combatState.LastKnownPosition = float2.zero;
                     combatState.HasLastKnownPosition = 0;
                     combatState.SearchElapsed = 0f;
+                    combatState.SearchRadius = 0f;
                     combatState.SearchWaypointIndex = 0;
                     combatState.SearchDestination = float2.zero;
                     combatState.IsSearching = 0;
@@ -252,6 +254,7 @@ namespace ModernWarfareRTS.Simulation.Units
             combatState.TacticalDestination = float2.zero;
             combatState.SearchDestination = float2.zero;
             combatState.SearchElapsed = 0f;
+            combatState.SearchRadius = 0f;
             combatState.SearchWaypointIndex = 0;
             combatState.HasTarget = 0;
             combatState.HasLastKnownPosition = 0;
