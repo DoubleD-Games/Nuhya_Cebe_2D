@@ -45,6 +45,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         new UnitFormationCombatState
                         {
                             Target = Entity.Null,
+                            LastKnownTarget = Entity.Null,
                             LastKnownPosition = float2.zero,
                             TacticalDestination = float2.zero,
                             HasTarget = 0,
