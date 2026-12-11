@@ -6,7 +6,7 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Рассчитывает тактическую точку сближения или поиска по последней известной позиции.
+    /// Рассчитывает сближение с целью и маршрут поиска после потери контакта.
     /// </summary>
     [BurstCompile]
     public partial struct UnitFormationCombatMovementJob : IJobEntity
@@ -15,6 +15,10 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float STANDOFF_MARGIN = 0.25f;
         private const float ARRIVAL_DISTANCE = 0.5f;
         private const float DIRECTION_EPSILON_SQ = 0.0001f;
+        private const float MINIMUM_SEARCH_RADIUS = 1.5f;
+        private const float SEARCH_RADIUS_FACTOR = 0.5f;
+        private const float MAX_SEARCH_DURATION = 18f;
+        private const int SEARCH_WAYPOINT_COUNT = 8;
 
         [ReadOnly]
         public BufferLookup<UnitFormationMemberElement> MembersLookup;
@@ -30,6 +34,11 @@ namespace ModernWarfareRTS.Simulation.Units
 
         [ReadOnly]
         public ComponentLookup<UnitWeaponStats> WeaponStatsLookup;
+
+        [ReadOnly]
+        public ComponentLookup<UnitDetectionRange> DetectionRangeLookup;
+
+        public float DeltaTime;
 
         public void Execute(
             Entity groupEntity,
@@ -67,8 +76,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
-            // При потере контакта используем только сохранённые координаты.
-            // Текущая позиция невидимого противника здесь не читается.
+            // При потере контакта используется только сохранённая позиция.
+            // Актуальная позиция невидимого противника здесь не читается.
             float2 referencePosition = hasLiveContact
                 ? PositionLookup[combatState.Target].Value
                 : combatState.LastKnownPosition;
@@ -169,8 +178,24 @@ namespace ModernWarfareRTS.Simulation.Units
                 minimumWeaponRange - rearwardExtent - STANDOFF_MARGIN
             );
 
-            combatState.TacticalDestination =
+            float2 stagingDestination =
                 referencePosition - forward * desiredCenterDistance;
+
+            if (hasLiveContact)
+            {
+                // Возобновление контакта сбрасывает прогресс поиска.
+                ResetSearchProgress(ref combatState);
+                combatState.TacticalDestination = stagingDestination;
+            }
+            else
+            {
+                UpdateSearch(
+                    ref group,
+                    ref combatState,
+                    members,
+                    stagingDestination
+                );
+            }
 
             combatState.HasTacticalDestination = 1;
 
@@ -185,12 +210,164 @@ namespace ModernWarfareRTS.Simulation.Units
                 : (byte)0;
         }
 
+        private void UpdateSearch(
+            ref UnitFormationGroup group,
+            ref UnitFormationCombatState combatState,
+            DynamicBuffer<UnitFormationMemberElement> members,
+            float2 stagingDestination)
+        {
+            if (combatState.IsSearching == 0)
+            {
+                combatState.TacticalDestination = stagingDestination;
+
+                float distanceToStagingSq = math.distancesq(
+                    group.CurrentPosition,
+                    stagingDestination
+                );
+
+                if (distanceToStagingSq >
+                    ARRIVAL_DISTANCE * ARRIVAL_DISTANCE)
+                {
+                    return;
+                }
+
+                // Поиск начинается только после достижения позиции сближения.
+                combatState.IsSearching = 1;
+                combatState.SearchElapsed = 0f;
+                combatState.SearchWaypointIndex = 0;
+                combatState.SearchRadius = CalculateSearchRadius(members);
+                combatState.SearchDestination =
+                    combatState.LastKnownPosition +
+                    GetSearchOffset(0) * combatState.SearchRadius;
+                combatState.HasSearchDestination = 1;
+            }
+
+            combatState.SearchElapsed += math.max(0f, DeltaTime);
+
+            if (combatState.SearchElapsed >= MAX_SEARCH_DURATION)
+            {
+                CompleteSearch(ref group, ref combatState);
+                return;
+            }
+
+            if (combatState.HasSearchDestination == 0)
+            {
+                combatState.SearchDestination =
+                    combatState.LastKnownPosition +
+                    GetSearchOffset(combatState.SearchWaypointIndex) *
+                    combatState.SearchRadius;
+
+                combatState.HasSearchDestination = 1;
+            }
+
+            float distanceToWaypointSq = math.distancesq(
+                group.CurrentPosition,
+                combatState.SearchDestination
+            );
+
+            if (distanceToWaypointSq <=
+                ARRIVAL_DISTANCE * ARRIVAL_DISTANCE)
+            {
+                combatState.SearchWaypointIndex++;
+
+                if (combatState.SearchWaypointIndex >= SEARCH_WAYPOINT_COUNT)
+                {
+                    CompleteSearch(ref group, ref combatState);
+                    return;
+                }
+
+                combatState.SearchDestination =
+                    combatState.LastKnownPosition +
+                    GetSearchOffset(combatState.SearchWaypointIndex) *
+                    combatState.SearchRadius;
+            }
+
+            combatState.TacticalDestination =
+                combatState.SearchDestination;
+        }
+
+        private float CalculateSearchRadius(
+            DynamicBuffer<UnitFormationMemberElement> members)
+        {
+            float maximumDetectionRadius = 0f;
+
+            for (int i = 0; i < members.Length; i++)
+            {
+                Entity memberEntity = members[i].Value;
+
+                if (!HealthLookupIsAlive(memberEntity) ||
+                    !DetectionRangeLookup.HasComponent(memberEntity))
+                {
+                    continue;
+                }
+
+                maximumDetectionRadius = math.max(
+                    maximumDetectionRadius,
+                    DetectionRangeLookup[memberEntity].Radius
+                );
+            }
+
+            return math.max(
+                MINIMUM_SEARCH_RADIUS,
+                maximumDetectionRadius * SEARCH_RADIUS_FACTOR
+            );
+        }
+
+        private bool HealthLookupIsAlive(Entity entity)
+        {
+            return HealthLookup.HasComponent(entity) &&
+                   HealthLookup[entity].Current > 0f;
+        }
+
+        private static float2 GetSearchOffset(int waypointIndex)
+        {
+            const float diagonal = 0.70710678f;
+
+            switch (waypointIndex)
+            {
+                case 0: return new float2(1f, 0f);
+                case 1: return new float2(diagonal, diagonal);
+                case 2: return new float2(0f, 1f);
+                case 3: return new float2(-diagonal, diagonal);
+                case 4: return new float2(-1f, 0f);
+                case 5: return new float2(-diagonal, -diagonal);
+                case 6: return new float2(0f, -1f);
+                default: return new float2(diagonal, -diagonal);
+            }
+        }
+
+        private static void ResetSearchProgress(
+            ref UnitFormationCombatState combatState)
+        {
+            combatState.SearchElapsed = 0f;
+            combatState.SearchRadius = 0f;
+            combatState.SearchWaypointIndex = 0;
+            combatState.SearchDestination = float2.zero;
+            combatState.IsSearching = 0;
+            combatState.HasSearchDestination = 0;
+        }
+
+        private static void CompleteSearch(
+            ref UnitFormationGroup group,
+            ref UnitFormationCombatState combatState)
+        {
+            // После полного обхода формация забывает контакт и возвращается к приказу.
+            combatState.LastKnownTarget = Entity.Null;
+            combatState.LastKnownPosition = float2.zero;
+            combatState.HasLastKnownPosition = 0;
+
+            ResetSearchProgress(ref combatState);
+            ReturnToPlayerDestination(ref group, ref combatState);
+        }
+
         private static void ReturnToPlayerDestination(
             ref UnitFormationGroup group,
             ref UnitFormationCombatState combatState)
         {
             combatState.TacticalDestination = float2.zero;
             combatState.HasTacticalDestination = 0;
+
+            ResetSearchProgress(ref combatState);
 
             float distanceSq = math.distancesq(
                 group.CurrentPosition,
