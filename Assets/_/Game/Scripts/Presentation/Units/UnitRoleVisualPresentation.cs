@@ -254,6 +254,10 @@ namespace ModernWarfareRTS.Presentation.Units
             material.color = color;
             material.enableInstancing = true;
 
+            // Не отбрасываем обратные грани тактических силуэтов.
+            if (material.HasProperty("_Cull"))
+                material.SetInt("_Cull", (int)CullMode.Off);
+
             if (material.HasProperty("_BaseColor"))
                 material.SetColor("_BaseColor", color);
 
@@ -371,6 +375,20 @@ namespace ModernWarfareRTS.Presentation.Units
                         new Vector2(0.22f, 0.055f),
                         new Vector2(-0.22f, 0.055f));
                     break;
+            }
+
+            // Добавляем обратную сторону каждого треугольника, чтобы силуэты
+            // отображались независимо от направления камеры и отсечения граней.
+            int frontFaceTriangleCount = triangles.Count;
+            for (int i = 0; i < frontFaceTriangleCount; i += 3)
+            {
+                int first = triangles[i];
+                int second = triangles[i + 1];
+                int third = triangles[i + 2];
+
+                triangles.Add(first);
+                triangles.Add(third);
+                triangles.Add(second);
             }
 
             Mesh mesh = new Mesh();
