@@ -48,9 +48,15 @@ namespace ModernWarfareRTS.Simulation.Units
                             LastKnownTarget = Entity.Null,
                             LastKnownPosition = float2.zero,
                             TacticalDestination = float2.zero,
+                            SearchDestination = float2.zero,
+                            SearchElapsed = 0f,
+                            SearchRadius = 0f,
+                            SearchWaypointIndex = 0,
                             HasTarget = 0,
                             HasLastKnownPosition = 0,
-                            HasTacticalDestination = 0
+                            HasTacticalDestination = 0,
+                            IsSearching = 0,
+                            HasSearchDestination = 0
                         }
                     );
                 }
