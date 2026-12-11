@@ -23,6 +23,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public int Rows;
         public int MemberCount;
         public UnitFormationType FormationType;
+        public UnitFormationTacticalMode TacticalMode;
 
         // Единица, пока центр группы движется к конечной точке.
         public byte IsMoving;
