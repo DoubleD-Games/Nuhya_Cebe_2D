@@ -16,6 +16,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public float2 SearchDestination;
 
         public float SearchElapsed;
+        public float SearchRadius;
 
         public int SearchWaypointIndex;
 
