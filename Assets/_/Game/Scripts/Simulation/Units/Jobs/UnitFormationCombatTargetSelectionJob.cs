@@ -159,6 +159,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 combatState.LastKnownPosition = bestTargetPosition;
                 combatState.HasTarget = 1;
                 combatState.HasLastKnownPosition = 1;
+                combatState.SearchElapsed = 0f;
+                combatState.SearchWaypointIndex = 0;
+                combatState.SearchDestination = float2.zero;
+                combatState.IsSearching = 0;
+                combatState.HasSearchDestination = 0;
             }
             else
             {
@@ -172,6 +177,11 @@ namespace ModernWarfareRTS.Simulation.Units
                     combatState.LastKnownTarget = Entity.Null;
                     combatState.LastKnownPosition = float2.zero;
                     combatState.HasLastKnownPosition = 0;
+                    combatState.SearchElapsed = 0f;
+                    combatState.SearchWaypointIndex = 0;
+                    combatState.SearchDestination = float2.zero;
+                    combatState.IsSearching = 0;
+                    combatState.HasSearchDestination = 0;
                 }
             }
 
@@ -240,9 +250,14 @@ namespace ModernWarfareRTS.Simulation.Units
             combatState.LastKnownTarget = Entity.Null;
             combatState.LastKnownPosition = float2.zero;
             combatState.TacticalDestination = float2.zero;
+            combatState.SearchDestination = float2.zero;
+            combatState.SearchElapsed = 0f;
+            combatState.SearchWaypointIndex = 0;
             combatState.HasTarget = 0;
             combatState.HasLastKnownPosition = 0;
             combatState.HasTacticalDestination = 0;
+            combatState.IsSearching = 0;
+            combatState.HasSearchDestination = 0;
         }
     }
 }
