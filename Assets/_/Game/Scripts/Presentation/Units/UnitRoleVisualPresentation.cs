@@ -325,10 +325,10 @@ namespace ModernWarfareRTS.Presentation.Units
                 case UnitRole.Recon:
                     // Разведка: ромб с антенной.
                     AddPolygon(vertices, triangles,
-                        new Vector2(0f, 0.48f),
-                        new Vector2(0.30f, 0f),
+                        new Vector2(-0.30f, 0f),
                         new Vector2(0f, -0.48f),
-                        new Vector2(-0.30f, 0f));
+                        new Vector2(0.30f, 0f),
+                        new Vector2(0f, 0.48f));
                     AddCircle(vertices, triangles, new Vector2(0f, 0f), 0.11f, 10);
                     AddPolygon(vertices, triangles,
                         new Vector2(-0.025f, 0.36f),
