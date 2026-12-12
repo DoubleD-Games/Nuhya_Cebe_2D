@@ -187,12 +187,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 372606464}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c86ed90611672e441b6c87c1efc72922, type: 3}
+  m_Script: {fileID: 11500000, guid: b8f4c2d91a6e47f0a3b5c8d2e9f16470, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  barWidth: 0.8
-  barHeight: 0.08
-  barOffset: 0.65
 --- !u!1 &424520043
 GameObject:
   m_ObjectHideFlags: 0
