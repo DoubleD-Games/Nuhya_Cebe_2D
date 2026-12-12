@@ -100,6 +100,8 @@ namespace ModernWarfareRTS.Presentation.UI
                 ComponentType.ReadOnly<UnitWeaponStats>()
             );
 
+            _queryCreated = true;
+
             _selectionRingMesh = CreateSelectionRingMesh();
             _formationOverlayMesh = new Mesh
             {
@@ -126,8 +128,6 @@ namespace ModernWarfareRTS.Presentation.UI
                 enabled = false;
                 return;
             }
-
-            _queryCreated = true;
 
             UnityEngine.Debug.Log(
                 "Игровые индикаторы выделения и формаций включены."
