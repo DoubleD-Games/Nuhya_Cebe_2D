@@ -65,7 +65,6 @@ LightmapSettings:
     m_Padding: 2
     m_LightmapParameters: {fileID: 0}
     m_LightmapsBakeMode: 1
-    m_TextureCompression: 1
     m_ReflectionCompression: 2
     m_MixedBakeMode: 2
     m_BakeBackend: 1
@@ -86,13 +85,12 @@ LightmapSettings:
     m_PVRCulling: 1
     m_PVRFilteringGaussRadiusDirect: 1
     m_PVRFilteringGaussRadiusIndirect: 1
-    m_PVRFilteringGaussRadiusAO: 1
     m_PVRFilteringAtrousPositionSigmaDirect: 0.5
     m_PVRFilteringAtrousPositionSigmaIndirect: 2
     m_PVRFilteringAtrousPositionSigmaAO: 1
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
-    m_LightProbeSampleCountMultiplier: 4
+    m_LightProbeSampleCountMultiplier: 1
   m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
   m_LightingSettings: {fileID: 0}
 --- !u!196 &4
@@ -148,7 +146,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e0392d5583ee9f4c82b9b484f260f07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Definition: {fileID: 11400000, guid: d0e60cbac6c5db94f97465a2b5fd6b75, type: 2}
+  DefaultBullet: {fileID: 11400000, guid: 5835edf3048566c41a5b28be9a7ef922, type: 2}
+  TankShell: {fileID: 11400000, guid: 7c3436ed672dfb946b17ec09d213dfe5, type: 2}
+  ArtilleryShell: {fileID: 11400000, guid: 309d5185e3b378e4ea5533ff67bed6a1, type: 2}
+  Grenade: {fileID: 11400000, guid: d0e60cbac6c5db94f97465a2b5fd6b75, type: 2}
 --- !u!4 &999027589
 Transform:
   m_ObjectHideFlags: 0
