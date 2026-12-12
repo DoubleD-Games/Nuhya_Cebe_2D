@@ -19,7 +19,7 @@ namespace ModernWarfareRTS.Presentation.Units
         private const int MAX_INSTANCES_PER_FRAME = 4096;
         private const float REFRESH_INTERVAL = 0.033f;
         private const float MOVEMENT_EPSILON_SQ = 0.0001f;
-        private const float DRAW_Z = -0.005f;
+        private const float DRAW_Z = 0.02f;
 
         [Header("Профили по ролям")]
         [Tooltip("Индекс массива соответствует числовому значению UnitRole. Пустая ячейка отключает спрайтовую визуализацию этой роли.")]
