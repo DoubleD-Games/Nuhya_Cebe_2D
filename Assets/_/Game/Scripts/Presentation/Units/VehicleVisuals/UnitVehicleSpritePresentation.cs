@@ -1,0 +1,355 @@
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+using ModernWarfareRTS.Simulation.Units;
+
+namespace ModernWarfareRTS.Presentation.Units
+{
+    /// <summary>
+    /// Отображает корпуса техники направленными спрайтами через GPU Instancing.
+    /// Профили назначаются по временной таблице тактических ролей.
+    /// </summary>
+    public sealed class UnitVehicleSpritePresentation : MonoBehaviour
+    {
+        private const int MAX_BATCH_SIZE = 1023;
+        private const int MAX_INSTANCES_PER_FRAME = 4096;
+        private const float REFRESH_INTERVAL = 0.033f;
+        private const float MOVEMENT_EPSILON_SQ = 0.0001f;
+        private const float DRAW_Z = -0.005f;
+
+        [Header("Профили по ролям")]
+        [Tooltip("Индекс массива соответствует числовому значению UnitRole. Пустая ячейка отключает спрайтовую визуализацию этой роли.")]
+        [SerializeField] private UnitVehicleVisualProfile[] profilesByRole =
+            new UnitVehicleVisualProfile[6];
+
+        [Header("Отображение")]
+        [SerializeField, Min(0.01f)] private float visualScale = 1f;
+        [SerializeField] private bool showDebugMessages = true;
+
+        private readonly Dictionary<Sprite, List<Matrix4x4>> _instancesBySprite =
+            new Dictionary<Sprite, List<Matrix4x4>>();
+
+        private readonly Dictionary<Sprite, Mesh> _meshesBySprite =
+            new Dictionary<Sprite, Mesh>();
+
+        private readonly Dictionary<Texture2D, Material> _materialsByTexture =
+            new Dictionary<Texture2D, Material>();
+
+        private readonly Dictionary<Entity, Vector2> _lastDirections =
+            new Dictionary<Entity, Vector2>();
+
+        private readonly HashSet<Entity> _activeEntities = new HashSet<Entity>();
+        private readonly List<Entity> _entitiesToRemove = new List<Entity>();
+        private readonly Matrix4x4[] _batchMatrices =
+            new Matrix4x4[MAX_BATCH_SIZE];
+
+        private EntityManager _entityManager;
+        private EntityQuery _unitQuery;
+        private World _world;
+        private bool _queryCreated;
+        private bool _capacityWarningShown;
+        private float _nextRefreshTime;
+
+        private void Start()
+        {
+            _world = World.DefaultGameObjectInjectionWorld;
+
+            if (_world == null || !_world.IsCreated)
+            {
+                Debug.LogError("Не найден активный ECS World для визуализации корпусов техники.");
+                enabled = false;
+                return;
+            }
+
+            _entityManager = _world.EntityManager;
+            _unitQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<UnitTag>(),
+                ComponentType.ReadOnly<UnitPosition>(),
+                ComponentType.ReadOnly<UnitMovement>(),
+                ComponentType.ReadOnly<UnitRoleComponent>()
+            );
+
+            _queryCreated = true;
+
+            if (showDebugMessages)
+                Debug.Log("Система направленной визуализации корпусов техники запущена.");
+        }
+
+        private void LateUpdate()
+        {
+            if (!_queryCreated)
+                return;
+
+            if (Time.unscaledTime >= _nextRefreshTime)
+            {
+                _nextRefreshTime = Time.unscaledTime + REFRESH_INTERVAL;
+                CollectInstances();
+            }
+
+            DrawInstances();
+        }
+
+        private void CollectInstances()
+        {
+            foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
+                matrices.Clear();
+
+            _activeEntities.Clear();
+
+            using NativeArray<Entity> entities =
+                _unitQuery.ToEntityArray(Allocator.Temp);
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+                UnitRoleComponent roleComponent =
+                    _entityManager.GetComponentData<UnitRoleComponent>(entity);
+
+                int roleIndex = (int)roleComponent.Value;
+
+                if (profilesByRole == null ||
+                    roleIndex < 0 ||
+                    roleIndex >= profilesByRole.Length)
+                    continue;
+
+                UnitVehicleVisualProfile profile = profilesByRole[roleIndex];
+
+                if (profile == null || !profile.HasBody)
+                    continue;
+
+                _activeEntities.Add(entity);
+
+                UnitMovement movement =
+                    _entityManager.GetComponentData<UnitMovement>(entity);
+
+                Vector2 direction = new Vector2(
+                    movement.Direction.x,
+                    movement.Direction.y
+                );
+
+                if (movement.Speed > 0.001f &&
+                    direction.sqrMagnitude > MOVEMENT_EPSILON_SQ)
+                {
+                    direction.Normalize();
+                    _lastDirections[entity] = direction;
+                }
+                else if (_lastDirections.TryGetValue(entity, out Vector2 savedDirection))
+                {
+                    direction = savedDirection;
+                }
+                else if (direction.sqrMagnitude > MOVEMENT_EPSILON_SQ)
+                {
+                    direction.Normalize();
+                    _lastDirections[entity] = direction;
+                }
+                else
+                {
+                    direction = Vector2.up;
+                    _lastDirections[entity] = direction;
+                }
+
+                Sprite sprite = UnitDirectionalSpriteSelector.GetSprite(
+                    profile.BodyFrames,
+                    direction,
+                    profile.BodyFrameZeroAngle,
+                    profile.BodyFramesClockwise
+                );
+
+                if (sprite == null)
+                    continue;
+
+                if (!_instancesBySprite.TryGetValue(sprite, out List<Matrix4x4> matrices))
+                {
+                    matrices = new List<Matrix4x4>(64);
+                    _instancesBySprite.Add(sprite, matrices);
+                }
+
+                if (matrices.Count >= MAX_INSTANCES_PER_FRAME)
+                {
+                    if (!_capacityWarningShown)
+                    {
+                        _capacityWarningShown = true;
+                        Debug.LogWarning(
+                            "Достигнут лимит экземпляров одного кадра спрайта. " +
+                            "Часть техники не будет отображена."
+                        );
+                    }
+
+                    continue;
+                }
+
+                UnitPosition position =
+                    _entityManager.GetComponentData<UnitPosition>(entity);
+
+                Vector2 pivotOffset = profile.BodyPivotOffset;
+
+                Vector3 worldPosition = new Vector3(
+                    position.Value.x + pivotOffset.x,
+                    position.Value.y + pivotOffset.y,
+                    DRAW_Z
+                );
+
+                matrices.Add(Matrix4x4.TRS(
+                    worldPosition,
+                    Quaternion.identity,
+                    Vector3.one * visualScale
+                ));
+            }
+
+            _entitiesToRemove.Clear();
+
+            foreach (KeyValuePair<Entity, Vector2> pair in _lastDirections)
+            {
+                if (!_activeEntities.Contains(pair.Key))
+                    _entitiesToRemove.Add(pair.Key);
+            }
+
+            for (int i = 0; i < _entitiesToRemove.Count; i++)
+                _lastDirections.Remove(_entitiesToRemove[i]);
+        }
+
+        private void DrawInstances()
+        {
+            foreach (KeyValuePair<Sprite, List<Matrix4x4>> pair in _instancesBySprite)
+            {
+                Sprite sprite = pair.Key;
+                List<Matrix4x4> matrices = pair.Value;
+
+                if (matrices.Count == 0)
+                    continue;
+
+                Mesh mesh = GetSpriteMesh(sprite);
+                Material material = GetSpriteMaterial(sprite);
+
+                if (mesh == null || material == null)
+                    continue;
+
+                int offset = 0;
+
+                while (offset < matrices.Count)
+                {
+                    int batchCount = math.min(
+                        MAX_BATCH_SIZE,
+                        matrices.Count - offset
+                    );
+
+                    for (int i = 0; i < batchCount; i++)
+                        _batchMatrices[i] = matrices[offset + i];
+
+                    Graphics.DrawMeshInstanced(
+                        mesh,
+                        0,
+                        material,
+                        _batchMatrices,
+                        batchCount,
+                        null,
+                        ShadowCastingMode.Off,
+                        false,
+                        gameObject.layer,
+                        null,
+                        LightProbeUsage.Off,
+                        null
+                    );
+
+                    offset += batchCount;
+                }
+            }
+        }
+
+        private Mesh GetSpriteMesh(Sprite sprite)
+        {
+            if (_meshesBySprite.TryGetValue(sprite, out Mesh cachedMesh))
+                return cachedMesh;
+
+            Vector2[] sourceVertices = sprite.vertices;
+            Vector2[] sourceUvs = sprite.uv;
+            ushort[] sourceTriangles = sprite.triangles;
+
+            Vector3[] vertices = new Vector3[sourceVertices.Length];
+
+            for (int i = 0; i < sourceVertices.Length; i++)
+                vertices[i] = new Vector3(
+                    sourceVertices[i].x,
+                    sourceVertices[i].y,
+                    0f
+                );
+
+            int[] triangles = new int[sourceTriangles.Length];
+
+            for (int i = 0; i < sourceTriangles.Length; i++)
+                triangles[i] = sourceTriangles[i];
+
+            Mesh mesh = new Mesh
+            {
+                name = "Геометрия спрайта " + sprite.name,
+                vertices = vertices,
+                uv = sourceUvs,
+                triangles = triangles
+            };
+
+            mesh.RecalculateBounds();
+            _meshesBySprite.Add(sprite, mesh);
+
+            return mesh;
+        }
+
+        private Material GetSpriteMaterial(Sprite sprite)
+        {
+            Texture2D texture = sprite.texture;
+
+            if (_materialsByTexture.TryGetValue(texture, out Material cachedMaterial))
+                return cachedMaterial;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+
+            if (shader == null)
+                shader = Shader.Find("Sprites/Default");
+
+            if (shader == null)
+                return null;
+
+            Material material = new Material(shader)
+            {
+                name = "Материал техники " + texture.name,
+                mainTexture = texture,
+                enableInstancing = true
+            };
+
+            if (material.HasProperty("_BaseMap"))
+                material.SetTexture("_BaseMap", texture);
+
+            if (material.HasProperty("_MainTex"))
+                material.SetTexture("_MainTex", texture);
+
+            if (material.HasProperty("_Cull"))
+                material.SetInt("_Cull", (int)CullMode.Off);
+
+            _materialsByTexture.Add(texture, material);
+            return material;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Mesh mesh in _meshesBySprite.Values)
+            {
+                if (mesh != null)
+                    Destroy(mesh);
+            }
+
+            foreach (Material material in _materialsByTexture.Values)
+            {
+                if (material != null)
+                    Destroy(material);
+            }
+
+            _meshesBySprite.Clear();
+            _materialsByTexture.Clear();
+            _instancesBySprite.Clear();
+            _lastDirections.Clear();
+        }
+    }
+}
