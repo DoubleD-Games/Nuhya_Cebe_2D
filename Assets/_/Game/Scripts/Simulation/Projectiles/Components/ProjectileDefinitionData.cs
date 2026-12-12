@@ -1,12 +1,11 @@
-﻿
 using Unity.Entities;
 
 namespace ModernWarfareRTS.Simulation.Projectiles
 {
     /// <summary>
-    /// ECS-представление конфигурации боеприпаса.
+    /// Элемент ECS-каталога конфигураций боеприпасов.
     /// </summary>
-    public struct ProjectileDefinitionData : IComponentData
+    public struct ProjectileDefinitionData : IBufferElementData
     {
         public int Type;
 
