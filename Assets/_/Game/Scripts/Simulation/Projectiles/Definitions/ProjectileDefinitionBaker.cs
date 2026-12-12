@@ -1,58 +1,62 @@
-﻿
 using Unity.Entities;
 using UnityEngine;
 
 namespace ModernWarfareRTS.Simulation.Projectiles
 {
     /// <summary>
-    /// Преобразует конфигурацию боеприпаса в ECS-компонент.
+    /// Преобразует каталог ScriptableObject в ECS DynamicBuffer.
     /// </summary>
     public class ProjectileDefinitionBaker :
         Baker<ProjectileDefinitionAuthoring>
     {
         public override void Bake(ProjectileDefinitionAuthoring authoring)
         {
-            if (authoring.Definition == null)
+            if (authoring.DefaultBullet == null ||
+                authoring.TankShell == null ||
+                authoring.ArtilleryShell == null ||
+                authoring.Grenade == null)
             {
-                Debug.LogWarning(
-                    "Не назначена конфигурация боеприпаса: " +
+                Debug.LogError(
+                    "Каталог боеприпасов заполнен не полностью: " +
                     authoring.name
                 );
 
                 return;
             }
 
-            ProjectileDefinition definition =
-                authoring.Definition;
-
             Entity entity = GetEntity(TransformUsageFlags.None);
 
-            AddComponent(
-                entity,
-                new DefaultProjectileDefinitionTag()
-            );
+            AddComponent(entity, new DefaultProjectileDefinitionTag());
 
-            AddComponent(
-                entity,
-                new ProjectileDefinitionData
-                {
-                    Type = (int)definition.Type,
+            DynamicBuffer<ProjectileDefinitionData> definitions =
+                AddBuffer<ProjectileDefinitionData>(entity);
 
-                    Damage = definition.Damage,
-                    Speed = definition.Speed,
+            definitions.Add(CreateData(authoring.DefaultBullet));
+            definitions.Add(CreateData(authoring.TankShell));
+            definitions.Add(CreateData(authoring.ArtilleryShell));
+            definitions.Add(CreateData(authoring.Grenade));
+        }
 
-                    MaxLifetime = definition.MaxLifetime,
-                    MaxTravelDistance = definition.MaxTravelDistance,
+        private static ProjectileDefinitionData CreateData(
+            ProjectileDefinition definition)
+        {
+            return new ProjectileDefinitionData
+            {
+                Type = (int)definition.Type,
 
-                    SpreadAngleDegrees =
-                        definition.SpreadAngleDegrees,
+                Damage = definition.Damage,
+                Speed = definition.Speed,
 
-                    ExplosionRadius = definition.ExplosionRadius,
-                    FuseDelay = definition.FuseDelay,
+                MaxLifetime = definition.MaxLifetime,
+                MaxTravelDistance = definition.MaxTravelDistance,
 
-                    GravityScale = definition.GravityScale
-                }
-            );
+                SpreadAngleDegrees = definition.SpreadAngleDegrees,
+
+                ExplosionRadius = definition.ExplosionRadius,
+                FuseDelay = definition.FuseDelay,
+
+                GravityScale = definition.GravityScale
+            };
         }
     }
 }
