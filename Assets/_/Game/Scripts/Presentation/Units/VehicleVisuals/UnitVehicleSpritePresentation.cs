@@ -375,12 +375,23 @@ namespace ModernWarfareRTS.Presentation.Units
                 return null;
             }
 
+            if (!shader.isSupported)
+            {
+                UnityEngine.Debug.LogError(
+                    "Шейдер ModernWarfareRTS/InstancedSprite найден, но не поддерживается текущим графическим API."
+                );
+                return null;
+            }
+
             Material material = new Material(shader)
             {
                 name = "Материал техники " + texture.name,
                 mainTexture = texture,
                 enableInstancing = true
             };
+
+            if (!material.enableInstancing)
+                UnityEngine.Debug.LogError("GPU Instancing отключён у материала техники.");
 
             if (material.HasProperty("_BaseMap"))
                 material.SetTexture("_BaseMap", texture);
