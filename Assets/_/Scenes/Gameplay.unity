@@ -512,6 +512,59 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1900000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1900000002}
+  - component: {fileID: 1900000001}
+  m_Layer: 0
+  m_Name: VehicleSpritePresentation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1900000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d7a2c9e8b6f4130a5d7c9e2f1b30456, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  profilesByRole:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: b29e4d6f8a0c4137b5d9e1f2c4a6b830, type: 2}
+  - {fileID: 11400000, guid: a18f3c5d7e9b4026a4c8d0f1b3e5a729, type: 2}
+  - {fileID: 11400000, guid: c30f5e7a9b1d4268c6e0f2a4d5b7c931, type: 2}
+  - {fileID: 0}
+  visualScale: 1
+  showDebugMessages: 1
+--- !u!4 &1900000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -522,3 +575,4 @@ SceneRoots:
   - {fileID: 424520045}
   - {fileID: 1116625167}
   - {fileID: 863716471}
+  - {fileID: 1900000002}
