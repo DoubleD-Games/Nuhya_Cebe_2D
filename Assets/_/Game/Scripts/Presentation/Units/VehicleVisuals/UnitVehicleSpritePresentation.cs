@@ -53,6 +53,13 @@ namespace ModernWarfareRTS.Presentation.Units
         private bool _queryCreated;
         private bool _capacityWarningShown;
         private float _nextRefreshTime;
+        private float _nextDiagnosticTime;
+        private int _diagnosticEntityCount;
+        private int _diagnosticProfileCount;
+        private int _diagnosticSpriteCount;
+        private int _diagnosticDrawCalls;
+        private int _diagnosticMeshFailures;
+        private int _diagnosticMaterialFailures;
 
         private void Start()
         {
@@ -90,7 +97,17 @@ namespace ModernWarfareRTS.Presentation.Units
                 CollectInstances();
             }
 
+            _diagnosticDrawCalls = 0;
+            _diagnosticMeshFailures = 0;
+            _diagnosticMaterialFailures = 0;
+
             DrawInstances();
+
+            if (showDebugMessages && Time.unscaledTime >= _nextDiagnosticTime)
+            {
+                _nextDiagnosticTime = Time.unscaledTime + 2f;
+                LogDiagnostics();
+            }
         }
 
         private void CollectInstances()
@@ -99,9 +116,14 @@ namespace ModernWarfareRTS.Presentation.Units
                 matrices.Clear();
 
             _activeEntities.Clear();
+            _diagnosticEntityCount = 0;
+            _diagnosticProfileCount = 0;
+            _diagnosticSpriteCount = 0;
 
             using NativeArray<Entity> entities =
                 _unitQuery.ToEntityArray(Allocator.Temp);
+
+            _diagnosticEntityCount = entities.Length;
 
             for (int i = 0; i < entities.Length; i++)
             {
@@ -121,6 +143,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 if (profile == null || !profile.HasBody)
                     continue;
 
+                _diagnosticProfileCount++;
                 _activeEntities.Add(entity);
 
                 UnitMovement movement =
@@ -161,6 +184,8 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 if (sprite == null)
                     continue;
+
+                _diagnosticSpriteCount++;
 
                 if (!_instancesBySprite.TryGetValue(sprite, out List<Matrix4x4> matrices))
                 {
@@ -225,8 +250,17 @@ namespace ModernWarfareRTS.Presentation.Units
                 Mesh mesh = GetSpriteMesh(sprite);
                 Material material = GetSpriteMaterial(sprite);
 
-                if (mesh == null || material == null)
+                if (mesh == null)
+                {
+                    _diagnosticMeshFailures++;
                     continue;
+                }
+
+                if (material == null)
+                {
+                    _diagnosticMaterialFailures++;
+                    continue;
+                }
 
                 int offset = 0;
 
@@ -255,9 +289,38 @@ namespace ModernWarfareRTS.Presentation.Units
                         null
                     );
 
+                    _diagnosticDrawCalls++;
                     offset += batchCount;
                 }
             }
+        }
+
+        private void LogDiagnostics()
+        {
+            Camera activeCamera = Camera.main;
+            int instanceCount = 0;
+
+            foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
+                instanceCount += matrices.Count;
+
+            string cameraInfo = activeCamera == null
+                ? "камера Main не найдена"
+                : "камера=" + activeCamera.name +
+                  ", слой рендерера видим=" +
+                  ((activeCamera.cullingMask & (1 << gameObject.layer)) != 0);
+
+            Debug.Log(
+                "[Диагностика корпусов] " +
+                "ECS-юнитов: " + _diagnosticEntityCount +
+                "; юнитов с профилем: " + _diagnosticProfileCount +
+                "; выбрано спрайтов: " + _diagnosticSpriteCount +
+                "; экземпляров в очереди: " + instanceCount +
+                "; вызовов GPU-отрисовки за кадр: " + _diagnosticDrawCalls +
+                "; ошибок Mesh: " + _diagnosticMeshFailures +
+                "; ошибок Material: " + _diagnosticMaterialFailures +
+                "; слой объекта: " + gameObject.layer +
+                "; " + cameraInfo + "."
+            );
         }
 
         private Mesh GetSpriteMesh(Sprite sprite)
@@ -334,6 +397,12 @@ namespace ModernWarfareRTS.Presentation.Units
 
         private void OnDestroy()
         {
+            if (_queryCreated && _world != null && _world.IsCreated)
+            {
+                _unitQuery.Dispose();
+                _queryCreated = false;
+            }
+
             foreach (Mesh mesh in _meshesBySprite.Values)
             {
                 if (mesh != null)
