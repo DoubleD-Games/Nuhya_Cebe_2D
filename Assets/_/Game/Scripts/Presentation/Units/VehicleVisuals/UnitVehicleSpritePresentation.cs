@@ -60,6 +60,7 @@ namespace ModernWarfareRTS.Presentation.Units
         private int _diagnosticDrawCalls;
         private int _diagnosticMeshFailures;
         private int _diagnosticMaterialFailures;
+        private string _diagnosticRenderInfo = "отрисовка ещё не проверена";
 
         private void Start()
         {
@@ -100,6 +101,7 @@ namespace ModernWarfareRTS.Presentation.Units
             _diagnosticDrawCalls = 0;
             _diagnosticMeshFailures = 0;
             _diagnosticMaterialFailures = 0;
+            _diagnosticRenderInfo = "отрисовка ещё не проверена";
 
             DrawInstances();
 
@@ -250,6 +252,23 @@ namespace ModernWarfareRTS.Presentation.Units
                 Mesh mesh = GetSpriteMesh(sprite);
                 Material material = GetSpriteMaterial(sprite);
 
+                if (string.IsNullOrEmpty(_diagnosticRenderInfo) ||
+                    _diagnosticRenderInfo == "отрисовка ещё не проверена")
+                {
+                    if (mesh != null && material != null)
+                    {
+                        Bounds bounds = mesh.bounds;
+                        _diagnosticRenderInfo =
+                            "шейдер=" + material.shader.name +
+                            "; instancing=" + material.enableInstancing +
+                            "; очередь=" + material.renderQueue +
+                            "; текстура=" + sprite.texture.width + "x" + sprite.texture.height +
+                            "; вершин=" + mesh.vertexCount +
+                            "; границы Mesh=" + bounds +
+                            "; границы Sprite=" + sprite.bounds;
+                    }
+                }
+
                 if (mesh == null)
                 {
                     _diagnosticMeshFailures++;
@@ -319,7 +338,8 @@ namespace ModernWarfareRTS.Presentation.Units
                 "; ошибок Mesh: " + _diagnosticMeshFailures +
                 "; ошибок Material: " + _diagnosticMaterialFailures +
                 "; слой объекта: " + gameObject.layer +
-                "; " + cameraInfo + "."
+                "; " + cameraInfo +
+                "; рендер-данные: " + _diagnosticRenderInfo + "."
             );
         }
 
@@ -367,18 +387,13 @@ namespace ModernWarfareRTS.Presentation.Units
             if (_materialsByTexture.TryGetValue(texture, out Material cachedMaterial))
                 return cachedMaterial;
 
-            Shader shader = Shader.Find("ModernWarfareRTS/InstancedSprite");
+            // Используем тот же штатный URP Unlit Shader, что и проверенная визуализация тактических силуэтов.
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
 
-            if (shader == null)
-            {
-                UnityEngine.Debug.LogError("Не найден шейдер ModernWarfareRTS/InstancedSprite для визуализации техники.");
-                return null;
-            }
-
-            if (!shader.isSupported)
+            if (shader == null || !shader.isSupported)
             {
                 UnityEngine.Debug.LogError(
-                    "Шейдер ModernWarfareRTS/InstancedSprite найден, но не поддерживается текущим графическим API."
+                    "Не найден или не поддерживается URP Unlit Shader для визуализации корпусов техники."
                 );
                 return null;
             }
@@ -387,11 +402,19 @@ namespace ModernWarfareRTS.Presentation.Units
             {
                 name = "Материал техники " + texture.name,
                 mainTexture = texture,
-                enableInstancing = true
+                enableInstancing = true,
+                renderQueue = (int)RenderQueue.Transparent
             };
 
-            if (!material.enableInstancing)
-                UnityEngine.Debug.LogError("GPU Instancing отключён у материала техники.");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.One);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetFloat("_AlphaClip", 0f);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetColor("_Color", Color.white);
 
             if (material.HasProperty("_BaseMap"))
                 material.SetTexture("_BaseMap", texture);
@@ -401,6 +424,9 @@ namespace ModernWarfareRTS.Presentation.Units
 
             if (material.HasProperty("_Cull"))
                 material.SetInt("_Cull", (int)CullMode.Off);
+
+            if (!material.enableInstancing)
+                UnityEngine.Debug.LogError("GPU Instancing отключён у материала техники.");
 
             _materialsByTexture.Add(texture, material);
             return material;
