@@ -60,7 +60,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
             if (_world == null || !_world.IsCreated)
             {
-                Debug.LogError("Не найден активный ECS World для визуализации корпусов техники.");
+                UnityEngine.Debug.LogError("Не найден активный ECS World для визуализации корпусов техники.");
                 enabled = false;
                 return;
             }
@@ -76,7 +76,7 @@ namespace ModernWarfareRTS.Presentation.Units
             _queryCreated = true;
 
             if (showDebugMessages)
-                Debug.Log("Система направленной визуализации корпусов техники запущена.");
+                UnityEngine.Debug.Log("Система направленной визуализации корпусов техники запущена.");
         }
 
         private void LateUpdate()
@@ -173,7 +173,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     if (!_capacityWarningShown)
                     {
                         _capacityWarningShown = true;
-                        Debug.LogWarning(
+                        UnityEngine.Debug.LogWarning(
                             "Достигнут лимит экземпляров одного кадра спрайта. " +
                             "Часть техники не будет отображена."
                         );
@@ -308,7 +308,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
             if (shader == null)
             {
-                Debug.LogError("Не найден шейдер ModernWarfareRTS/InstancedSprite для визуализации техники.");
+                UnityEngine.Debug.LogError("Не найден шейдер ModernWarfareRTS/InstancedSprite для визуализации техники.");
                 return null;
             }
 
