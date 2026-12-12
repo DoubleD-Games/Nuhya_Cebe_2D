@@ -1,4 +1,4 @@
-namespace ModernWarfareRTS.Simulation.Units
+﻿namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
     /// Правила размещения ролей внутри формации.
