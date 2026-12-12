@@ -309,7 +309,7 @@ namespace ModernWarfareRTS.Presentation.Units
                   ", слой рендерера видим=" +
                   ((activeCamera.cullingMask & (1 << gameObject.layer)) != 0);
 
-            Debug.Log(
+            UnityEngine.Debug.Log(
                 "[Диагностика корпусов] " +
                 "ECS-юнитов: " + _diagnosticEntityCount +
                 "; юнитов с профилем: " + _diagnosticProfileCount +
