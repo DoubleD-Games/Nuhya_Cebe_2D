@@ -1346,3 +1346,34 @@ README пока содержит только название репозито�
 
 **Статус:** модель согласована на уровне архитектуры. Код ещё не изменён и не проверен в Unity.
 
+
+## 18.13.1. ECS-каталог боеприпасов и назначение профилей ролям
+
+Ветка main обновлена: создан общий ECS-каталог четырёх существующих конфигураций боеприпасов.
+
+### Изменения
+
+- `ProjectileDefinitionData` переведён из одиночного `IComponentData` в элемент `IBufferElementData`: теперь один ECS-объект хранит DynamicBuffer всех профилей.
+- `ProjectileDefinitionAuthoring` содержит ссылки на DefaultBullet, TankShell, ArtilleryShell и Grenade.
+- `ProjectileDefinitionBaker` проверяет наличие всех четырёх ссылок и заполняет ECS-буфер. При неполном каталоге выдаётся ошибка на русском языке.
+- Сцена `Assets/_/Scenes/Gameplay/ProjectileDefinitionsScene.unity` настроена на ссылки четырёх существующих assets.
+- `UnitSpawnSystem` проверяет наличие всех четырёх типов и назначает профиль оружия в момент создания юнита:
+  - Armor и InfantryFightingVehicle — TankShell;
+  - FireSupport — ArtilleryShell;
+  - Infantry, Recon и Support — DefaultBullet.
+- Grenade доступна в каталоге, но пока не назначается тестовой роли.
+- Параметры урона, скорости, дальности, разброса, взрыва, задержки и GravityScale по-прежнему берутся из соответствующего ScriptableObject. Множители урона роли применяются поверх значения профиля.
+
+### Изменённые файлы
+
+- `Assets/_/Game/Scripts/Simulation/Projectiles/Components/ProjectileDefinitionData.cs`
+- `Assets/_/Game/Scripts/Simulation/Projectiles/Definitions/ProjectileDefinitionAuthoring.cs`
+- `Assets/_/Game/Scripts/Simulation/Projectiles/Definitions/ProjectileDefinitionBaker.cs`
+- `Assets/_/Game/Scripts/Simulation/Units/Systems/UnitSpawnSystem.cs`
+- `Assets/_/Scenes/Gameplay/ProjectileDefinitionsScene.unity`
+
+### Важная граница этапа
+
+Это только каталог конфигураций и распределение типов оружия. Баллистическое движение ещё не реализовано; GravityScale в текущих assets пока не изменялся. Следующая часть этапа 18.13 добавит высоту/вертикальную скорость в состояние полёта, физическую траекторию и проверку попадания с учётом высоты.
+
+**Статус:** изменения отправлены в GitHub. Требуется проверка Unity Editor/компиляции и Play Mode пользователем; до этого этап 18.13.1 не считается подтверждённым.
