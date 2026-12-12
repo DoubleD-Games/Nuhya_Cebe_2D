@@ -105,8 +105,22 @@ public partial struct ProjectileExplosionApplyJob : IJobEntity
                         continue;
                     }
 
-                    // Пока используем одинаковый урон по всему радиусу.
-                    health.Current -= explosion.Damage;
+                    // Рассчитываем линейное затухание урона от центра к краю.
+                    float distance = math.sqrt(distanceSq);
+
+                    float damageMultiplier = math.saturate(
+                        1f - distance / radius
+                    );
+
+                    float appliedDamage =
+                        explosion.Damage * damageMultiplier;
+
+                    if (appliedDamage <= 0f)
+                    {
+                        continue;
+                    }
+
+                    health.Current -= appliedDamage;
 
                     health.Current = math.max(
                         0f,
