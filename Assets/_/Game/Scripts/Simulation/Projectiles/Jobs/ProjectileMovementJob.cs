@@ -1,4 +1,3 @@
-﻿
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -12,6 +11,8 @@ namespace ModernWarfareRTS.Simulation.Projectiles
     public partial struct ProjectileMovementJob : IJobEntity
     {
         private const float HIT_RADIUS = 0.35f;
+        private const float HIT_HEIGHT = 0.35f;
+        private const float STANDARD_GRAVITY = 9.81f;
         private const float EPSILON = 0.000001f;
 
         [ReadOnly]
@@ -186,7 +187,13 @@ namespace ModernWarfareRTS.Simulation.Projectiles
             float2 endPosition =
                 startPosition + direction * travelDistance;
 
-            // Рассчитываем относительную траекторию.
+            float gravity =
+                STANDARD_GRAVITY * math.max(0f, projectileStats.GravityScale);
+
+            float startHeight = math.max(0f, flightState.Height);
+            float startVerticalVelocity = flightState.VerticalVelocity;
+
+            // Рассчитываем относительную траекторию на игровой плоскости.
             float2 relativeStart =
                 startPosition - previousTargetPosition;
 
@@ -218,8 +225,22 @@ namespace ModernWarfareRTS.Simulation.Projectiles
             float distanceSq =
                 math.lengthsq(closestRelativePoint);
 
-            // Проверяем попадание.
-            if (distanceSq <= HIT_RADIUS * HIT_RADIUS)
+            // Проверяем высоту снаряда в точке ближайшего сближения с целью.
+            float closestPointTime =
+                deltaTime * closestPointFactor;
+
+            float heightAtClosestPoint =
+                startHeight +
+                startVerticalVelocity * closestPointTime -
+                0.5f * gravity *
+                closestPointTime * closestPointTime;
+
+            bool isAtTargetHeight =
+                math.abs(heightAtClosestPoint) <= HIT_HEIGHT;
+
+            // Попадание возможно только рядом с целью и на уровне земли.
+            if (distanceSq <= HIT_RADIUS * HIT_RADIUS &&
+                isAtTargetHeight)
             {
                 float2 impactPosition =
                     startPosition +
@@ -235,11 +256,13 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 // Взрывной боеприпас.
                 if (explosionRadius > 0f)
                 {
-                    // Запускаем задержку детонации.
+                    // Запускаем задержку детонации после контакта с поверхностью.
                     if (fuseDelay > 0f)
                     {
                         projectilePosition.Value = impactPosition;
 
+                        flightState.Height = 0f;
+                        flightState.VerticalVelocity = 0f;
                         flightState.HasImpacted = 1;
                         flightState.FuseRemaining = fuseDelay;
 
@@ -279,8 +302,26 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 return;
             }
 
-            // Обновляем состояние полёта.
+            // Обновляем горизонтальное и вертикальное состояние полёта.
             projectilePosition.Value = endPosition;
+
+            float nextHeight =
+                startHeight +
+                startVerticalVelocity * deltaTime -
+                0.5f * gravity * deltaTime * deltaTime;
+
+            float nextVerticalVelocity =
+                startVerticalVelocity - gravity * deltaTime;
+
+            // Не позволяем снаряду уходить под игровую плоскость.
+            if (nextHeight <= 0f)
+            {
+                nextHeight = 0f;
+                nextVerticalVelocity = 0f;
+            }
+
+            flightState.Height = nextHeight;
+            flightState.VerticalVelocity = nextVerticalVelocity;
 
             flightState.ElapsedTime += deltaTime;
             flightState.TraveledDistance += travelDistance;

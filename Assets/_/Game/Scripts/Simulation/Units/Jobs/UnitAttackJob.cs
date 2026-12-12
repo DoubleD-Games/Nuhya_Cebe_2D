@@ -1,4 +1,4 @@
-﻿using Unity.Burst;
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -11,6 +11,8 @@ namespace ModernWarfareRTS.Simulation.Units
     [WithAll(typeof(UnitTag))]
     public partial struct UnitAttackJob : IJobEntity
     {
+        private const float STANDARD_GRAVITY = 9.81f;
+
         [ReadOnly]
         public ComponentLookup<UnitPosition> PositionLookup;
 
@@ -84,12 +86,13 @@ namespace ModernWarfareRTS.Simulation.Units
                     targetMovement.Direction * targetMovement.Speed;
             }
 
-            // Рассчитываем направление с учётом упреждения.
+            // Рассчитываем направление и время полёта до точки перехвата.
             float2 direction = CalculateInterceptDirection(
                 attackerPosition.Value,
                 targetPosition,
                 targetVelocity,
-                weapon.ProjectileSpeed
+                weapon.ProjectileSpeed,
+                out float interceptTime
             );
 
             // Добавляем воспроизводимый разброс.
@@ -99,6 +102,14 @@ namespace ModernWarfareRTS.Simulation.Units
                 entity.Index,
                 shotSequence.Value
             );
+
+            // Рассчитываем начальную вертикальную скорость так,
+            // чтобы снаряд вернулся на уровень земли к расчётному моменту попадания.
+            float gravity =
+                STANDARD_GRAVITY * math.max(0f, weapon.GravityScale);
+
+            float initialVerticalVelocity =
+                0.5f * gravity * math.max(0f, interceptTime);
 
             // Увеличиваем номер выстрела.
             shotSequence.Value++;
@@ -145,7 +156,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 new ProjectileFlightState
                 {
                     ElapsedTime = 0f,
-                    TraveledDistance = 0f
+                    TraveledDistance = 0f,
+                    Height = 0f,
+                    VerticalVelocity = initialVerticalVelocity,
+                    HasImpacted = 0,
+                    FuseRemaining = 0f
                 }
             );
 
@@ -228,12 +243,15 @@ namespace ModernWarfareRTS.Simulation.Units
             float2 attackerPosition,
             float2 targetPosition,
             float2 targetVelocity,
-            float projectileSpeed)
+            float projectileSpeed,
+            out float interceptTime)
         {
             float2 relativePosition =
                 targetPosition - attackerPosition;
 
             float speed = math.max(0f, projectileSpeed);
+
+            interceptTime = 0f;
 
             if (speed <= 0.0001f)
                 return math.normalizesafe(relativePosition);
@@ -248,7 +266,7 @@ namespace ModernWarfareRTS.Simulation.Units
             float c =
                 math.dot(relativePosition, relativePosition);
 
-            float interceptTime = -1f;
+            float candidateTime = -1f;
 
             if (math.abs(a) < 0.00001f)
             {
@@ -257,7 +275,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     float candidate = -c / b;
 
                     if (candidate > 0f)
-                        interceptTime = candidate;
+                        candidateTime = candidate;
                 }
             }
             else
@@ -276,16 +294,25 @@ namespace ModernWarfareRTS.Simulation.Units
                         (-b + sqrtDiscriminant) / (2f * a);
 
                     if (t1 > 0f && t2 > 0f)
-                        interceptTime = math.min(t1, t2);
+                        candidateTime = math.min(t1, t2);
                     else if (t1 > 0f)
-                        interceptTime = t1;
+                        candidateTime = t1;
                     else if (t2 > 0f)
-                        interceptTime = t2;
+                        candidateTime = t2;
                 }
             }
 
-            if (interceptTime <= 0f)
+            if (candidateTime <= 0f)
+            {
+                // Если перехват движущейся цели невозможен,
+                // сохраняем прямое направление и оцениваем время по текущей дистанции.
+                interceptTime =
+                    math.length(relativePosition) / speed;
+
                 return math.normalizesafe(relativePosition);
+            }
+
+            interceptTime = candidateTime;
 
             float2 interceptPosition =
                 relativePosition + targetVelocity * interceptTime;
