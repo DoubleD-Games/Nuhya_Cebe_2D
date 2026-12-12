@@ -26,11 +26,38 @@ namespace ModernWarfareRTS.Simulation.Units
             if (_hasSpawned)
                 return;
 
-            if (!SystemAPI.HasSingleton<ProjectileDefinitionData>())
-                return;
+            Entity catalogEntity =
+                SystemAPI.GetSingletonEntity<DefaultProjectileDefinitionTag>();
 
-            ProjectileDefinitionData definition =
-                SystemAPI.GetSingleton<ProjectileDefinitionData>();
+            DynamicBuffer<ProjectileDefinitionData> definitions =
+                state.EntityManager.GetBuffer<ProjectileDefinitionData>(
+                    catalogEntity,
+                    true
+                );
+
+            if (!TryGetDefinition(
+                    definitions,
+                    (int)ProjectileType.Bullet,
+                    out ProjectileDefinitionData defaultDefinition) ||
+                !TryGetDefinition(
+                    definitions,
+                    (int)ProjectileType.TankShell,
+                    out _) ||
+                !TryGetDefinition(
+                    definitions,
+                    (int)ProjectileType.ArtilleryShell,
+                    out _) ||
+                !TryGetDefinition(
+                    definitions,
+                    (int)ProjectileType.Grenade,
+                    out _))
+            {
+                UnityEngine.Debug.LogError(
+                    "В ECS-каталоге отсутствует одна или несколько конфигураций боеприпасов."
+                );
+
+                return;
+            }
 
             EntityManager entityManager = state.EntityManager;
 
@@ -87,6 +114,16 @@ namespace ModernWarfareRTS.Simulation.Units
                     out float reloadTime
                 );
 
+                int projectileType = GetProjectileTypeForRole(role);
+
+                if (!TryGetDefinition(
+                    definitions,
+                    projectileType,
+                    out ProjectileDefinitionData definition))
+                {
+                    definition = defaultDefinition;
+                }
+
                 entityManager.SetComponentData(entities[i],
                     new UnitPosition { Value = position });
                 entityManager.SetComponentData(entities[i],
@@ -134,6 +171,43 @@ namespace ModernWarfareRTS.Simulation.Units
                 $"Огневая поддержка: {roleCounts[(int)UnitRole.FireSupport]}. " +
                 $"Поддержка: {roleCounts[(int)UnitRole.Support]}."
             );
+        }
+
+        private static int GetProjectileTypeForRole(UnitRole role)
+        {
+            switch (role)
+            {
+                case UnitRole.Armor:
+                case UnitRole.InfantryFightingVehicle:
+                    return (int)ProjectileType.TankShell;
+
+                case UnitRole.FireSupport:
+                    return (int)ProjectileType.ArtilleryShell;
+
+                case UnitRole.Infantry:
+                case UnitRole.Recon:
+                case UnitRole.Support:
+                default:
+                    return (int)ProjectileType.Bullet;
+            }
+        }
+
+        private static bool TryGetDefinition(
+            DynamicBuffer<ProjectileDefinitionData> definitions,
+            int type,
+            out ProjectileDefinitionData definition)
+        {
+            for (int i = 0; i < definitions.Length; i++)
+            {
+                if (definitions[i].Type != type)
+                    continue;
+
+                definition = definitions[i];
+                return true;
+            }
+
+            definition = default;
+            return false;
         }
 
         private static void GetRoleStats(
