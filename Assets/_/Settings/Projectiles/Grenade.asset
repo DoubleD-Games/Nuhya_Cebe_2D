@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c8725b9161c7644a80c26cd40eacfc2, type: 3}
   m_Name: Grenade
   m_EditorClassIdentifier: 
-  Type: 0
+  Type: 3
   Damage: 60
   Speed: 40
   MaxLifetime: 10
