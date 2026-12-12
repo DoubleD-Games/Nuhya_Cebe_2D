@@ -238,7 +238,19 @@ namespace ModernWarfareRTS.Presentation.UI
                 UnitFormationGroup group =
                     _entityManager.GetComponentData<UnitFormationGroup>(member.Group);
 
-                AddFormationOverlay(group);
+                UnitFormationCombatState combatState = default;
+                bool hasCombatState =
+                    _entityManager.HasComponent<UnitFormationCombatState>(member.Group);
+
+                if (hasCombatState)
+                {
+                    combatState =
+                        _entityManager.GetComponentData<UnitFormationCombatState>(
+                            member.Group
+                        );
+                }
+
+                AddFormationOverlay(group, combatState, hasCombatState);
             }
 
             UpdateFormationOverlayMesh();
@@ -277,7 +289,10 @@ namespace ModernWarfareRTS.Presentation.UI
             _selectionInstanceCount++;
         }
 
-        private void AddFormationOverlay(UnitFormationGroup group)
+        private void AddFormationOverlay(
+            UnitFormationGroup group,
+            UnitFormationCombatState combatState,
+            bool hasCombatState)
         {
             int memberCount = math.max(0, group.MemberCount);
             if (memberCount == 0)
@@ -353,7 +368,86 @@ namespace ModernWarfareRTS.Presentation.UI
                 FORMATION_LINE_WIDTH
             );
 
+            AddFormationDestinationOverlay(
+                group,
+                combatState,
+                hasCombatState
+            );
+
             _formationGroupCount++;
+        }
+
+        private void AddFormationDestinationOverlay(
+            UnitFormationGroup group,
+            UnitFormationCombatState combatState,
+            bool hasCombatState)
+        {
+            if (group.IsMoving == 0)
+                return;
+
+            float2 destination = group.Destination;
+            bool hasDestination = true;
+
+            if (group.TacticalMode == UnitFormationTacticalMode.Assault &&
+                hasCombatState)
+            {
+                if (combatState.HasTacticalDestination != 0)
+                {
+                    destination = combatState.TacticalDestination;
+                }
+                else if (combatState.IsSearching != 0 &&
+                         combatState.HasSearchDestination != 0)
+                {
+                    destination = combatState.SearchDestination;
+                }
+                else if (combatState.IsSearching != 0)
+                {
+                    hasDestination = false;
+                }
+            }
+
+            if (!hasDestination)
+                return;
+
+            float2 toDestination = destination - group.CurrentPosition;
+
+            if (math.lengthsq(toDestination) <= 0.04f)
+                return;
+
+            // Линия показывает актуальный маршрут от центра группы.
+            AppendLine(
+                group.CurrentPosition,
+                destination,
+                FORMATION_LINE_WIDTH * 0.8f
+            );
+
+            // Ромб обозначает точку, к которой движется группа.
+            const float markerSize = 0.32f;
+
+            float2 top = destination + new float2(0f, markerSize);
+            float2 right = destination + new float2(markerSize, 0f);
+            float2 bottom = destination - new float2(0f, markerSize);
+            float2 left = destination - new float2(markerSize, 0f);
+
+            AppendLine(top, right, FORMATION_LINE_WIDTH * 1.4f);
+            AppendLine(right, bottom, FORMATION_LINE_WIDTH * 1.4f);
+            AppendLine(bottom, left, FORMATION_LINE_WIDTH * 1.4f);
+            AppendLine(left, top, FORMATION_LINE_WIDTH * 1.4f);
+
+            // Короткий крест в центре ромба улучшает читаемость маркера.
+            const float centerSize = 0.09f;
+
+            AppendLine(
+                destination + new float2(-centerSize, 0f),
+                destination + new float2(centerSize, 0f),
+                FORMATION_LINE_WIDTH
+            );
+
+            AppendLine(
+                destination + new float2(0f, -centerSize),
+                destination + new float2(0f, centerSize),
+                FORMATION_LINE_WIDTH
+            );
         }
 
         private void AppendLine(float2 start, float2 end, float width)
