@@ -304,13 +304,13 @@ namespace ModernWarfareRTS.Presentation.Units
             if (_materialsByTexture.TryGetValue(texture, out Material cachedMaterial))
                 return cachedMaterial;
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            Shader shader = Shader.Find("ModernWarfareRTS/InstancedSprite");
 
             if (shader == null)
-                shader = Shader.Find("Sprites/Default");
-
-            if (shader == null)
+            {
+                Debug.LogError("Не найден шейдер ModernWarfareRTS/InstancedSprite для визуализации техники.");
                 return null;
+            }
 
             Material material = new Material(shader)
             {
