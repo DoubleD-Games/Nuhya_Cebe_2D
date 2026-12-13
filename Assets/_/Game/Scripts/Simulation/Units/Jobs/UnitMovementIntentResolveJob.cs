@@ -49,33 +49,45 @@ namespace ModernWarfareRTS.Simulation.Units
                 {
                     case UnitMovementType.Wheeled:
                     {
-                        float headingAlignment =
-                            math.dot(heading, desiredDirection);
+                        if (intent.HasPlannedMovement != 0)
+                        {
+                            int plannedGear =
+                                intent.PlannedGear < 0 ? -1 : 1;
 
-                        // Временная эвристика до появления планировщика манёвров.
-                        bool moveInReverse =
-                            headingAlignment < WHEELED_REVERSE_DOT_THRESHOLD;
+                            targetSpeed = plannedGear > 0
+                                ? math.max(0f, configuration.MaxForwardSpeed)
+                                : -math.max(0f, configuration.MaxReverseSpeed);
+                        }
+                        else
+                        {
+                            float headingAlignment =
+                                math.dot(heading, desiredDirection);
 
-                        if (moveInReverse)
-                            desiredHeading = -desiredDirection;
+                            // Резервное управление используется, если маршрут не построен.
+                            bool moveInReverse =
+                                headingAlignment < WHEELED_REVERSE_DOT_THRESHOLD;
 
-                        float headingError = math.abs(math.atan2(
-                            heading.x * desiredHeading.y -
-                            heading.y * desiredHeading.x,
-                            math.dot(heading, desiredHeading)
-                        ));
+                            if (moveInReverse)
+                                desiredHeading = -desiredDirection;
 
-                        float turnSpeedFactor = math.lerp(
-                            1f,
-                            WHEELED_MINIMUM_TURN_SPEED_FACTOR,
-                            math.saturate(headingError / math.PI)
-                        );
+                            float headingError = math.abs(math.atan2(
+                                heading.x * desiredHeading.y -
+                                heading.y * desiredHeading.x,
+                                math.dot(heading, desiredHeading)
+                            ));
 
-                        targetSpeed = moveInReverse
-                            ? -math.max(0f, configuration.MaxReverseSpeed) *
-                              turnSpeedFactor
-                            : math.max(0f, configuration.MaxForwardSpeed) *
-                              turnSpeedFactor;
+                            float turnSpeedFactor = math.lerp(
+                                1f,
+                                WHEELED_MINIMUM_TURN_SPEED_FACTOR,
+                                math.saturate(headingError / math.PI)
+                            );
+
+                            targetSpeed = moveInReverse
+                                ? -math.max(0f, configuration.MaxReverseSpeed) *
+                                  turnSpeedFactor
+                                : math.max(0f, configuration.MaxForwardSpeed) *
+                                  turnSpeedFactor;
+                        }
 
                         break;
                     }
@@ -151,43 +163,55 @@ namespace ModernWarfareRTS.Simulation.Units
 
             if (configuration.Type == UnitMovementType.Wheeled)
             {
-                float steeringAngle = 0f;
-
-                if (!changingTravelDirection &&
-                    math.abs(currentSpeed) > SPEED_EPSILON)
+                if (intent.HasPlannedMovement != 0)
                 {
-                    float signedAngle = math.atan2(
-                        heading.x * desiredHeading.y -
-                        heading.y * desiredHeading.x,
-                        math.dot(heading, desiredHeading)
-                    );
-
-                    float proportionalTurnRate =
-                        math.abs(signedAngle) * WHEELED_STEERING_GAIN;
-
-                    float desiredAngularVelocity =
-                        math.sign(signedAngle) *
-                        math.min(turnRateLimit, proportionalTurnRate);
-
-                    float wheelBase = math.max(
-                        WHEEL_BASE_EPSILON,
-                        configuration.WheelBase
-                    );
-
-                    // При заднем ходе знак руления меняется:
-                    // корпус должен поворачивать в сторону требуемого курса.
-                    steeringAngle = math.atan(
-                        wheelBase * desiredAngularVelocity / currentSpeed
-                    );
-
-                    steeringAngle = math.clamp(
-                        steeringAngle,
+                    // Исполняем сохранённый угол руления текущего примитива Hybrid A*.
+                    movementState.SteeringAngle = math.clamp(
+                        intent.PlannedSteeringAngle,
                         -math.abs(configuration.MaxSteeringAngle),
                         math.abs(configuration.MaxSteeringAngle)
                     );
                 }
+                else
+                {
+                    float steeringAngle = 0f;
 
-                movementState.SteeringAngle = steeringAngle;
+                    if (!changingTravelDirection &&
+                        math.abs(currentSpeed) > SPEED_EPSILON)
+                    {
+                        float signedAngle = math.atan2(
+                            heading.x * desiredHeading.y -
+                            heading.y * desiredHeading.x,
+                            math.dot(heading, desiredHeading)
+                        );
+
+                        float proportionalTurnRate =
+                            math.abs(signedAngle) * WHEELED_STEERING_GAIN;
+
+                        float desiredAngularVelocity =
+                            math.sign(signedAngle) *
+                            math.min(turnRateLimit, proportionalTurnRate);
+
+                        float wheelBase = math.max(
+                            WHEEL_BASE_EPSILON,
+                            configuration.WheelBase
+                        );
+
+                        // При заднем ходе знак руления меняется:
+                        // корпус должен поворачивать в сторону требуемого курса.
+                        steeringAngle = math.atan(
+                            wheelBase * desiredAngularVelocity / currentSpeed
+                        );
+
+                        steeringAngle = math.clamp(
+                            steeringAngle,
+                            -math.abs(configuration.MaxSteeringAngle),
+                            math.abs(configuration.MaxSteeringAngle)
+                        );
+                    }
+
+                    movementState.SteeringAngle = steeringAngle;
+                }
             }
             else
             {
@@ -234,11 +258,24 @@ namespace ModernWarfareRTS.Simulation.Units
                     ? math.max(0f, configuration.Braking)
                     : math.max(0f, configuration.Acceleration);
 
-            currentSpeed = MoveTowards(
-                currentSpeed,
-                targetSpeed,
-                speedChangeRate * deltaTime
-            );
+            if (configuration.Type == UnitMovementType.Wheeled &&
+                changingTravelDirection)
+            {
+                // Перед сменой передачи машина полностью останавливается.
+                currentSpeed = MoveTowards(
+                    currentSpeed,
+                    0f,
+                    math.max(0f, configuration.Braking) * deltaTime
+                );
+            }
+            else
+            {
+                currentSpeed = MoveTowards(
+                    currentSpeed,
+                    targetSpeed,
+                    speedChangeRate * deltaTime
+                );
+            }
 
             if (math.abs(currentSpeed) <= SPEED_EPSILON)
                 currentSpeed = 0f;
