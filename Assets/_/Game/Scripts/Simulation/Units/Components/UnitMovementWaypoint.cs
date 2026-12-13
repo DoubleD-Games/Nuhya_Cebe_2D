@@ -11,5 +11,6 @@ namespace ModernWarfareRTS.Simulation.Units
         public float2 Position;
         public float2 Heading;
         public int Gear;
+        public float SteeringAngle;
     }
 }
