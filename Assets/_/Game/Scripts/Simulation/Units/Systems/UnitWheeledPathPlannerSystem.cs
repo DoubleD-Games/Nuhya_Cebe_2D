@@ -49,8 +49,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 if (planState.ProcessedOrderRevision ==
                     order.OrderRevision)
                 {
-                    // Прибытие обрабатывается существующей системой приказов.
-                    // После снятия приказа очищаем уже построенный маршрут.
                     if (order.HasMoveOrder == 0 &&
                         planState.Status != UnitMovementPlanStatus.Idle)
                     {
@@ -59,6 +57,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
                         completedWaypoints.Clear();
                         planState.Status = UnitMovementPlanStatus.Idle;
+                        planState.CurrentWaypointIndex = 0;
                         planState.ExpandedNodeCount = 0;
 
                         entityManager.SetComponentData(entity, planState);
@@ -70,6 +69,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 planState.ProcessedOrderRevision = order.OrderRevision;
                 planState.PlannedDestination = order.Destination;
                 planState.ExpandedNodeCount = 0;
+                planState.CurrentWaypointIndex = 0;
 
                 DynamicBuffer<UnitMovementWaypoint> waypoints =
                     entityManager.GetBuffer<UnitMovementWaypoint>(entity);
