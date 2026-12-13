@@ -24,6 +24,7 @@ namespace ModernWarfareRTS.Simulation.Units
             in UnitCurrentTarget currentTarget,
             in UnitMovementConfiguration movementConfiguration,
             in UnitMovementState movementState,
+            in UnitMovementPlanState movementPlanState,
             ref UnitPlayerOrder playerOrder,
             ref UnitMovementIntent intent)
         {
@@ -40,6 +41,14 @@ namespace ModernWarfareRTS.Simulation.Units
                 target != Entity.Null &&
                 HealthLookup.HasComponent(target) &&
                 HealthLookup[target].Current > 0f)
+            {
+                return;
+            }
+
+            // Для колёсной техники с готовым маршрутом управление передаётся
+            // контроллеру waypoint, а не прямому наведению на точку назначения.
+            if (movementConfiguration.Type == UnitMovementType.Wheeled &&
+                movementPlanState.Status == UnitMovementPlanStatus.Planned)
             {
                 return;
             }
