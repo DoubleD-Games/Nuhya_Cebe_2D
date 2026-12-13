@@ -11,6 +11,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public uint ProcessedOrderRevision;
         public UnitMovementPlanStatus Status;
         public int ExpandedNodeCount;
+        public int CurrentWaypointIndex;
         public float2 PlannedDestination;
         public float2 StartPosition;
         public float2 StartHeading;
