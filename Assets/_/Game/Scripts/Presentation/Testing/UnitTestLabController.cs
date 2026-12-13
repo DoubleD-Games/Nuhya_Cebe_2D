@@ -39,6 +39,8 @@ namespace ModernWarfareRTS.Presentation.Testing
 
         private EntityQuery _unitQuery;
         private EntityQuery _projectileQuery;
+        private EntityQuery _damageEventQuery;
+        private EntityQuery _explosionEventQuery;
         private EntityQuery _formationQuery;
         private EntityQuery _catalogQuery;
 
@@ -103,6 +105,14 @@ namespace ModernWarfareRTS.Presentation.Testing
 
             _projectileQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<ProjectileTag>()
+            );
+
+            _damageEventQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<ProjectileDamageEvent>()
+            );
+
+            _explosionEventQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<ProjectileExplosionEvent>()
             );
 
             _formationQuery = _entityManager.CreateEntityQuery(
@@ -466,8 +476,10 @@ namespace ModernWarfareRTS.Presentation.Testing
             if (!_queriesCreated)
                 return;
 
-            DestroyQueryEntities(_unitQuery);
+            DestroyQueryEntities(_damageEventQuery);
+            DestroyQueryEntities(_explosionEventQuery);
             DestroyQueryEntities(_projectileQuery);
+            DestroyQueryEntities(_unitQuery);
             DestroyQueryEntities(_formationQuery);
 
             _spawnWaveIndex = 0;
@@ -613,6 +625,8 @@ namespace ModernWarfareRTS.Presentation.Testing
             {
                 _unitQuery.Dispose();
                 _projectileQuery.Dispose();
+                _damageEventQuery.Dispose();
+                _explosionEventQuery.Dispose();
                 _formationQuery.Dispose();
                 _catalogQuery.Dispose();
                 _queriesCreated = false;
