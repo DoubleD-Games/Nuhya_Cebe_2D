@@ -18,7 +18,7 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float REVERSE_COST = 1.35f;
         private const float GEAR_CHANGE_COST = 2.0f;
         private const float STEERING_CHANGE_COST = 0.15f;
-        private const float HEURISTIC_WEIGHT = 1.15f;
+        private const float HEURISTIC_WEIGHT = 1.5f;
         private const float WHEEL_BASE_EPSILON = 0.001f;
 
         public static bool TryBuildPath(
