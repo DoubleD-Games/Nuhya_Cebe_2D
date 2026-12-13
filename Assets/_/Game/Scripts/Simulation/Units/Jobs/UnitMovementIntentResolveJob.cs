@@ -172,8 +172,16 @@ namespace ModernWarfareRTS.Simulation.Units
                     maximumAngleStep
                 );
 
+                // Поворачиваем двумерный вектор напрямую: math.rotate в Unity.Mathematics
+                // ожидает AffineTransform и не имеет нужной здесь перегрузки float2.
+                float sine = math.sin(angleStep);
+                float cosine = math.cos(angleStep);
+
                 heading = math.normalizesafe(
-                    math.rotate(heading, angleStep),
+                    new float2(
+                        heading.x * cosine - heading.y * sine,
+                        heading.x * sine + heading.y * cosine
+                    ),
                     heading
                 );
             }
