@@ -86,7 +86,7 @@ namespace ModernWarfareRTS.Simulation.Units
             };
 
             nodes.Add(startNode);
-            openSet.Add(0);
+            UnitHybridAStarOpenSet.Push(openSet, nodes, 0);
             bestCosts.TryAdd(
                 CreateStateKey(startPosition, normalizedHeading, 0),
                 0f
@@ -98,26 +98,25 @@ namespace ModernWarfareRTS.Simulation.Units
                    expandedNodeCount < MAX_EXPANDED_NODES &&
                    nodes.Length < MAX_STORED_NODES)
             {
-                int bestOpenPosition = 0;
-                float bestEstimatedCost = float.MaxValue;
-
-                for (int i = 0; i < openSet.Length; i++)
-                {
-                    float estimatedCost =
-                        nodes[openSet[i]].EstimatedTotalCost;
-
-                    if (estimatedCost >= bestEstimatedCost)
-                        continue;
-
-                    bestEstimatedCost = estimatedCost;
-                    bestOpenPosition = i;
-                }
-
-                int currentNodeIndex = openSet[bestOpenPosition];
-                openSet.RemoveAtSwapBack(bestOpenPosition);
+                int currentNodeIndex =
+                    UnitHybridAStarOpenSet.PopMinimum(openSet, nodes);
 
                 UnitHybridAStarNode currentNode =
                     nodes[currentNodeIndex];
+
+                int4 currentKey = CreateStateKey(
+                    currentNode.Position,
+                    currentNode.Heading,
+                    currentNode.Gear
+                );
+
+                if (bestCosts.TryGetValue(
+                    currentKey,
+                    out float bestKnownCost
+                ) && currentNode.Cost > bestKnownCost + 0.0001f)
+                {
+                    continue;
+                }
 
                 if (math.distance(
                     currentNode.Position,
@@ -203,7 +202,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
                         int nextNodeIndex = nodes.Length;
                         nodes.Add(nextNode);
-                        openSet.Add(nextNodeIndex);
+                        UnitHybridAStarOpenSet.Push(openSet, nodes, nextNodeIndex);
                     }
                 }
             }
