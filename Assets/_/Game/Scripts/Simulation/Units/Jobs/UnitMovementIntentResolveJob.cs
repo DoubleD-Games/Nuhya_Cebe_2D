@@ -14,6 +14,8 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float DIRECTION_EPSILON_SQ = 0.000001f;
         private const float SPEED_EPSILON = 0.0001f;
         private const float MINIMUM_TURN_RADIUS = 0.01f;
+        private const float WHEELED_REVERSE_DOT_THRESHOLD = -0.70710678f;
+        private const float WHEELED_MINIMUM_TURN_SPEED_FACTOR = 0.35f;
 
         public float DeltaTime;
 
@@ -45,25 +47,35 @@ namespace ModernWarfareRTS.Simulation.Units
                 {
                     case UnitMovementType.Wheeled:
                     {
-                        // Колёсная машина может ехать назад, если цель находится за кормой.
+                        float headingAlignment =
+                            math.dot(heading, desiredDirection);
+
+                        // Задний ход выбирается только для цели в заднем секторе
+                        // шириной 90 градусов, а не при любом отклонении за боковую ось.
                         bool moveInReverse =
-                            math.dot(heading, desiredDirection) < 0f;
+                            headingAlignment < WHEELED_REVERSE_DOT_THRESHOLD;
 
                         if (moveInReverse)
-                        {
                             desiredHeading = -desiredDirection;
-                            targetSpeed = -math.max(
-                                0f,
-                                configuration.MaxReverseSpeed
-                            );
-                        }
-                        else
-                        {
-                            targetSpeed = math.max(
-                                0f,
-                                configuration.MaxForwardSpeed
-                            );
-                        }
+
+                        // При большом угле к требуемому курсу заранее снижаем скорость.
+                        // Это не позволяет колёсной машине проходить повороты
+                        // на максимальной скорости.
+                        float travelAlignment = math.saturate(
+                            math.dot(heading, desiredHeading)
+                        );
+
+                        float turnSpeedFactor = math.lerp(
+                            WHEELED_MINIMUM_TURN_SPEED_FACTOR,
+                            1f,
+                            travelAlignment
+                        );
+
+                        targetSpeed = moveInReverse
+                            ? -math.max(0f, configuration.MaxReverseSpeed) *
+                              turnSpeedFactor
+                            : math.max(0f, configuration.MaxForwardSpeed) *
+                              turnSpeedFactor;
 
                         break;
                     }
@@ -112,6 +124,10 @@ namespace ModernWarfareRTS.Simulation.Units
                 }
             }
 
+            float currentSpeed = movementState.CurrentSpeed;
+            bool changingTravelDirection =
+                currentSpeed * targetSpeed < 0f;
+
             float turnRateLimit = math.max(
                 0f,
                 configuration.MaxTurnRate
@@ -129,7 +145,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 );
 
                 float speedLimitedTurnRate =
-                    math.abs(movementState.CurrentSpeed) / turningRadius;
+                    math.abs(currentSpeed) / turningRadius;
 
                 turnRateLimit = math.min(
                     turnRateLimit,
@@ -137,27 +153,30 @@ namespace ModernWarfareRTS.Simulation.Units
                 );
             }
 
-            float signedAngle = math.atan2(
-                heading.x * desiredHeading.y -
-                heading.y * desiredHeading.x,
-                math.dot(heading, desiredHeading)
-            );
+            // При переходе с переднего хода на задний (и обратно) сначала
+            // завершаем торможение. Корпус не начинает манёвр до смены передачи.
+            float angleStep = 0f;
 
-            float maximumAngleStep = turnRateLimit * deltaTime;
-            float angleStep = math.clamp(
-                signedAngle,
-                -maximumAngleStep,
-                maximumAngleStep
-            );
+            if (!changingTravelDirection)
+            {
+                float signedAngle = math.atan2(
+                    heading.x * desiredHeading.y -
+                    heading.y * desiredHeading.x,
+                    math.dot(heading, desiredHeading)
+                );
 
-            heading = math.normalizesafe(
-                math.rotate(heading, angleStep),
-                heading
-            );
+                float maximumAngleStep = turnRateLimit * deltaTime;
+                angleStep = math.clamp(
+                    signedAngle,
+                    -maximumAngleStep,
+                    maximumAngleStep
+                );
 
-            float currentSpeed = movementState.CurrentSpeed;
-            bool changingTravelDirection =
-                currentSpeed * targetSpeed < 0f;
+                heading = math.normalizesafe(
+                    math.rotate(heading, angleStep),
+                    heading
+                );
+            }
 
             bool reducingSpeed =
                 math.abs(targetSpeed) < math.abs(currentSpeed);
