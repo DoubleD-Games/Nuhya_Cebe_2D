@@ -33,6 +33,13 @@ namespace ModernWarfareRTS.Presentation.Testing
             "Красная команда"
         };
 
+        private static readonly string[] MOVEMENT_TYPE_NAMES =
+        {
+            "Гусеничная",
+            "Колёсная",
+            "Пехота"
+        };
+
         private World _world;
         private EntityManager _entityManager;
         private Entity _modeEntity = Entity.Null;
@@ -51,6 +58,7 @@ namespace ModernWarfareRTS.Presentation.Testing
         private static bool _panelActive;
         private string _statusMessage = "Подготовка тестовой лаборатории...";
         private int _selectedRole = (int)UnitRole.InfantryFightingVehicle;
+        private int _selectedMovementType = (int)UnitMovementType.Tracked;
         private int _selectedTeam = BLUE_TEAM;
         private int _spawnCount = 10;
         private float _spawnSpacing = 1.5f;
@@ -128,6 +136,8 @@ namespace ModernWarfareRTS.Presentation.Testing
                 typeof(UnitPosition),
                 typeof(UnitMovement),
                 typeof(UnitMovementIntent),
+                typeof(UnitMovementConfiguration),
+                typeof(UnitMovementState),
                 typeof(UnitDetectionRange),
                 typeof(UnitTeam),
                 typeof(UnitRoleComponent),
@@ -210,6 +220,14 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _selectedRole,
                 ROLE_NAMES,
                 2
+            );
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Модель передвижения");
+            _selectedMovementType = GUILayout.SelectionGrid(
+                _selectedMovementType,
+                MOVEMENT_TYPE_NAMES,
+                3
             );
 
             GUILayout.Space(6f);
@@ -297,7 +315,8 @@ namespace ModernWarfareRTS.Presentation.Testing
                 (UnitRole)_selectedRole,
                 _selectedTeam,
                 _spawnCount,
-                new float2(x, y)
+                new float2(x, y),
+                (UnitMovementType)_selectedMovementType
             );
 
             _statusMessage = "Создано юнитов: " + created + ".";
@@ -309,14 +328,16 @@ namespace ModernWarfareRTS.Presentation.Testing
                 (UnitRole)_selectedRole,
                 BLUE_TEAM,
                 _spawnCount,
-                new float2(-4f, 0f)
+                new float2(-4f, 0f),
+                (UnitMovementType)_selectedMovementType
             );
 
             int redCreated = SpawnUnits(
                 (UnitRole)_selectedRole,
                 RED_TEAM,
                 _spawnCount,
-                new float2(4f, 0f)
+                new float2(4f, 0f),
+                (UnitMovementType)_selectedMovementType
             );
 
             _statusMessage =
@@ -330,7 +351,8 @@ namespace ModernWarfareRTS.Presentation.Testing
             UnitRole role,
             int team,
             int count,
-            float2 center)
+            float2 center,
+            UnitMovementType movementType)
         {
             if (_catalogQuery.IsEmptyIgnoreFilter)
             {
@@ -406,6 +428,17 @@ namespace ModernWarfareRTS.Presentation.Testing
                     {
                         Direction = float2.zero,
                         Speed = speed
+                    });
+
+                _entityManager.SetComponentData(entity,
+                    UnitMovementConfigurationFactory.Create(movementType, speed));
+
+                _entityManager.SetComponentData(entity,
+                    new UnitMovementState
+                    {
+                        Heading = UnitMovementConfigurationFactory.GetInitialHeading(),
+                        CurrentSpeed = 0f,
+                        AngularVelocity = 0f
                     });
 
                 _entityManager.SetComponentData(entity,
