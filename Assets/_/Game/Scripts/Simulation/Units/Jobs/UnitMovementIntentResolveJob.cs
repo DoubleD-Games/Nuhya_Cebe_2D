@@ -14,8 +14,9 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float DIRECTION_EPSILON_SQ = 0.000001f;
         private const float SPEED_EPSILON = 0.0001f;
         private const float MINIMUM_TURN_RADIUS = 0.01f;
-        private const float WHEELED_REVERSE_DOT_THRESHOLD = -0.70710678f;
-        private const float WHEELED_MINIMUM_TURN_SPEED_FACTOR = 0.35f;
+        private const float WHEELED_REVERSE_DOT_THRESHOLD = -0.5f;
+        private const float WHEELED_MINIMUM_TURN_SPEED_FACTOR = 0.25f;
+        private const float WHEELED_STEERING_GAIN = 2f;
 
         public float DeltaTime;
 
@@ -50,25 +51,26 @@ namespace ModernWarfareRTS.Simulation.Units
                         float headingAlignment =
                             math.dot(heading, desiredDirection);
 
-                        // Задний ход выбирается только для цели в заднем секторе
-                        // шириной 90 градусов, а не при любом отклонении за боковую ось.
+                        // Если цель находится сбоку или за кормой, оцениваем,
+                        // выгоднее ли подъехать к ней задним ходом.
                         bool moveInReverse =
                             headingAlignment < WHEELED_REVERSE_DOT_THRESHOLD;
 
                         if (moveInReverse)
                             desiredHeading = -desiredDirection;
 
-                        // При большом угле к требуемому курсу заранее снижаем скорость.
-                        // Это не позволяет колёсной машине проходить повороты
-                        // на максимальной скорости.
-                        float travelAlignment = math.saturate(
+                        float headingError = math.abs(math.atan2(
+                            heading.x * desiredHeading.y -
+                            heading.y * desiredHeading.x,
                             math.dot(heading, desiredHeading)
-                        );
+                        ));
 
+                        // Чем сильнее требуется изменить курс, тем ниже целевая скорость.
+                        // Небольшие корректировки курса не заставляют машину резко тормозить.
                         float turnSpeedFactor = math.lerp(
-                            WHEELED_MINIMUM_TURN_SPEED_FACTOR,
                             1f,
-                            travelAlignment
+                            WHEELED_MINIMUM_TURN_SPEED_FACTOR,
+                            math.saturate(headingError / math.PI)
                         );
 
                         targetSpeed = moveInReverse
@@ -137,13 +139,13 @@ namespace ModernWarfareRTS.Simulation.Units
                 configuration.Type == UnitMovementType.Wheeled ||
                 configuration.CanPivotTurn == 0;
 
+            float turningRadius = math.max(
+                configuration.MinTurnRadius,
+                MINIMUM_TURN_RADIUS
+            );
+
             if (mustFollowTurningRadius)
             {
-                float turningRadius = math.max(
-                    configuration.MinTurnRadius,
-                    MINIMUM_TURN_RADIUS
-                );
-
                 float speedLimitedTurnRate =
                     math.abs(currentSpeed) / turningRadius;
 
@@ -165,15 +167,30 @@ namespace ModernWarfareRTS.Simulation.Units
                     math.dot(heading, desiredHeading)
                 );
 
-                float maximumAngleStep = turnRateLimit * deltaTime;
+                float allowedTurnRate = turnRateLimit;
+
+                if (configuration.Type == UnitMovementType.Wheeled)
+                {
+                    // Рулевое управление пропорционально ошибке курса.
+                    // При малом отклонении машина слегка подруливает вместо
+                    // постоянного поворота по минимальному радиусу.
+                    float proportionalTurnRate =
+                        math.abs(signedAngle) * WHEELED_STEERING_GAIN;
+
+                    allowedTurnRate = math.min(
+                        turnRateLimit,
+                        proportionalTurnRate
+                    );
+                }
+
+                float maximumAngleStep = allowedTurnRate * deltaTime;
                 angleStep = math.clamp(
                     signedAngle,
                     -maximumAngleStep,
                     maximumAngleStep
                 );
 
-                // Поворачиваем двумерный вектор напрямую: math.rotate в Unity.Mathematics
-                // ожидает AffineTransform и не имеет нужной здесь перегрузки float2.
+                // Поворачиваем двумерный вектор напрямую.
                 float sine = math.sin(angleStep);
                 float cosine = math.cos(angleStep);
 
