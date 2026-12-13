@@ -4,6 +4,7 @@ using Unity.Mathematics;
 using UnityEngine;
 
 using ModernWarfareRTS.Simulation.Projectiles;
+using ModernWarfareRTS.Simulation.Testing;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
@@ -15,14 +16,24 @@ namespace ModernWarfareRTS.Simulation.Units
         private const int RED_TEAM = 1;
 
         private bool _hasSpawned;
+        private EntityQuery _testLabModeQuery;
 
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<DefaultProjectileDefinitionTag>();
+            _testLabModeQuery = state.GetEntityQuery(
+                ComponentType.ReadOnly<UnitTestLabModeTag>()
+            );
         }
 
         public void OnUpdate(ref SystemState state)
         {
+            if (!_testLabModeQuery.IsEmptyIgnoreFilter)
+            {
+                _hasSpawned = true;
+                return;
+            }
+
             if (_hasSpawned)
                 return;
 
