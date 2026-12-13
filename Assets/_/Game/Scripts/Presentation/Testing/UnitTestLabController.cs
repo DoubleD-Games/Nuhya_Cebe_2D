@@ -427,7 +427,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                     new UnitMovement
                     {
                         Direction = float2.zero,
-                        Speed = speed
+                        Speed = 0f
                     });
 
                 _entityManager.SetComponentData(entity,
