@@ -32,6 +32,16 @@ namespace ModernWarfareRTS.Simulation.Units
             {
                 intent.HasPlannedMovement = 0;
                 intent.PlannedSpeed = 0f;
+
+                // Если поиск не смог построить маршрут, не разрешаем
+                // незаметно перейти на прямое движение через препятствия/углы.
+                if (planState.Status == UnitMovementPlanStatus.Failed &&
+                    playerOrder.HasMoveOrder != 0)
+                {
+                    intent.Direction = float2.zero;
+                    intent.Priority = UnitMovementIntent.PriorityHold;
+                }
+
                 return;
             }
 
