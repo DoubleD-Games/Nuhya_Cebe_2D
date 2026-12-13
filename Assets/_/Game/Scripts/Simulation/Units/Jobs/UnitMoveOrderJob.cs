@@ -10,6 +10,7 @@ namespace ModernWarfareRTS.Simulation.Units
     public partial struct UnitMoveOrderJob : IJobEntity
     {
         private const float ARRIVAL_DISTANCE = 0.5f;
+        private const float WHEELED_ARRIVAL_BUFFER = 0.35f;
 
         [ReadOnly]
         public ComponentLookup<UnitHealth> HealthLookup;
@@ -21,6 +22,8 @@ namespace ModernWarfareRTS.Simulation.Units
             Entity entity,
             in UnitPosition position,
             in UnitCurrentTarget currentTarget,
+            in UnitMovementConfiguration movementConfiguration,
+            in UnitMovementState movementState,
             ref UnitPlayerOrder playerOrder,
             ref UnitMovementIntent intent)
         {
@@ -43,9 +46,26 @@ namespace ModernWarfareRTS.Simulation.Units
 
             float2 delta = playerOrder.Destination - position.Value;
             float distanceSq = math.lengthsq(delta);
+            float arrivalDistance = ARRIVAL_DISTANCE;
 
-            // Завершаем приказ при достижении точки назначения.
-            if (distanceSq <= ARRIVAL_DISTANCE * ARRIVAL_DISTANCE)
+            // Одиночная колёсная машина начинает завершать приказ с учётом
+            // фактического тормозного пути, чтобы не проскочить точку и не кружить вокруг неё.
+            if (movementConfiguration.Type == UnitMovementType.Wheeled &&
+                !FormationMemberLookup.HasComponent(entity))
+            {
+                float braking = math.max(0.01f, movementConfiguration.Braking);
+                float speed = math.abs(movementState.CurrentSpeed);
+                float stoppingDistance = speed * speed / (2f * braking);
+
+                arrivalDistance = math.max(
+                    ARRIVAL_DISTANCE,
+                    stoppingDistance + WHEELED_ARRIVAL_BUFFER
+                );
+            }
+
+            // Завершаем приказ до точки, если текущей скорости уже требуется
+            // тормозной путь для безопасной остановки.
+            if (distanceSq <= arrivalDistance * arrivalDistance)
             {
                 intent.Direction = float2.zero;
                 intent.Priority = UnitMovementIntent.PriorityPlayerOrder;
