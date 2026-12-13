@@ -15,5 +15,8 @@ namespace ModernWarfareRTS.Simulation.Units
 
         public byte HasMoveOrder;
         public byte IsSelected;
+
+        // Версия приказа для обнаружения новых запросов планировщиком.
+        public uint OrderRevision;
     }
 }
