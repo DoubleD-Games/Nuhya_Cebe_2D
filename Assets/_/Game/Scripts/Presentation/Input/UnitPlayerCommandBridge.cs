@@ -532,6 +532,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 order.OrderType = UnitPlayerOrderType.Attack;
                 order.HasMoveOrder = 0;
+                AdvanceOrderRevision(ref order);
 
                 _entityManager.SetComponentData(entity, attackOrder);
                 _entityManager.SetComponentData(entity, order);
@@ -601,6 +602,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
                     order.OrderType = UnitPlayerOrderType.Hold;
                     order.HasMoveOrder = 0;
+                    AdvanceOrderRevision(ref order);
 
                     UnitAttackTargetOrder attackOrder =
                         _entityManager.GetComponentData<UnitAttackTargetOrder>(
@@ -636,6 +638,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     order.Destination = destination;
                     order.OrderType = orderType;
                     order.HasMoveOrder = 1;
+                    AdvanceOrderRevision(ref order);
 
                     UnitAttackTargetOrder attackOrder =
                         _entityManager.GetComponentData<UnitAttackTargetOrder>(
@@ -736,6 +739,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 order.OrderType = orderType;
                 order.HasMoveOrder = 1;
+                AdvanceOrderRevision(ref order);
 
                 UnitAttackTargetOrder attackOrder =
                     _entityManager.GetComponentData<UnitAttackTargetOrder>(
@@ -816,6 +820,17 @@ namespace ModernWarfareRTS.Simulation.Units
             }
 
             _entityManager.RemoveComponent<UnitFormationMember>(entity);
+        }
+
+        private static void AdvanceOrderRevision(ref UnitPlayerOrder order)
+        {
+            unchecked
+            {
+                order.OrderRevision++;
+
+                if (order.OrderRevision == 0)
+                    order.OrderRevision = 1;
+            }
         }
 
         private UnitPlayerOrderType GetRequestedOrderType()
