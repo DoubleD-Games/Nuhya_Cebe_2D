@@ -21,6 +21,11 @@ namespace ModernWarfareRTS.Presentation.UI
         private const float PATH_PREVIEW_Z = -0.075f;
         private const float FORMATION_LINE_WIDTH = 0.045f;
         private const float PATH_LINE_WIDTH = 0.11f;
+        private const float WAYPOINT_MARKER_Z = -0.025f;
+        private const float WAYPOINT_MARKER_RADIUS = 0.14f;
+        private const float CURRENT_WAYPOINT_MARKER_RADIUS = 0.23f;
+        private const float WAYPOINT_MARKER_THICKNESS = 0.055f;
+        private const int WAYPOINT_MARKER_SEGMENTS = 16;
         private const int CIRCLE_SEGMENTS = 48;
         private const int MAX_SELECTED_INSTANCES = 4096;
         private const int MAX_BATCH_SIZE = 1023;
@@ -30,6 +35,12 @@ namespace ModernWarfareRTS.Presentation.UI
 
         private static readonly Color FORMATION_COLOR =
             new Color(1f, 0.78f, 0.18f, 1f);
+
+        private static readonly Color WAYPOINT_COLOR =
+            new Color(1f, 0.92f, 0.42f, 1f);
+
+        private static readonly Color CURRENT_WAYPOINT_COLOR =
+            new Color(0.1f, 0.9f, 1f, 1f);
 
         private static readonly Color[] PATH_COLORS =
         {
@@ -63,6 +74,18 @@ namespace ModernWarfareRTS.Presentation.UI
         private readonly HashSet<Entity> _processedFormationGroups =
             new HashSet<Entity>();
 
+        private readonly List<Vector3> _waypointVertices =
+            new List<Vector3>(256);
+
+        private readonly List<int> _waypointTriangles =
+            new List<int>(768);
+
+        private readonly List<Vector3> _currentWaypointVertices =
+            new List<Vector3>(32);
+
+        private readonly List<int> _currentWaypointTriangles =
+            new List<int>(96);
+
         private readonly List<Vector3>[] _pathVertices =
         {
             new List<Vector3>(128),
@@ -83,6 +106,11 @@ namespace ModernWarfareRTS.Presentation.UI
 
         private readonly Mesh[] _pathMeshes = new Mesh[5];
         private readonly Material[] _pathMaterials = new Material[5];
+
+        private Mesh _waypointMesh;
+        private Mesh _currentWaypointMesh;
+        private Material _waypointMaterial;
+        private Material _currentWaypointMaterial;
 
         private Mesh _selectionRingMesh;
         private Mesh _formationOverlayMesh;
@@ -143,6 +171,28 @@ namespace ModernWarfareRTS.Presentation.UI
                 indexFormat = IndexFormat.UInt32
             };
 
+            _waypointMesh = new Mesh
+            {
+                name = "Точки маршрута колёсной техники",
+                indexFormat = IndexFormat.UInt32
+            };
+
+            _currentWaypointMesh = new Mesh
+            {
+                name = "Текущая точка маршрута колёсной техники",
+                indexFormat = IndexFormat.UInt32
+            };
+
+            _waypointMaterial = CreateMaterial(
+                WAYPOINT_COLOR,
+                "Материал точек маршрута"
+            );
+
+            _currentWaypointMaterial = CreateMaterial(
+                CURRENT_WAYPOINT_COLOR,
+                "Материал текущей точки маршрута"
+            );
+
             for (int i = 0; i < _pathMeshes.Length; i++)
             {
                 _pathMeshes[i] = new Mesh
@@ -177,6 +227,8 @@ namespace ModernWarfareRTS.Presentation.UI
 
             if (_selectionMaterial == null ||
                 _formationMaterial == null ||
+                _waypointMaterial == null ||
+                _currentWaypointMaterial == null ||
                 !pathMaterialsCreated)
             {
                 UnityEngine.Debug.LogError(
@@ -231,6 +283,11 @@ namespace ModernWarfareRTS.Presentation.UI
                 _pathVertices[i].Clear();
                 _pathTriangles[i].Clear();
             }
+
+            _waypointVertices.Clear();
+            _waypointTriangles.Clear();
+            _currentWaypointVertices.Clear();
+            _currentWaypointTriangles.Clear();
 
             Entity selectedEntity = Entity.Null;
 
@@ -329,6 +386,7 @@ namespace ModernWarfareRTS.Presentation.UI
 
             UpdateFormationOverlayMesh();
             UpdatePathPreviewMeshes();
+            UpdateWaypointMeshes();
         }
 
         private void AddSelectedMovementPath(Entity entity)
@@ -440,6 +498,94 @@ namespace ModernWarfareRTS.Presentation.UI
                 // Сохраняем точную конечную позу узла поиска для следующего примитива.
                 position = waypoint.Position;
                 heading = math.normalizesafe(waypoint.Heading, heading);
+
+                AddWaypointMarker(
+                    waypoint.Position,
+                    i == planState.CurrentWaypointIndex
+                );
+            }
+        }
+
+        private void AddWaypointMarker(float2 position, bool isCurrent)
+        {
+            float radius = isCurrent
+                ? CURRENT_WAYPOINT_MARKER_RADIUS
+                : WAYPOINT_MARKER_RADIUS;
+
+            List<Vector3> vertices = isCurrent
+                ? _currentWaypointVertices
+                : _waypointVertices;
+
+            List<int> triangles = isCurrent
+                ? _currentWaypointTriangles
+                : _waypointTriangles;
+
+            int vertexStart = vertices.Count;
+
+            for (int i = 0; i < WAYPOINT_MARKER_SEGMENTS; i++)
+            {
+                float angleA = math.PI * 2f * i / WAYPOINT_MARKER_SEGMENTS;
+                float angleB = math.PI * 2f * (i + 1) / WAYPOINT_MARKER_SEGMENTS;
+
+                float innerRadius = math.max(
+                    0f,
+                    radius - WAYPOINT_MARKER_THICKNESS
+                );
+
+                vertices.Add(new Vector3(
+                    position.x + math.cos(angleA) * radius,
+                    position.y + math.sin(angleA) * radius,
+                    WAYPOINT_MARKER_Z
+                ));
+
+                vertices.Add(new Vector3(
+                    position.x + math.cos(angleA) * innerRadius,
+                    position.y + math.sin(angleA) * innerRadius,
+                    WAYPOINT_MARKER_Z
+                ));
+
+                vertices.Add(new Vector3(
+                    position.x + math.cos(angleB) * innerRadius,
+                    position.y + math.sin(angleB) * innerRadius,
+                    WAYPOINT_MARKER_Z
+                ));
+
+                vertices.Add(new Vector3(
+                    position.x + math.cos(angleB) * radius,
+                    position.y + math.sin(angleB) * radius,
+                    WAYPOINT_MARKER_Z
+                ));
+
+                int start = vertexStart + i * 4;
+
+                triangles.Add(start);
+                triangles.Add(start + 1);
+                triangles.Add(start + 2);
+
+                triangles.Add(start);
+                triangles.Add(start + 2);
+                triangles.Add(start + 3);
+            }
+        }
+
+        private void UpdateWaypointMeshes()
+        {
+            _waypointMesh.Clear();
+
+            if (_waypointVertices.Count > 0)
+            {
+                _waypointMesh.SetVertices(_waypointVertices);
+                _waypointMesh.SetTriangles(_waypointTriangles, 0);
+                _waypointMesh.RecalculateBounds();
+            }
+
+            _currentWaypointMesh.Clear();
+
+            if (_currentWaypointVertices.Count > 0)
+            {
+                _currentWaypointMesh.SetVertices(_currentWaypointVertices);
+                _currentWaypointMesh.SetTriangles(_currentWaypointTriangles, 0);
+                _currentWaypointMesh.RecalculateBounds();
             }
         }
 
@@ -810,6 +956,30 @@ namespace ModernWarfareRTS.Presentation.UI
                     gameObject.layer
                 );
             }
+
+            if (_waypointVertices.Count > 0 &&
+                _waypointMesh != null &&
+                _waypointMaterial != null)
+            {
+                Graphics.DrawMesh(
+                    _waypointMesh,
+                    Matrix4x4.identity,
+                    _waypointMaterial,
+                    gameObject.layer
+                );
+            }
+
+            if (_currentWaypointVertices.Count > 0 &&
+                _currentWaypointMesh != null &&
+                _currentWaypointMaterial != null)
+            {
+                Graphics.DrawMesh(
+                    _currentWaypointMesh,
+                    Matrix4x4.identity,
+                    _currentWaypointMaterial,
+                    gameObject.layer
+                );
+            }
         }
 
         private static Mesh CreateSelectionRingMesh()
@@ -997,6 +1167,18 @@ namespace ModernWarfareRTS.Presentation.UI
 
             if (_formationOverlayMesh != null)
                 Destroy(_formationOverlayMesh);
+
+            if (_waypointMesh != null)
+                Destroy(_waypointMesh);
+
+            if (_currentWaypointMesh != null)
+                Destroy(_currentWaypointMesh);
+
+            if (_waypointMaterial != null)
+                Destroy(_waypointMaterial);
+
+            if (_currentWaypointMaterial != null)
+                Destroy(_currentWaypointMaterial);
 
             if (_selectionMaterial != null)
                 Destroy(_selectionMaterial);
