@@ -21,8 +21,6 @@ namespace ModernWarfareRTS.Presentation.UI
         private const float PATH_PREVIEW_Z = -0.075f;
         private const float FORMATION_LINE_WIDTH = 0.045f;
         private const float PATH_LINE_WIDTH = 0.11f;
-        private const float PATH_ARC_THRESHOLD = 0.015f;
-        private const int PATH_ARC_SEGMENTS_PER_RADIAN = 12;
         private const int CIRCLE_SEGMENTS = 48;
         private const int MAX_SELECTED_INSTANCES = 4096;
         private const int MAX_BATCH_SIZE = 1023;
@@ -359,8 +357,12 @@ namespace ModernWarfareRTS.Presentation.UI
             if (waypoints.Length == 0)
                 return;
 
-            float2 previousPosition = planState.StartPosition;
-            float2 previousHeading = math.normalizesafe(
+            float wheelBase = math.max(0.001f, configuration.WheelBase);
+            float stepLength = math.clamp(wheelBase * 0.35f, 0.5f, 0.85f);
+            float stepDistance = stepLength / 4f;
+
+            float2 position = planState.StartPosition;
+            float2 heading = math.normalizesafe(
                 planState.StartHeading,
                 new float2(1f, 0f)
             );
@@ -368,155 +370,76 @@ namespace ModernWarfareRTS.Presentation.UI
             for (int i = 0; i < waypoints.Length; i++)
             {
                 UnitMovementWaypoint waypoint = waypoints[i];
+                int gear = waypoint.Gear < 0 ? -1 : 1;
 
-                float2 nextHeading = math.normalizesafe(
-                    waypoint.Heading,
-                    previousHeading
-                );
+                float yawPerStep = gear * stepDistance *
+                    math.tan(waypoint.SteeringAngle) / wheelBase;
 
-                AppendMovementPathSegment(
-                    previousPosition,
-                    previousHeading,
-                    waypoint.Position,
-                    nextHeading,
-                    waypoint.Gear
-                );
+                int category = math.abs(waypoint.SteeringAngle) <= 0.0001f
+                    ? (gear < 0 ? 2 : 1)
+                    : (gear < 0 ? 3 : 0);
 
-                previousPosition = waypoint.Position;
-                previousHeading = nextHeading;
-            }
-        }
-
-        private void AppendMovementPathSegment(
-            float2 start,
-            float2 startHeading,
-            float2 end,
-            float2 endHeading,
-            int gear)
-        {
-            float2 normalizedStartHeading = math.normalizesafe(
-                startHeading,
-                new float2(1f, 0f)
-            );
-
-            float2 normalizedEndHeading = math.normalizesafe(
-                endHeading,
-                normalizedStartHeading
-            );
-
-            float cross = normalizedStartHeading.x * normalizedEndHeading.y -
-                normalizedStartHeading.y * normalizedEndHeading.x;
-
-            float dot = math.clamp(
-                math.dot(normalizedStartHeading, normalizedEndHeading),
-                -1f,
-                1f
-            );
-
-            float headingDelta = math.atan2(cross, dot);
-            float chordLength = math.distance(start, end);
-
-            if (math.abs(headingDelta) <= PATH_ARC_THRESHOLD ||
-                chordLength <= 0.0001f)
-            {
-                int straightCategory = gear < 0 ? 2 : 1;
-
-                AppendPathLine(
-                    straightCategory,
-                    start,
-                    end,
-                    PATH_LINE_WIDTH,
-                    0f
-                );
-
-                return;
-            }
-
-            bool isReverse = gear < 0;
-            int arcCategory = isReverse ? 3 : 0;
-
-            float halfAngleSine = math.sin(math.abs(headingDelta) * 0.5f);
-
-            if (math.abs(halfAngleSine) <= 0.0001f)
-            {
-                AppendPathLine(
-                    isReverse ? 2 : 1,
-                    start,
-                    end,
-                    PATH_LINE_WIDTH,
-                    0f
-                );
-
-                return;
-            }
-
-            float radius = chordLength / (2f * halfAngleSine);
-
-            float2 leftNormal = new float2(
-                -normalizedStartHeading.y,
-                normalizedStartHeading.x
-            );
-
-            float2 center = start +
-                leftNormal * (math.sign(headingDelta) * radius);
-
-            float startAngle = math.atan2(
-                start.y - center.y,
-                start.x - center.x
-            );
-
-            int segmentCount = math.clamp(
-                (int)math.ceil(
-                    math.abs(headingDelta) *
-                    PATH_ARC_SEGMENTS_PER_RADIAN
-                ),
-                3,
-                16
-            );
-
-            float2 previousPoint = start;
-
-            for (int i = 1; i <= segmentCount; i++)
-            {
-                float t = (float)i / segmentCount;
-                float angle = startAngle + headingDelta * t;
-
-                float2 nextPoint = center + new float2(
-                    math.cos(angle),
-                    math.sin(angle)
-                ) * radius;
-
-                if (isReverse)
+                for (int substep = 0; substep < 4; substep++)
                 {
-                    // Задний ход по дуге отображается двумя соседними цветными полосами.
-                    AppendPathLine(
-                        arcCategory,
-                        previousPoint,
-                        nextPoint,
-                        PATH_LINE_WIDTH * 0.42f,
-                        -PATH_LINE_WIDTH * 0.27f
+                    float halfYaw = yawPerStep * 0.5f;
+                    float sineHalf = math.sin(halfYaw);
+                    float cosineHalf = math.cos(halfYaw);
+
+                    float2 middleHeading = new float2(
+                        heading.x * cosineHalf - heading.y * sineHalf,
+                        heading.x * sineHalf + heading.y * cosineHalf
                     );
 
-                    AppendPathLine(
-                        4,
-                        previousPoint,
-                        nextPoint,
-                        PATH_LINE_WIDTH * 0.42f,
-                        PATH_LINE_WIDTH * 0.27f
-                    );
-                }
-                else
-                {
-                    AppendPathLine(
-                        arcCategory,
-                        previousPoint,
-                        nextPoint,
-                        PATH_LINE_WIDTH,
-                        0f
+                    float2 nextPosition =
+                        position + middleHeading * (gear * stepDistance);
+
+                    if (gear < 0 && category == 3)
+                    {
+                        // Задняя дуга состоит из красной и жёлтой параллельных полос.
+                        AppendPathLine(
+                            3,
+                            position,
+                            nextPosition,
+                            PATH_LINE_WIDTH * 0.42f,
+                            -PATH_LINE_WIDTH * 0.27f
+                        );
+
+                        AppendPathLine(
+                            4,
+                            position,
+                            nextPosition,
+                            PATH_LINE_WIDTH * 0.42f,
+                            PATH_LINE_WIDTH * 0.27f
+                        );
+                    }
+                    else
+                    {
+                        AppendPathLine(
+                            category,
+                            position,
+                            nextPosition,
+                            PATH_LINE_WIDTH,
+                            0f
+                        );
+                    }
+
+                    position = nextPosition;
+
+                    float sine = math.sin(yawPerStep);
+                    float cosine = math.cos(yawPerStep);
+
+                    heading = math.normalizesafe(
+                        new float2(
+                            heading.x * cosine - heading.y * sine,
+                            heading.x * sine + heading.y * cosine
+                        ),
+                        heading
                     );
                 }
 
-                previousPoint = nextPoint;
+                // Сохраняем точную конечную позу узла поиска для следующего примитива.
+                position = waypoint.Position;
+                heading = math.normalizesafe(waypoint.Heading, heading);
             }
         }
 
