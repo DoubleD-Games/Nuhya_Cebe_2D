@@ -70,17 +70,31 @@ namespace ModernWarfareRTS.Simulation.Units
 
                     case UnitMovementType.Tracked:
                     {
-                        targetSpeed = math.max(
-                            0f,
-                            configuration.MaxForwardSpeed
-                        );
+                        float headingAlignment =
+                            math.dot(heading, desiredDirection);
 
-                        // При развороте более чем на 90 градусов гусеничная машина
-                        // сначала сбрасывает скорость и разворачивается на месте.
-                        if (configuration.CanPivotTurn != 0 &&
-                            math.dot(heading, desiredHeading) < 0f)
+                        // Если цель находится далеко за кормой, гусеничная машина
+                        // предпочитает задний ход длинному развороту.
+                        if (headingAlignment < -0.5f &&
+                            configuration.MaxReverseSpeed > 0f)
                         {
-                            targetSpeed = 0f;
+                            desiredHeading = -desiredDirection;
+                            targetSpeed = -configuration.MaxReverseSpeed;
+                        }
+                        else
+                        {
+                            targetSpeed = math.max(
+                                0f,
+                                configuration.MaxForwardSpeed
+                            );
+
+                            // При развороте более чем на 90 градусов гусеничная машина
+                            // сначала сбрасывает скорость и разворачивается на месте.
+                            if (configuration.CanPivotTurn != 0 &&
+                                headingAlignment < 0f)
+                            {
+                                targetSpeed = 0f;
+                            }
                         }
 
                         break;
