@@ -17,6 +17,7 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private float bodyFrameZeroAngle;
         [SerializeField] private bool bodyFramesClockwise = true;
         [SerializeField] private Vector2 bodyPivotOffset;
+        [SerializeField, Min(0f)] private float bodyTurnSpeed = 360f;
 
         [Header("Спрайты башни")]
         [SerializeField] private Sprite[] turretFrames = System.Array.Empty<Sprite>();
@@ -32,6 +33,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public float BodyFrameZeroAngle => bodyFrameZeroAngle;
         public bool BodyFramesClockwise => bodyFramesClockwise;
         public Vector2 BodyPivotOffset => bodyPivotOffset;
+        public float BodyTurnSpeed => bodyTurnSpeed;
 
         public float TurretFrameZeroAngle => turretFrameZeroAngle;
         public bool TurretFramesClockwise => turretFramesClockwise;
@@ -50,6 +52,7 @@ namespace ModernWarfareRTS.Presentation.Units
             if (turretFrames == null)
                 turretFrames = System.Array.Empty<Sprite>();
 
+            bodyTurnSpeed = Mathf.Max(0f, bodyTurnSpeed);
             turretTurnSpeed = Mathf.Max(0f, turretTurnSpeed);
         }
     }
