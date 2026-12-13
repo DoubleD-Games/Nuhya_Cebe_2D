@@ -18,7 +18,11 @@ namespace ModernWarfareRTS.Presentation.UI
         private const float SELECTION_CIRCLE_RADIUS = 0.9f;
         private const float SELECTION_RING_Z = -0.04f;
         private const float FORMATION_OVERLAY_Z = -0.06f;
+        private const float PATH_PREVIEW_Z = -0.075f;
         private const float FORMATION_LINE_WIDTH = 0.045f;
+        private const float PATH_LINE_WIDTH = 0.11f;
+        private const float PATH_ARC_THRESHOLD = 0.015f;
+        private const int PATH_ARC_SEGMENTS_PER_RADIAN = 12;
         private const int CIRCLE_SEGMENTS = 48;
         private const int MAX_SELECTED_INSTANCES = 4096;
         private const int MAX_BATCH_SIZE = 1023;
@@ -28,6 +32,14 @@ namespace ModernWarfareRTS.Presentation.UI
 
         private static readonly Color FORMATION_COLOR =
             new Color(1f, 0.78f, 0.18f, 1f);
+
+        private static readonly Color[] PATH_COLORS =
+        {
+            new Color(0.12f, 0.95f, 0.28f, 1f),
+            new Color(1f, 0.88f, 0.08f, 1f),
+            new Color(1f, 0.12f, 0.12f, 1f),
+            new Color(1f, 0.12f, 0.12f, 1f)
+        };
 
         private EntityManager _entityManager;
         private EntityQuery _unitQuery;
@@ -51,6 +63,25 @@ namespace ModernWarfareRTS.Presentation.UI
 
         private readonly HashSet<Entity> _processedFormationGroups =
             new HashSet<Entity>();
+
+        private readonly List<Vector3>[] _pathVertices =
+        {
+            new List<Vector3>(128),
+            new List<Vector3>(128),
+            new List<Vector3>(128),
+            new List<Vector3>(128)
+        };
+
+        private readonly List<int>[] _pathTriangles =
+        {
+            new List<int>(192),
+            new List<int>(192),
+            new List<int>(192),
+            new List<int>(192)
+        };
+
+        private readonly Mesh[] _pathMeshes = new Mesh[4];
+        private readonly Material[] _pathMaterials = new Material[4];
 
         private Mesh _selectionRingMesh;
         private Mesh _formationOverlayMesh;
@@ -97,7 +128,9 @@ namespace ModernWarfareRTS.Presentation.UI
                 ComponentType.ReadOnly<UnitPlayerOrder>(),
                 ComponentType.ReadOnly<UnitHealth>(),
                 ComponentType.ReadOnly<UnitTeam>(),
-                ComponentType.ReadOnly<UnitWeaponStats>()
+                ComponentType.ReadOnly<UnitWeaponStats>(),
+                ComponentType.ReadOnly<UnitMovementPlanState>(),
+                ComponentType.ReadOnly<UnitMovementWaypoint>()
             );
 
             _queryCreated = true;
@@ -109,6 +142,20 @@ namespace ModernWarfareRTS.Presentation.UI
                 indexFormat = IndexFormat.UInt32
             };
 
+            for (int i = 0; i < _pathMeshes.Length; i++)
+            {
+                _pathMeshes[i] = new Mesh
+                {
+                    name = "Предпросмотр маршрута " + i,
+                    indexFormat = IndexFormat.UInt32
+                };
+
+                _pathMaterials[i] = CreateMaterial(
+                    PATH_COLORS[i],
+                    "Материал предпросмотра маршрута " + i
+                );
+            }
+
             _selectionMaterial = CreateMaterial(
                 SELECTION_COLOR,
                 "Материал индикатора выделения"
@@ -119,7 +166,17 @@ namespace ModernWarfareRTS.Presentation.UI
                 "Материал контура формации"
             );
 
-            if (_selectionMaterial == null || _formationMaterial == null)
+            bool pathMaterialsCreated = true;
+
+            for (int i = 0; i < _pathMaterials.Length; i++)
+            {
+                if (_pathMaterials[i] == null)
+                    pathMaterialsCreated = false;
+            }
+
+            if (_selectionMaterial == null ||
+                _formationMaterial == null ||
+                !pathMaterialsCreated)
             {
                 UnityEngine.Debug.LogError(
                     "Не найден подходящий Unlit Shader для индикаторов выделения."
@@ -168,6 +225,14 @@ namespace ModernWarfareRTS.Presentation.UI
             _formationTriangles.Clear();
             _processedFormationGroups.Clear();
 
+            for (int i = 0; i < _pathVertices.Length; i++)
+            {
+                _pathVertices[i].Clear();
+                _pathTriangles[i].Clear();
+            }
+
+            Entity selectedEntity = Entity.Null;
+
             using NativeArray<Entity> entities =
                 _unitQuery.ToEntityArray(Allocator.Temp);
 
@@ -206,6 +271,7 @@ namespace ModernWarfareRTS.Presentation.UI
                 if (_selectedCount == 1)
                 {
                     _hasSingleUnit = true;
+                    selectedEntity = entity;
 
                     _singleHealth = health.Current;
                     _singleMaxHealth = health.Max;
@@ -215,6 +281,10 @@ namespace ModernWarfareRTS.Presentation.UI
                     _singleReload = weapon.ReloadTime;
 
                     _singleTeam = team.Value;
+                }
+                else
+                {
+                    selectedEntity = Entity.Null;
                 }
 
                 AddSelectionIndicator(position.Value);
@@ -253,7 +323,265 @@ namespace ModernWarfareRTS.Presentation.UI
                 AddFormationOverlay(group, combatState, hasCombatState);
             }
 
+            if (_selectedCount == 1 && selectedEntity != Entity.Null)
+                AddSelectedMovementPath(selectedEntity);
+
             UpdateFormationOverlayMesh();
+            UpdatePathPreviewMeshes();
+        }
+
+        private void AddSelectedMovementPath(Entity entity)
+        {
+            if (!_entityManager.HasComponent<UnitMovementPlanState>(entity) ||
+                !_entityManager.HasComponent<UnitMovementState>(entity) ||
+                !_entityManager.HasComponent<UnitMovementConfiguration>(entity))
+            {
+                return;
+            }
+
+            UnitMovementPlanState planState =
+                _entityManager.GetComponentData<UnitMovementPlanState>(entity);
+
+            if (planState.Status != UnitMovementPlanStatus.Planned)
+                return;
+
+            UnitMovementConfiguration configuration =
+                _entityManager.GetComponentData<UnitMovementConfiguration>(entity);
+
+            if (configuration.Type != UnitMovementType.Wheeled)
+                return;
+
+            DynamicBuffer<UnitMovementWaypoint> waypoints =
+                _entityManager.GetBuffer<UnitMovementWaypoint>(entity, true);
+
+            if (waypoints.Length == 0)
+                return;
+
+            UnitPosition position =
+                _entityManager.GetComponentData<UnitPosition>(entity);
+
+            UnitMovementState movementState =
+                _entityManager.GetComponentData<UnitMovementState>(entity);
+
+            float2 previousPosition = position.Value;
+            float2 previousHeading = math.normalizesafe(
+                movementState.Heading,
+                new float2(1f, 0f)
+            );
+
+            for (int i = 0; i < waypoints.Length; i++)
+            {
+                UnitMovementWaypoint waypoint = waypoints[i];
+
+                float2 nextHeading = math.normalizesafe(
+                    waypoint.Heading,
+                    previousHeading
+                );
+
+                AppendMovementPathSegment(
+                    previousPosition,
+                    previousHeading,
+                    waypoint.Position,
+                    nextHeading,
+                    waypoint.Gear
+                );
+
+                previousPosition = waypoint.Position;
+                previousHeading = nextHeading;
+            }
+        }
+
+        private void AppendMovementPathSegment(
+            float2 start,
+            float2 startHeading,
+            float2 end,
+            float2 endHeading,
+            int gear)
+        {
+            float2 normalizedStartHeading = math.normalizesafe(
+                startHeading,
+                new float2(1f, 0f)
+            );
+
+            float2 normalizedEndHeading = math.normalizesafe(
+                endHeading,
+                normalizedStartHeading
+            );
+
+            float cross = normalizedStartHeading.x * normalizedEndHeading.y -
+                normalizedStartHeading.y * normalizedEndHeading.x;
+
+            float dot = math.clamp(
+                math.dot(normalizedStartHeading, normalizedEndHeading),
+                -1f,
+                1f
+            );
+
+            float headingDelta = math.atan2(cross, dot);
+            float chordLength = math.distance(start, end);
+
+            if (math.abs(headingDelta) <= PATH_ARC_THRESHOLD ||
+                chordLength <= 0.0001f)
+            {
+                int straightCategory = gear < 0 ? 2 : 1;
+
+                AppendPathLine(
+                    straightCategory,
+                    start,
+                    end,
+                    PATH_LINE_WIDTH,
+                    0f
+                );
+
+                return;
+            }
+
+            bool isReverse = gear < 0;
+            int arcCategory = isReverse ? 3 : 0;
+
+            float halfAngleSine = math.sin(math.abs(headingDelta) * 0.5f);
+
+            if (math.abs(halfAngleSine) <= 0.0001f)
+            {
+                AppendPathLine(
+                    isReverse ? 2 : 1,
+                    start,
+                    end,
+                    PATH_LINE_WIDTH,
+                    0f
+                );
+
+                return;
+            }
+
+            float radius = chordLength / (2f * halfAngleSine);
+
+            float2 leftNormal = new float2(
+                -normalizedStartHeading.y,
+                normalizedStartHeading.x
+            );
+
+            float2 center = start +
+                leftNormal * (math.sign(headingDelta) * radius);
+
+            float startAngle = math.atan2(
+                start.y - center.y,
+                start.x - center.x
+            );
+
+            int segmentCount = math.clamp(
+                (int)math.ceil(
+                    math.abs(headingDelta) *
+                    PATH_ARC_SEGMENTS_PER_RADIAN
+                ),
+                3,
+                16
+            );
+
+            float2 previousPoint = start;
+
+            for (int i = 1; i <= segmentCount; i++)
+            {
+                float t = (float)i / segmentCount;
+                float angle = startAngle + headingDelta * t;
+
+                float2 nextPoint = center + new float2(
+                    math.cos(angle),
+                    math.sin(angle)
+                ) * radius;
+
+                if (isReverse)
+                {
+                    // Задний ход по дуге отображается двумя соседними цветными полосами.
+                    AppendPathLine(
+                        arcCategory,
+                        previousPoint,
+                        nextPoint,
+                        PATH_LINE_WIDTH * 0.42f,
+                        -PATH_LINE_WIDTH * 0.27f
+                    );
+
+                    AppendPathLine(
+                        arcCategory,
+                        previousPoint,
+                        nextPoint,
+                        PATH_LINE_WIDTH * 0.42f,
+                        PATH_LINE_WIDTH * 0.27f
+                    );
+                }
+                else
+                {
+                    AppendPathLine(
+                        arcCategory,
+                        previousPoint,
+                        nextPoint,
+                        PATH_LINE_WIDTH,
+                        0f
+                    );
+                }
+
+                previousPoint = nextPoint;
+            }
+        }
+
+        private void AppendPathLine(
+            int category,
+            float2 start,
+            float2 end,
+            float width,
+            float offset)
+        {
+            float2 direction = end - start;
+            float lengthSq = math.lengthsq(direction);
+
+            if (lengthSq <= 0.000001f)
+                return;
+
+            float2 perpendicular = math.normalizesafe(
+                new float2(-direction.y, direction.x)
+            );
+
+            float2 centerOffset = perpendicular * offset;
+            float2 halfWidth = perpendicular * (width * 0.5f);
+
+            float2 a = start + centerOffset + halfWidth;
+            float2 b = start + centerOffset - halfWidth;
+            float2 c = end + centerOffset - halfWidth;
+            float2 d = end + centerOffset + halfWidth;
+
+            List<Vector3> vertices = _pathVertices[category];
+            List<int> triangles = _pathTriangles[category];
+
+            int vertexStart = vertices.Count;
+
+            vertices.Add(new Vector3(a.x, a.y, PATH_PREVIEW_Z));
+            vertices.Add(new Vector3(b.x, b.y, PATH_PREVIEW_Z));
+            vertices.Add(new Vector3(c.x, c.y, PATH_PREVIEW_Z));
+            vertices.Add(new Vector3(d.x, d.y, PATH_PREVIEW_Z));
+
+            triangles.Add(vertexStart);
+            triangles.Add(vertexStart + 1);
+            triangles.Add(vertexStart + 2);
+
+            triangles.Add(vertexStart);
+            triangles.Add(vertexStart + 2);
+            triangles.Add(vertexStart + 3);
+        }
+
+        private void UpdatePathPreviewMeshes()
+        {
+            for (int i = 0; i < _pathMeshes.Length; i++)
+            {
+                Mesh mesh = _pathMeshes[i];
+                mesh.Clear();
+
+                if (_pathVertices[i].Count == 0)
+                    continue;
+
+                mesh.SetVertices(_pathVertices[i]);
+                mesh.SetTriangles(_pathTriangles[i], 0);
+                mesh.RecalculateBounds();
+            }
         }
 
         private void AddSelectionIndicator(float2 position)
@@ -546,6 +874,23 @@ namespace ModernWarfareRTS.Presentation.UI
                     gameObject.layer
                 );
             }
+
+            for (int i = 0; i < _pathMeshes.Length; i++)
+            {
+                if (_pathVertices[i].Count == 0 ||
+                    _pathMeshes[i] == null ||
+                    _pathMaterials[i] == null)
+                {
+                    continue;
+                }
+
+                Graphics.DrawMesh(
+                    _pathMeshes[i],
+                    Matrix4x4.identity,
+                    _pathMaterials[i],
+                    gameObject.layer
+                );
+            }
         }
 
         private static Mesh CreateSelectionRingMesh()
@@ -739,6 +1084,15 @@ namespace ModernWarfareRTS.Presentation.UI
 
             if (_formationMaterial != null)
                 Destroy(_formationMaterial);
+
+            for (int i = 0; i < _pathMeshes.Length; i++)
+            {
+                if (_pathMeshes[i] != null)
+                    Destroy(_pathMeshes[i]);
+
+                if (_pathMaterials[i] != null)
+                    Destroy(_pathMaterials[i]);
+            }
         }
     }
 }
