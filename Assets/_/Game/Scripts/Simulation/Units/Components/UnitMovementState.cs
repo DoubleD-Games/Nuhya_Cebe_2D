@@ -14,7 +14,10 @@ namespace ModernWarfareRTS.Simulation.Units
         // Текущая продольная скорость. Отрицательное значение означает задний ход.
         public float CurrentSpeed;
 
-        // Текущая угловая скорость в радианах в секунду.
+        // Фактическая угловая скорость в радианах в секунду.
         public float AngularVelocity;
+
+        // Текущий угол поворота управляемых колёс в радианах.
+        public float SteeringAngle;
     }
 }
