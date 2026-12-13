@@ -45,6 +45,8 @@ namespace ModernWarfareRTS.Presentation.Testing
         private EntityArchetype _unitArchetype;
 
         private bool _queriesCreated;
+        private bool _ownsModeEntity;
+        private static bool _panelActive;
         private string _statusMessage = "Подготовка тестовой лаборатории...";
         private int _selectedRole = (int)UnitRole.InfantryFightingVehicle;
         private int _selectedTeam = BLUE_TEAM;
@@ -78,9 +80,16 @@ namespace ModernWarfareRTS.Presentation.Testing
             );
 
             if (modeQuery.IsEmptyIgnoreFilter)
+            {
                 _modeEntity = _entityManager.CreateEntity(typeof(UnitTestLabModeTag));
+                _ownsModeEntity = true;
+            }
             else
+            {
                 _modeEntity = modeQuery.GetSingletonEntity();
+            }
+
+            _panelActive = true;
         }
 
         private void Start()
@@ -148,6 +157,26 @@ namespace ModernWarfareRTS.Presentation.Testing
             _unitCount = _unitQuery.CalculateEntityCount();
             _projectileCount = _projectileQuery.CalculateEntityCount();
             _formationCount = _formationQuery.CalculateEntityCount();
+        }
+
+        public static bool IsPointerOverPanel(Vector2 mousePosition)
+        {
+            if (!_panelActive)
+                return false;
+
+            Vector2 guiPosition = new Vector2(
+                mousePosition.x,
+                Screen.height - mousePosition.y
+            );
+
+            Rect panelRect = new Rect(
+                12f,
+                12f,
+                350f,
+                Mathf.Min(Screen.height - 24f, 760f)
+            );
+
+            return panelRect.Contains(guiPosition);
         }
 
         private void OnGUI()
@@ -251,8 +280,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 (UnitRole)_selectedRole,
                 _selectedTeam,
                 _spawnCount,
-                new float2(x, y),
-                _selectedTeam == BLUE_TEAM ? 1f : -1f
+                new float2(x, y)
             );
 
             _statusMessage = "Создано юнитов: " + created + ".";
@@ -264,16 +292,14 @@ namespace ModernWarfareRTS.Presentation.Testing
                 (UnitRole)_selectedRole,
                 BLUE_TEAM,
                 _spawnCount,
-                new float2(-4f, 0f),
-                1f
+                new float2(-4f, 0f)
             );
 
             int redCreated = SpawnUnits(
                 (UnitRole)_selectedRole,
                 RED_TEAM,
                 _spawnCount,
-                new float2(4f, 0f),
-                -1f
+                new float2(4f, 0f)
             );
 
             _statusMessage =
@@ -287,8 +313,7 @@ namespace ModernWarfareRTS.Presentation.Testing
             UnitRole role,
             int team,
             int count,
-            float2 center,
-            float directionX)
+            float2 center)
         {
             if (_catalogQuery.IsEmptyIgnoreFilter)
             {
@@ -576,7 +601,9 @@ namespace ModernWarfareRTS.Presentation.Testing
         {
             Time.timeScale = 1f;
 
-            if (_world != null && _world.IsCreated && _modeEntity != Entity.Null &&
+            _panelActive = false;
+
+            if (_ownsModeEntity && _world != null && _world.IsCreated && _modeEntity != Entity.Null &&
                 _entityManager.Exists(_modeEntity))
             {
                 _entityManager.DestroyEntity(_modeEntity);
