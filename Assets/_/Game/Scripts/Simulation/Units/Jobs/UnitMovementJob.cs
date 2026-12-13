@@ -12,7 +12,7 @@ namespace ModernWarfareRTS.Simulation.Units
     public partial struct UnitMovementJob : IJobEntity
     {
         private const float SPEED_EPSILON = 0.0001f;
-        private const float ANGULAR_EPSILON = 0.0001f;
+        private const float WHEEL_BASE_EPSILON = 0.001f;
 
         public float DeltaTime;
 
@@ -28,6 +28,7 @@ namespace ModernWarfareRTS.Simulation.Units
             {
                 UpdateWheeledMovement(
                     ref position,
+                    in configuration,
                     ref movementState,
                     ref movement,
                     deltaTime
@@ -42,6 +43,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
         private static void UpdateWheeledMovement(
             ref UnitPosition position,
+            in UnitMovementConfiguration configuration,
             ref UnitMovementState movementState,
             ref UnitMovement movement,
             float deltaTime)
@@ -50,20 +52,29 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
 
             float signedSpeed = movementState.CurrentSpeed;
-            float angularVelocity = movementState.AngularVelocity;
-
             float2 heading = math.normalizesafe(
                 movementState.Heading,
                 new float2(1f, 0f)
             );
 
+            float wheelBase = math.max(
+                WHEEL_BASE_EPSILON,
+                configuration.WheelBase
+            );
+
+            // Кинематическая велосипедная модель:
+            // угловая скорость зависит от продольной скорости и угла руления.
+            float angularVelocity = math.abs(signedSpeed) > SPEED_EPSILON
+                ? signedSpeed / wheelBase *
+                  math.tan(movementState.SteeringAngle)
+                : 0f;
+
             if (math.abs(signedSpeed) > SPEED_EPSILON)
             {
-                // Используем средний курс за шаг, чтобы позиция и поворот
-                // соответствовали одной кинематической траектории.
                 float angleStep = angularVelocity * deltaTime;
                 float halfAngle = angleStep * 0.5f;
 
+                // Интегрируем позицию по среднему курсу за шаг симуляции.
                 float sine = math.sin(halfAngle);
                 float cosine = math.cos(halfAngle);
 
@@ -90,8 +101,10 @@ namespace ModernWarfareRTS.Simulation.Units
             else
             {
                 // Колёсная машина не может поворачивать корпус на месте.
-                movementState.AngularVelocity = 0f;
+                movementState.SteeringAngle = 0f;
             }
+
+            movementState.AngularVelocity = angularVelocity;
 
             movement.Direction = signedSpeed > 0f
                 ? heading
