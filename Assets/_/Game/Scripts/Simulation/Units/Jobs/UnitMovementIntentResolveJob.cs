@@ -5,52 +5,191 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Применяет выбранное намерение с плавным изменением направления движения.
+    /// Преобразует намерение движения в физически допустимый курс и скорость юнита.
     /// </summary>
     [BurstCompile]
     [WithAll(typeof(UnitTag))]
     public partial struct UnitMovementIntentResolveJob : IJobEntity
     {
-        private const float TURN_SPEED = 12f;
         private const float DIRECTION_EPSILON_SQ = 0.000001f;
+        private const float SPEED_EPSILON = 0.0001f;
+        private const float MINIMUM_TURN_RADIUS = 0.01f;
 
         public float DeltaTime;
 
         public void Execute(
             in UnitMovementIntent intent,
+            in UnitMovementConfiguration configuration,
+            ref UnitMovementState movementState,
             ref UnitMovement movement)
         {
-            float2 targetDirection = intent.Direction;
-
-            // Остановка по приказу или при отсутствии намерения остаётся мгновенной.
-            if (math.lengthsq(targetDirection) <= DIRECTION_EPSILON_SQ)
-            {
-                movement.Direction = float2.zero;
-                return;
-            }
-
-            targetDirection = math.normalizesafe(targetDirection);
-
-            // Если юнит стоял, сразу задаём ему новое направление.
-            if (math.lengthsq(movement.Direction) <= DIRECTION_EPSILON_SQ)
-            {
-                movement.Direction = targetDirection;
-                return;
-            }
-
-            // Экспоненциальное сглаживание не зависит от частоты кадров.
-            float blend = 1f - math.exp(
-                -TURN_SPEED * math.max(0f, DeltaTime)
+            float deltaTime = math.max(0f, DeltaTime);
+            float2 heading = math.normalizesafe(
+                movementState.Heading,
+                new float2(1f, 0f)
             );
 
-            movement.Direction = math.normalizesafe(
-                math.lerp(
-                    movement.Direction,
-                    targetDirection,
-                    blend
-                ),
-                targetDirection
+            float2 desiredHeading = heading;
+            float targetSpeed = 0f;
+            bool hasMovementIntent =
+                math.lengthsq(intent.Direction) > DIRECTION_EPSILON_SQ;
+
+            if (hasMovementIntent)
+            {
+                float2 desiredDirection =
+                    math.normalizesafe(intent.Direction, heading);
+
+                desiredHeading = desiredDirection;
+
+                switch (configuration.Type)
+                {
+                    case UnitMovementType.Wheeled:
+                    {
+                        // Колёсная машина может ехать назад, если цель находится за кормой.
+                        bool moveInReverse =
+                            math.dot(heading, desiredDirection) < 0f;
+
+                        if (moveInReverse)
+                        {
+                            desiredHeading = -desiredDirection;
+                            targetSpeed = -math.max(
+                                0f,
+                                configuration.MaxReverseSpeed
+                            );
+                        }
+                        else
+                        {
+                            targetSpeed = math.max(
+                                0f,
+                                configuration.MaxForwardSpeed
+                            );
+                        }
+
+                        break;
+                    }
+
+                    case UnitMovementType.Tracked:
+                    {
+                        targetSpeed = math.max(
+                            0f,
+                            configuration.MaxForwardSpeed
+                        );
+
+                        // При развороте более чем на 90 градусов гусеничная машина
+                        // сначала сбрасывает скорость и разворачивается на месте.
+                        if (configuration.CanPivotTurn != 0 &&
+                            math.dot(heading, desiredHeading) < 0f)
+                        {
+                            targetSpeed = 0f;
+                        }
+
+                        break;
+                    }
+
+                    case UnitMovementType.Infantry:
+                    default:
+                    {
+                        targetSpeed = math.max(
+                            0f,
+                            configuration.MaxForwardSpeed
+                        );
+                        break;
+                    }
+                }
+            }
+
+            float turnRateLimit = math.max(
+                0f,
+                configuration.MaxTurnRate
             );
+
+            bool mustFollowTurningRadius =
+                configuration.Type == UnitMovementType.Wheeled ||
+                configuration.CanPivotTurn == 0;
+
+            if (mustFollowTurningRadius)
+            {
+                float turningRadius = math.max(
+                    configuration.MinTurnRadius,
+                    MINIMUM_TURN_RADIUS
+                );
+
+                float speedLimitedTurnRate =
+                    math.abs(movementState.CurrentSpeed) / turningRadius;
+
+                turnRateLimit = math.min(
+                    turnRateLimit,
+                    speedLimitedTurnRate
+                );
+            }
+
+            float signedAngle = math.atan2(
+                heading.x * desiredHeading.y -
+                heading.y * desiredHeading.x,
+                math.dot(heading, desiredHeading)
+            );
+
+            float maximumAngleStep = turnRateLimit * deltaTime;
+            float angleStep = math.clamp(
+                signedAngle,
+                -maximumAngleStep,
+                maximumAngleStep
+            );
+
+            heading = math.normalizesafe(
+                math.rotate(heading, angleStep),
+                heading
+            );
+
+            float currentSpeed = movementState.CurrentSpeed;
+            bool changingTravelDirection =
+                currentSpeed * targetSpeed < 0f;
+
+            bool reducingSpeed =
+                math.abs(targetSpeed) < math.abs(currentSpeed);
+
+            float speedChangeRate =
+                changingTravelDirection || reducingSpeed
+                    ? math.max(0f, configuration.Braking)
+                    : math.max(0f, configuration.Acceleration);
+
+            currentSpeed = MoveTowards(
+                currentSpeed,
+                targetSpeed,
+                speedChangeRate * deltaTime
+            );
+
+            if (math.abs(currentSpeed) <= SPEED_EPSILON)
+                currentSpeed = 0f;
+
+            movementState.Heading = heading;
+            movementState.CurrentSpeed = currentSpeed;
+            movementState.AngularVelocity = deltaTime > 0f
+                ? angleStep / deltaTime
+                : 0f;
+
+            // Совместимый контракт для остальных систем: направление фактического
+            // перемещения и неотрицательная величина текущей скорости.
+            movement.Direction = currentSpeed > 0f
+                ? heading
+                : currentSpeed < 0f
+                    ? -heading
+                    : float2.zero;
+
+            movement.Speed = math.abs(currentSpeed);
+        }
+
+        private static float MoveTowards(
+            float current,
+            float target,
+            float maximumDelta)
+        {
+            float difference = target - current;
+
+            if (math.abs(difference) <= maximumDelta)
+                return target;
+
+            return current + math.sign(difference) * maximumDelta;
         }
     }
 }
