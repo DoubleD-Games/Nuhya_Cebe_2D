@@ -84,7 +84,6 @@ namespace ModernWarfareRTS.Presentation.Units
             if (!_queryCreated)
                 return;
 
-            // Обновляем визуальное направление каждый кадр для плавного поворота корпуса.
             CollectInstances();
 
             _diagnosticDrawCalls = 0;
@@ -106,7 +105,6 @@ namespace ModernWarfareRTS.Presentation.Units
             foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
                 matrices.Clear();
 
-            _activeEntities.Clear();
             _diagnosticEntityCount = 0;
             _diagnosticProfileCount = 0;
             _diagnosticSpriteCount = 0;
@@ -135,7 +133,6 @@ namespace ModernWarfareRTS.Presentation.Units
                     continue;
 
                 _diagnosticProfileCount++;
-                _activeEntities.Add(entity);
 
                 UnitMovementState movementState =
                     _entityManager.GetComponentData<UnitMovementState>(entity);
