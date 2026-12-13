@@ -17,6 +17,7 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float GOAL_RADIUS = 1.0f;
         private const float REVERSE_COST = 1.35f;
         private const float GEAR_CHANGE_COST = 2.0f;
+        private const float STEERING_CHANGE_COST = 0.15f;
         private const float HEURISTIC_WEIGHT = 1.15f;
         private const float WHEEL_BASE_EPSILON = 0.001f;
 
@@ -79,6 +80,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 Position = startPosition,
                 Heading = normalizedHeading,
                 Gear = 0,
+                SteeringAngle = 0f,
                 ParentIndex = -1,
                 Cost = 0f,
                 EstimatedTotalCost =
@@ -160,6 +162,10 @@ namespace ModernWarfareRTS.Simulation.Units
                             segmentCost += GEAR_CHANGE_COST;
                         }
 
+                        segmentCost += math.abs(
+                            steeringAngle - currentNode.SteeringAngle
+                        ) * STEERING_CHANGE_COST;
+
                         float candidateCost =
                             currentNode.Cost + segmentCost;
 
@@ -193,6 +199,7 @@ namespace ModernWarfareRTS.Simulation.Units
                                 Position = nextPosition,
                                 Heading = nextHeading,
                                 Gear = gear,
+                                SteeringAngle = steeringAngle,
                                 ParentIndex = currentNodeIndex,
                                 Cost = candidateCost,
                                 EstimatedTotalCost =
