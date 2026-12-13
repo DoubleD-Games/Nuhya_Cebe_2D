@@ -51,8 +51,8 @@ namespace ModernWarfareRTS.Simulation.Units
                         float headingAlignment =
                             math.dot(heading, desiredDirection);
 
-                        // Если цель находится сбоку или за кормой, оцениваем,
-                        // выгоднее ли подъехать к ней задним ходом.
+                        // Пока сохраняем прежний выбор передачи.
+                        // На следующем этапе его заменит планировщик манёвров.
                         bool moveInReverse =
                             headingAlignment < WHEELED_REVERSE_DOT_THRESHOLD;
 
@@ -65,8 +65,6 @@ namespace ModernWarfareRTS.Simulation.Units
                             math.dot(heading, desiredHeading)
                         ));
 
-                        // Чем сильнее требуется изменить курс, тем ниже целевая скорость.
-                        // Небольшие корректировки курса не заставляют машину резко тормозить.
                         float turnSpeedFactor = math.lerp(
                             1f,
                             WHEELED_MINIMUM_TURN_SPEED_FACTOR,
@@ -87,8 +85,6 @@ namespace ModernWarfareRTS.Simulation.Units
                         float headingAlignment =
                             math.dot(heading, desiredDirection);
 
-                        // Если цель находится далеко за кормой, гусеничная машина
-                        // предпочитает задний ход длинному развороту.
                         if (headingAlignment < -0.5f &&
                             configuration.MaxReverseSpeed > 0f)
                         {
@@ -102,8 +98,6 @@ namespace ModernWarfareRTS.Simulation.Units
                                 configuration.MaxForwardSpeed
                             );
 
-                            // При развороте более чем на 90 градусов гусеничная машина
-                            // сначала сбрасывает скорость и разворачивается на месте.
                             if (configuration.CanPivotTurn != 0 &&
                                 headingAlignment < 0f)
                             {
@@ -155,52 +149,68 @@ namespace ModernWarfareRTS.Simulation.Units
                 );
             }
 
-            // При переходе с переднего хода на задний (и обратно) сначала
-            // завершаем торможение. Корпус не начинает манёвр до смены передачи.
-            float angleStep = 0f;
+            float angularVelocity = 0f;
 
-            if (!changingTravelDirection)
+            if (configuration.Type == UnitMovementType.Wheeled)
             {
-                float signedAngle = math.atan2(
-                    heading.x * desiredHeading.y -
-                    heading.y * desiredHeading.x,
-                    math.dot(heading, desiredHeading)
-                );
-
-                float allowedTurnRate = turnRateLimit;
-
-                if (configuration.Type == UnitMovementType.Wheeled)
+                // Для колёсной машины задаём угловую скорость, но не меняем
+                // курс здесь. Курс и позиция будут интегрированы вместе
+                // в UnitMovementJob на следующем шаге симуляции.
+                if (!changingTravelDirection && math.abs(currentSpeed) > SPEED_EPSILON)
                 {
-                    // Рулевое управление пропорционально ошибке курса.
-                    // При малом отклонении машина слегка подруливает вместо
-                    // постоянного поворота по минимальному радиусу.
+                    float signedAngle = math.atan2(
+                        heading.x * desiredHeading.y -
+                        heading.y * desiredHeading.x,
+                        math.dot(heading, desiredHeading)
+                    );
+
                     float proportionalTurnRate =
                         math.abs(signedAngle) * WHEELED_STEERING_GAIN;
 
-                    allowedTurnRate = math.min(
+                    float allowedTurnRate = math.min(
                         turnRateLimit,
                         proportionalTurnRate
                     );
+
+                    angularVelocity =
+                        math.sign(signedAngle) * allowedTurnRate;
+                }
+            }
+            else
+            {
+                // Существующая модель поворота гусеничной техники и пехоты.
+                float angleStep = 0f;
+
+                if (!changingTravelDirection)
+                {
+                    float signedAngle = math.atan2(
+                        heading.x * desiredHeading.y -
+                        heading.y * desiredHeading.x,
+                        math.dot(heading, desiredHeading)
+                    );
+
+                    float maximumAngleStep = turnRateLimit * deltaTime;
+                    angleStep = math.clamp(
+                        signedAngle,
+                        -maximumAngleStep,
+                        maximumAngleStep
+                    );
+
+                    float sine = math.sin(angleStep);
+                    float cosine = math.cos(angleStep);
+
+                    heading = math.normalizesafe(
+                        new float2(
+                            heading.x * cosine - heading.y * sine,
+                            heading.x * sine + heading.y * cosine
+                        ),
+                        heading
+                    );
                 }
 
-                float maximumAngleStep = allowedTurnRate * deltaTime;
-                angleStep = math.clamp(
-                    signedAngle,
-                    -maximumAngleStep,
-                    maximumAngleStep
-                );
-
-                // Поворачиваем двумерный вектор напрямую.
-                float sine = math.sin(angleStep);
-                float cosine = math.cos(angleStep);
-
-                heading = math.normalizesafe(
-                    new float2(
-                        heading.x * cosine - heading.y * sine,
-                        heading.x * sine + heading.y * cosine
-                    ),
-                    heading
-                );
+                angularVelocity = deltaTime > 0f
+                    ? angleStep / deltaTime
+                    : 0f;
             }
 
             bool reducingSpeed =
@@ -222,12 +232,9 @@ namespace ModernWarfareRTS.Simulation.Units
 
             movementState.Heading = heading;
             movementState.CurrentSpeed = currentSpeed;
-            movementState.AngularVelocity = deltaTime > 0f
-                ? angleStep / deltaTime
-                : 0f;
+            movementState.AngularVelocity = angularVelocity;
 
-            // Совместимый контракт для остальных систем: направление фактического
-            // перемещения и неотрицательная величина текущей скорости.
+            // Совместимый контракт для систем формаций и остальных моделей.
             movement.Direction = currentSpeed > 0f
                 ? heading
                 : currentSpeed < 0f
