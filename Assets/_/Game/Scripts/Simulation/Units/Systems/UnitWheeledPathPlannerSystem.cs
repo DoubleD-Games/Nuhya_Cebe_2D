@@ -128,6 +128,23 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 entityManager.SetComponentData(entity, planState);
 
+                if (success)
+                {
+                    UnityEngine.Debug.Log(
+                        "Планировщик колёсной техники: маршрут построен. " +
+                        "Точек: " + waypoints.Length +
+                        ". Раскрыто узлов: " + expandedNodeCount + "."
+                    );
+                }
+                else
+                {
+                    UnityEngine.Debug.LogWarning(
+                        "Планировщик колёсной техники: маршрут не найден " +
+                        "в пределах вычислительного лимита. Раскрыто узлов: " +
+                        expandedNodeCount + "."
+                    );
+                }
+
                 break;
             }
         }
