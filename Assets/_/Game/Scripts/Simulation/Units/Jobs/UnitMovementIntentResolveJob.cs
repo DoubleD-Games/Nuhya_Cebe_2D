@@ -17,6 +17,7 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float WHEELED_REVERSE_DOT_THRESHOLD = -0.5f;
         private const float WHEELED_MINIMUM_TURN_SPEED_FACTOR = 0.25f;
         private const float WHEELED_STEERING_GAIN = 2f;
+        private const float WHEEL_BASE_EPSILON = 0.001f;
 
         public float DeltaTime;
 
@@ -51,8 +52,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         float headingAlignment =
                             math.dot(heading, desiredDirection);
 
-                        // Пока сохраняем прежний выбор передачи.
-                        // На следующем этапе его заменит планировщик манёвров.
+                        // Временная эвристика до появления планировщика манёвров.
                         bool moveInReverse =
                             headingAlignment < WHEELED_REVERSE_DOT_THRESHOLD;
 
@@ -149,14 +149,12 @@ namespace ModernWarfareRTS.Simulation.Units
                 );
             }
 
-            float angularVelocity = 0f;
-
             if (configuration.Type == UnitMovementType.Wheeled)
             {
-                // Для колёсной машины задаём угловую скорость, но не меняем
-                // курс здесь. Курс и позиция будут интегрированы вместе
-                // в UnitMovementJob на следующем шаге симуляции.
-                if (!changingTravelDirection && math.abs(currentSpeed) > SPEED_EPSILON)
+                float steeringAngle = 0f;
+
+                if (!changingTravelDirection &&
+                    math.abs(currentSpeed) > SPEED_EPSILON)
                 {
                     float signedAngle = math.atan2(
                         heading.x * desiredHeading.y -
@@ -167,18 +165,32 @@ namespace ModernWarfareRTS.Simulation.Units
                     float proportionalTurnRate =
                         math.abs(signedAngle) * WHEELED_STEERING_GAIN;
 
-                    float allowedTurnRate = math.min(
-                        turnRateLimit,
-                        proportionalTurnRate
+                    float desiredAngularVelocity =
+                        math.sign(signedAngle) *
+                        math.min(turnRateLimit, proportionalTurnRate);
+
+                    float wheelBase = math.max(
+                        WHEEL_BASE_EPSILON,
+                        configuration.WheelBase
                     );
 
-                    angularVelocity =
-                        math.sign(signedAngle) * allowedTurnRate;
+                    // При заднем ходе знак руления меняется:
+                    // корпус должен поворачивать в сторону требуемого курса.
+                    steeringAngle = math.atan(
+                        wheelBase * desiredAngularVelocity / currentSpeed
+                    );
+
+                    steeringAngle = math.clamp(
+                        steeringAngle,
+                        -math.abs(configuration.MaxSteeringAngle),
+                        math.abs(configuration.MaxSteeringAngle)
+                    );
                 }
+
+                movementState.SteeringAngle = steeringAngle;
             }
             else
             {
-                // Существующая модель поворота гусеничной техники и пехоты.
                 float angleStep = 0f;
 
                 if (!changingTravelDirection)
@@ -208,7 +220,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     );
                 }
 
-                angularVelocity = deltaTime > 0f
+                movementState.SteeringAngle = 0f;
+                movementState.AngularVelocity = deltaTime > 0f
                     ? angleStep / deltaTime
                     : 0f;
             }
@@ -232,7 +245,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
             movementState.Heading = heading;
             movementState.CurrentSpeed = currentSpeed;
-            movementState.AngularVelocity = angularVelocity;
 
             // Совместимый контракт для систем формаций и остальных моделей.
             movement.Direction = currentSpeed > 0f
