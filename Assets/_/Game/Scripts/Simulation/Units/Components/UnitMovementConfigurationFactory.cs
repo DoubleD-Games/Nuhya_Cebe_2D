@@ -42,8 +42,8 @@ namespace ModernWarfareRTS.Simulation.Units
                         MaxReverseSpeed = maxForwardSpeed * 0.35f,
                         Acceleration = 2.2f,
                         Braking = 3.2f,
-                        MaxTurnRate = 0.75f,
-                        MinTurnRadius = 2.5f,
+                        MaxTurnRate = 0.45f,
+                        MinTurnRadius = 4f,
                         CanPivotTurn = 0
                     };
 
