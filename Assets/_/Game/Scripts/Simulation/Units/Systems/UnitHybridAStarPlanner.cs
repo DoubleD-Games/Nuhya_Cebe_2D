@@ -15,7 +15,9 @@ namespace ModernWarfareRTS.Simulation.Units
 
         private const float POSITION_CELL_SIZE = 0.75f;
         private const float GOAL_RADIUS = 1.0f;
-        private const float REVERSE_COST = 1.35f;
+        private const float REVERSE_COST_NEAR_GOAL = 1.15f;
+        private const float REVERSE_COST_FAR_FROM_GOAL = 2.75f;
+        private const float REVERSE_PREFERENCE_DISTANCE = 15f;
         private const float GEAR_CHANGE_COST = 2.0f;
         private const float STEERING_CHANGE_COST = 0.15f;
         private const float HEURISTIC_WEIGHT = 1.5f;
@@ -43,7 +45,7 @@ namespace ModernWarfareRTS.Simulation.Units
             float maximumSteeringAngle = math.clamp(
                 math.abs(configuration.MaxSteeringAngle),
                 0f,
-                math.radians(70f)
+                math.radians(45f)
             );
 
             if (maximumSteeringAngle <= 0.0001f)
@@ -153,8 +155,18 @@ namespace ModernWarfareRTS.Simulation.Units
                             out float2 nextHeading
                         );
 
+                        float remainingDistance = math.distance(
+                            nextPosition,
+                            destination
+                        );
+
+                        float reverseCost = GetReverseCost(
+                            remainingDistance,
+                            configuration
+                        );
+
                         float segmentCost = stepLength *
-                            (gear < 0 ? REVERSE_COST : 1f);
+                            (gear < 0 ? reverseCost : 1f);
 
                         if (currentNode.Gear != 0 &&
                             currentNode.Gear != gear)
@@ -240,6 +252,35 @@ namespace ModernWarfareRTS.Simulation.Units
             }
 
             return true;
+        }
+
+        private static float GetReverseCost(
+            float remainingDistance,
+            in UnitMovementConfiguration configuration)
+        {
+            // На дальней дистанции учитываем низкую скорость заднего хода.
+            // Возле цели разрешаем задний ход как точный манёвр позиционирования.
+            float speedBasedReverseCost =
+                configuration.MaxReverseSpeed > 0.001f
+                    ? configuration.MaxForwardSpeed /
+                      configuration.MaxReverseSpeed
+                    : REVERSE_COST_FAR_FROM_GOAL;
+
+            float farCost = math.clamp(
+                speedBasedReverseCost,
+                2.0f,
+                REVERSE_COST_FAR_FROM_GOAL
+            );
+
+            float distanceFactor = math.saturate(
+                remainingDistance / REVERSE_PREFERENCE_DISTANCE
+            );
+
+            return math.lerp(
+                REVERSE_COST_NEAR_GOAL,
+                farCost,
+                distanceFactor
+            );
         }
 
         private static int4 CreateStateKey(
