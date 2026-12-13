@@ -111,6 +111,11 @@ namespace ModernWarfareRTS.Simulation.Units
                     entityManager.GetComponentData<UnitMovementState>(entity);
 
                 planState.Status = UnitMovementPlanStatus.Requested;
+                planState.StartPosition = position.Value;
+                planState.StartHeading = math.normalizesafe(
+                    movementState.Heading,
+                    new float2(1f, 0f)
+                );
 
                 bool success = UnitHybridAStarPlanner.TryBuildPath(
                     position.Value,
