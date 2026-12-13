@@ -283,7 +283,14 @@ namespace ModernWarfareRTS.Presentation.Testing
         private void SpawnSelectedUnits()
         {
             float x = _selectedTeam == BLUE_TEAM ? -7f : 7f;
-            float y = ((_spawnWaveIndex % 7) - 3) * 4f;
+
+            // Первую группу размещаем в центре экрана, следующие — вокруг неё.
+            int spawnSlot = _spawnWaveIndex % 5;
+            float y = spawnSlot == 0 ? 0f :
+                spawnSlot == 1 ? 3f :
+                spawnSlot == 2 ? -3f :
+                spawnSlot == 3 ? 6f : -6f;
+
             _spawnWaveIndex++;
 
             int created = SpawnUnits(
