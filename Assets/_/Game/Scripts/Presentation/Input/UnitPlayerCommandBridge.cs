@@ -4,6 +4,8 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+using ModernWarfareRTS.Presentation.Testing;
+
 namespace ModernWarfareRTS.Simulation.Units
 {
     public sealed class UnitPlayerCommandBridge : MonoBehaviour
@@ -70,6 +72,13 @@ namespace ModernWarfareRTS.Simulation.Units
         {
             if (Mouse.current == null || !_queryCreated)
                 return;
+
+            if (UnitTestLabController.IsPointerOverPanel(
+                Mouse.current.position.ReadValue()
+            ))
+            {
+                return;
+            }
 
             HandleSelectionInput();
             HandleFormationTypeInput();
