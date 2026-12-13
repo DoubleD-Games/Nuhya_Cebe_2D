@@ -186,7 +186,8 @@ namespace ModernWarfareRTS.Simulation.Units
                         if (nodes.Length >= MAX_STORED_NODES)
                             break;
 
-                        bestCosts[key] = candidateCost;
+                        bestCosts.Remove(key);
+                        bestCosts.TryAdd(key, candidateCost);
 
                         float heuristic = math.distance(
                             nextPosition,
