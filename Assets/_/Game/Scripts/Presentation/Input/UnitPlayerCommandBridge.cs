@@ -617,6 +617,47 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
+            // Одиночный юнит получает прямой приказ без создания формации.
+            // Это исключает зависимость движения от скорости виртуального центра группы.
+            if (selectedCount == 1)
+            {
+                for (int i = 0; i < entities.Length; i++)
+                {
+                    Entity entity = entities[i];
+
+                    UnitPlayerOrder order =
+                        _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+                    if (order.IsSelected == 0)
+                        continue;
+
+                    DetachFromFormation(entity);
+
+                    order.Destination = destination;
+                    order.OrderType = orderType;
+                    order.HasMoveOrder = 1;
+
+                    UnitAttackTargetOrder attackOrder =
+                        _entityManager.GetComponentData<UnitAttackTargetOrder>(
+                            entity
+                        );
+
+                    attackOrder.Target = Entity.Null;
+                    attackOrder.HasTarget = 0;
+
+                    _entityManager.SetComponentData(entity, order);
+                    _entityManager.SetComponentData(entity, attackOrder);
+
+                    UnityEngine.Debug.Log(
+                        "Одиночному юниту назначен приказ движения."
+                    );
+
+                    break;
+                }
+
+                return;
+            }
+
             center /= selectedCount;
 
             float2 forward = math.normalizesafe(
