@@ -15,5 +15,10 @@ namespace ModernWarfareRTS.Simulation.Units
 
         public float2 Direction;
         public byte Priority;
+
+        // Когда флаг установлен, колёсная техника исполняет команду маршрута.
+        public byte HasPlannedMovement;
+        public int PlannedGear;
+        public float PlannedSteeringAngle;
     }
 }
