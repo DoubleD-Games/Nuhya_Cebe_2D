@@ -17,7 +17,6 @@ namespace ModernWarfareRTS.Presentation.Units
     {
         private const int MAX_BATCH_SIZE = 1023;
         private const int MAX_INSTANCES_PER_FRAME = 4096;
-        private const float MOVEMENT_EPSILON_SQ = 0.0001f;
         private const float DRAW_Z = -0.02f;
 
         [Header("Профили по ролям")]
@@ -38,11 +37,6 @@ namespace ModernWarfareRTS.Presentation.Units
         private readonly Dictionary<Texture2D, Material> _materialsByTexture =
             new Dictionary<Texture2D, Material>();
 
-        private readonly Dictionary<Entity, float> _bodyAngles =
-            new Dictionary<Entity, float>();
-
-        private readonly HashSet<Entity> _activeEntities = new HashSet<Entity>();
-        private readonly List<Entity> _entitiesToRemove = new List<Entity>();
         private readonly Matrix4x4[] _batchMatrices =
             new Matrix4x4[MAX_BATCH_SIZE];
 
@@ -75,7 +69,7 @@ namespace ModernWarfareRTS.Presentation.Units
             _unitQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.ReadOnly<UnitPosition>(),
-                ComponentType.ReadOnly<UnitMovement>(),
+                ComponentType.ReadOnly<UnitMovementState>(),
                 ComponentType.ReadOnly<UnitRoleComponent>()
             );
 
@@ -91,7 +85,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 return;
 
             // Обновляем визуальное направление каждый кадр для плавного поворота корпуса.
-            CollectInstances(Time.deltaTime);
+            CollectInstances();
 
             _diagnosticDrawCalls = 0;
             _diagnosticMeshFailures = 0;
@@ -107,7 +101,7 @@ namespace ModernWarfareRTS.Presentation.Units
             }
         }
 
-        private void CollectInstances(float deltaTime)
+        private void CollectInstances()
         {
             foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
                 matrices.Clear();
@@ -143,55 +137,23 @@ namespace ModernWarfareRTS.Presentation.Units
                 _diagnosticProfileCount++;
                 _activeEntities.Add(entity);
 
-                UnitMovement movement =
-                    _entityManager.GetComponentData<UnitMovement>(entity);
+                UnitMovementState movementState =
+                    _entityManager.GetComponentData<UnitMovementState>(entity);
 
-                Vector2 movementDirection = new Vector2(
-                    movement.Direction.x,
-                    movement.Direction.y
+                Vector2 heading = new Vector2(
+                    movementState.Heading.x,
+                    movementState.Heading.y
                 );
 
-                bool isMoving = movement.Speed > 0.001f &&
-                    movementDirection.sqrMagnitude > MOVEMENT_EPSILON_SQ;
+                if (heading.sqrMagnitude <= 0.0001f)
+                    heading = Vector2.up;
+                else
+                    heading.Normalize();
 
-                if (isMoving)
-                {
-                    movementDirection.Normalize();
-                    float targetAngle = Mathf.Atan2(
-                        movementDirection.x,
-                        movementDirection.y
-                    ) * Mathf.Rad2Deg;
-
-                    if (_bodyAngles.TryGetValue(entity, out float currentAngle))
-                    {
-                        currentAngle = Mathf.MoveTowardsAngle(
-                            currentAngle,
-                            targetAngle,
-                            profile.BodyTurnSpeed * deltaTime
-                        );
-                        _bodyAngles[entity] = currentAngle;
-                    }
-                    else
-                    {
-                        // При первом появлении движущейся машины сразу задаём её фактический курс.
-                        _bodyAngles.Add(entity, targetAngle);
-                    }
-                }
-                else if (!_bodyAngles.ContainsKey(entity))
-                {
-                    // Если юнит ещё не двигался, корпус направлен вверх.
-                    _bodyAngles.Add(entity, 0f);
-                }
-
-                float bodyAngle = _bodyAngles[entity];
-                Vector2 visualDirection = new Vector2(
-                    Mathf.Sin(bodyAngle * Mathf.Deg2Rad),
-                    Mathf.Cos(bodyAngle * Mathf.Deg2Rad)
-                );
-
+                // Спрайт корпуса ориентируется по фактическому курсу из ECS-симуляции.
                 Sprite sprite = UnitDirectionalSpriteSelector.GetSprite(
                     profile.BodyFrames,
-                    visualDirection,
+                    heading,
                     profile.BodyFrameZeroAngle,
                     profile.BodyFramesClockwise
                 );
@@ -239,16 +201,6 @@ namespace ModernWarfareRTS.Presentation.Units
                 ));
             }
 
-            _entitiesToRemove.Clear();
-
-            foreach (KeyValuePair<Entity, float> pair in _bodyAngles)
-            {
-                if (!_activeEntities.Contains(pair.Key))
-                    _entitiesToRemove.Add(pair.Key);
-            }
-
-            for (int i = 0; i < _entitiesToRemove.Count; i++)
-                _bodyAngles.Remove(_entitiesToRemove[i]);
         }
 
         private void DrawInstances()
@@ -467,7 +419,6 @@ namespace ModernWarfareRTS.Presentation.Units
             _meshesBySprite.Clear();
             _materialsByTexture.Clear();
             _instancesBySprite.Clear();
-            _bodyAngles.Clear();
         }
     }
 }
