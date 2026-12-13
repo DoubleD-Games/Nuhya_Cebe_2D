@@ -35,6 +35,10 @@ namespace ModernWarfareRTS.Simulation.Units
             switch (type)
             {
                 case UnitMovementType.Wheeled:
+                {
+                    const float wheelBase = 2.8f;
+                    const float minimumTurnRadius = 4f;
+
                     return new UnitMovementConfiguration
                     {
                         Type = UnitMovementType.Wheeled,
@@ -43,9 +47,12 @@ namespace ModernWarfareRTS.Simulation.Units
                         Acceleration = 2.2f,
                         Braking = 3.2f,
                         MaxTurnRate = 0.45f,
-                        MinTurnRadius = 4f,
+                        MinTurnRadius = minimumTurnRadius,
+                        WheelBase = wheelBase,
+                        MaxSteeringAngle = math.atan(wheelBase / minimumTurnRadius),
                         CanPivotTurn = 0
                     };
+                }
 
                 case UnitMovementType.Infantry:
                     return new UnitMovementConfiguration
@@ -57,6 +64,8 @@ namespace ModernWarfareRTS.Simulation.Units
                         Braking = 4.5f,
                         MaxTurnRate = 4.5f,
                         MinTurnRadius = 0f,
+                        WheelBase = 0f,
+                        MaxSteeringAngle = 0f,
                         CanPivotTurn = 1
                     };
 
@@ -71,6 +80,8 @@ namespace ModernWarfareRTS.Simulation.Units
                         Braking = 2.2f,
                         MaxTurnRate = 1.1f,
                         MinTurnRadius = 0.75f,
+                        WheelBase = 0f,
+                        MaxSteeringAngle = 0f,
                         CanPivotTurn = 1
                     };
             }
