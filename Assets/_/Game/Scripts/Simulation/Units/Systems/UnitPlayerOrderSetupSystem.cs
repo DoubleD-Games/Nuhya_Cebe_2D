@@ -9,6 +9,8 @@ namespace ModernWarfareRTS.Simulation.Units
         private EntityQuery _unitsWithoutOrder;
         private EntityQuery _unitsWithoutAttackTargetOrder;
         private EntityQuery _unitsWithoutMovementIntent;
+        private EntityQuery _unitsWithoutMovementPlanState;
+        private EntityQuery _unitsWithoutMovementWaypoints;
 
         public void OnCreate(ref SystemState state)
         {
@@ -25,6 +27,16 @@ namespace ModernWarfareRTS.Simulation.Units
             _unitsWithoutMovementIntent = state.GetEntityQuery(
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.Exclude<UnitMovementIntent>()
+            );
+
+            _unitsWithoutMovementPlanState = state.GetEntityQuery(
+                ComponentType.ReadOnly<UnitTag>(),
+                ComponentType.Exclude<UnitMovementPlanState>()
+            );
+
+            _unitsWithoutMovementWaypoints = state.GetEntityQuery(
+                ComponentType.ReadOnly<UnitTag>(),
+                ComponentType.Exclude<UnitMovementWaypoint>()
             );
         }
 
@@ -82,6 +94,30 @@ namespace ModernWarfareRTS.Simulation.Units
                         Direction = Unity.Mathematics.float2.zero,
                         Priority = UnitMovementIntent.PriorityNone
                     }
+                );
+            }
+
+            using NativeArray<Entity> entitiesWithoutPlanState =
+                _unitsWithoutMovementPlanState.ToEntityArray(Allocator.Temp);
+
+            for (int i = 0; i < entitiesWithoutPlanState.Length; i++)
+            {
+                commandBuffer.AddComponent(
+                    entitiesWithoutPlanState[i],
+                    new UnitMovementPlanState
+                    {
+                        Status = UnitMovementPlanStatus.Idle
+                    }
+                );
+            }
+
+            using NativeArray<Entity> entitiesWithoutWaypoints =
+                _unitsWithoutMovementWaypoints.ToEntityArray(Allocator.Temp);
+
+            for (int i = 0; i < entitiesWithoutWaypoints.Length; i++)
+            {
+                commandBuffer.AddBuffer<UnitMovementWaypoint>(
+                    entitiesWithoutWaypoints[i]
                 );
             }
         }
