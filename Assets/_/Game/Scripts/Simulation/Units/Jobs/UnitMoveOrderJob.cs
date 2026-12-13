@@ -31,6 +31,21 @@ namespace ModernWarfareRTS.Simulation.Units
             if (playerOrder.HasMoveOrder == 0)
                 return;
 
+            // Для одиночной колёсной техники ждём результат Hybrid A*.
+            // Если поиск завершился неудачей, не подменяем маршрут прямой линией.
+            bool isWheeledSingle =
+                movementConfiguration.Type == UnitMovementType.Wheeled &&
+                !FormationMemberLookup.HasComponent(entity);
+
+            if (isWheeledSingle &&
+                (movementPlanState.ProcessedOrderRevision != playerOrder.OrderRevision ||
+                 movementPlanState.Status == UnitMovementPlanStatus.Failed))
+            {
+                intent.Direction = float2.zero;
+                intent.Priority = UnitMovementIntent.PriorityHold;
+                return;
+            }
+
             Entity target = currentTarget.Value;
 
             // Обычное движение и атака с продвижением уступают
