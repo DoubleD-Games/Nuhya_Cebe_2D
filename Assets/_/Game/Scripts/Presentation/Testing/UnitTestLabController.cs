@@ -45,7 +45,6 @@ namespace ModernWarfareRTS.Presentation.Testing
         private EntityArchetype _unitArchetype;
 
         private bool _queriesCreated;
-        private bool _ready;
         private string _statusMessage = "Подготовка тестовой лаборатории...";
         private int _selectedRole = (int)UnitRole.InfantryFightingVehicle;
         private int _selectedTeam = BLUE_TEAM;
@@ -86,7 +85,7 @@ namespace ModernWarfareRTS.Presentation.Testing
 
         private void Start()
         {
-            if (_entityManager == default)
+            if (_world == null || !_world.IsCreated)
                 return;
 
             _unitQuery = _entityManager.CreateEntityQuery(
@@ -129,7 +128,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             // удаляем её: тестовая сцена всегда должна начинаться пустой.
             ClearSimulation();
 
-            _ready = true;
             _statusMessage = "Готово. Выберите состав и создайте тестовый сценарий.";
 
             UnityEngine.Debug.Log(
