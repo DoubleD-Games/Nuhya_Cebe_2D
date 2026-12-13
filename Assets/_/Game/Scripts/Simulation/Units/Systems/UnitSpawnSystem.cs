@@ -145,8 +145,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 entityManager.SetComponentData(entities[i],
                     new UnitMovement
                     {
-                        Direction = UnitMovementConfigurationFactory.GetInitialHeading(),
-                        Speed = speed
+                        Direction = float2.zero,
+                        Speed = 0f
                     });
 
                 entityManager.SetComponentData(entities[i],
