@@ -38,7 +38,8 @@ namespace ModernWarfareRTS.Presentation.UI
             new Color(0.12f, 0.95f, 0.28f, 1f),
             new Color(1f, 0.88f, 0.08f, 1f),
             new Color(1f, 0.12f, 0.12f, 1f),
-            new Color(1f, 0.12f, 0.12f, 1f)
+            new Color(1f, 0.12f, 0.12f, 1f),
+            new Color(1f, 0.88f, 0.08f, 1f)
         };
 
         private EntityManager _entityManager;
@@ -69,6 +70,7 @@ namespace ModernWarfareRTS.Presentation.UI
             new List<Vector3>(128),
             new List<Vector3>(128),
             new List<Vector3>(128),
+            new List<Vector3>(128),
             new List<Vector3>(128)
         };
 
@@ -77,11 +79,12 @@ namespace ModernWarfareRTS.Presentation.UI
             new List<int>(192),
             new List<int>(192),
             new List<int>(192),
+            new List<int>(192),
             new List<int>(192)
         };
 
-        private readonly Mesh[] _pathMeshes = new Mesh[4];
-        private readonly Material[] _pathMaterials = new Material[4];
+        private readonly Mesh[] _pathMeshes = new Mesh[5];
+        private readonly Material[] _pathMaterials = new Material[5];
 
         private Mesh _selectionRingMesh;
         private Mesh _formationOverlayMesh;
@@ -502,7 +505,7 @@ namespace ModernWarfareRTS.Presentation.UI
                     );
 
                     AppendPathLine(
-                        arcCategory,
+                        4,
                         previousPoint,
                         nextPoint,
                         PATH_LINE_WIDTH * 0.42f,
