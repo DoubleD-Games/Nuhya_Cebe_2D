@@ -234,7 +234,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 {
                     Position = node.Position,
                     Heading = node.Heading,
-                    Gear = node.Gear
+                    Gear = node.Gear,
+                    SteeringAngle = node.SteeringAngle
                 });
             }
 
