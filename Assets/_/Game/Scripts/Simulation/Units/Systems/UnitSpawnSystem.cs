@@ -78,6 +78,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitPosition),
                     typeof(UnitMovement),
                     typeof(UnitMovementIntent),
+                    typeof(UnitMovementConfiguration),
+                    typeof(UnitMovementState),
                     typeof(UnitDetectionRange),
                     typeof(UnitTeam),
                     typeof(UnitRoleComponent),
@@ -137,8 +139,26 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 entityManager.SetComponentData(entities[i],
                     new UnitPosition { Value = position });
+                UnitMovementType movementType =
+                    UnitMovementConfigurationFactory.GetDefaultTypeForRole(role);
+
                 entityManager.SetComponentData(entities[i],
-                    new UnitMovement { Direction = new float2(1f, 0f), Speed = speed });
+                    new UnitMovement
+                    {
+                        Direction = UnitMovementConfigurationFactory.GetInitialHeading(),
+                        Speed = speed
+                    });
+
+                entityManager.SetComponentData(entities[i],
+                    UnitMovementConfigurationFactory.Create(movementType, speed));
+
+                entityManager.SetComponentData(entities[i],
+                    new UnitMovementState
+                    {
+                        Heading = UnitMovementConfigurationFactory.GetInitialHeading(),
+                        CurrentSpeed = 0f,
+                        AngularVelocity = 0f
+                    });
                 entityManager.SetComponentData(entities[i],
                     new UnitDetectionRange { Radius = detectionRange });
                 entityManager.SetComponentData(entities[i],
