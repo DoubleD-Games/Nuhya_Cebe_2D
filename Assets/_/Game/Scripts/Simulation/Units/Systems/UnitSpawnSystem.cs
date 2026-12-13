@@ -30,7 +30,7 @@ namespace ModernWarfareRTS.Simulation.Units
         {
             if (!_testLabModeQuery.IsEmptyIgnoreFilter)
             {
-                _hasSpawned = true;
+                _hasSpawned = false;
                 return;
             }
 
