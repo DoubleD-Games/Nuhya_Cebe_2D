@@ -336,7 +336,6 @@ namespace ModernWarfareRTS.Presentation.UI
         private void AddSelectedMovementPath(Entity entity)
         {
             if (!_entityManager.HasComponent<UnitMovementPlanState>(entity) ||
-                !_entityManager.HasComponent<UnitMovementState>(entity) ||
                 !_entityManager.HasComponent<UnitMovementConfiguration>(entity))
             {
                 return;
@@ -360,15 +359,9 @@ namespace ModernWarfareRTS.Presentation.UI
             if (waypoints.Length == 0)
                 return;
 
-            UnitPosition position =
-                _entityManager.GetComponentData<UnitPosition>(entity);
-
-            UnitMovementState movementState =
-                _entityManager.GetComponentData<UnitMovementState>(entity);
-
-            float2 previousPosition = position.Value;
+            float2 previousPosition = planState.StartPosition;
             float2 previousHeading = math.normalizesafe(
-                movementState.Heading,
+                planState.StartHeading,
                 new float2(1f, 0f)
             );
 
