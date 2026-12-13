@@ -21,6 +21,12 @@ namespace ModernWarfareRTS.Simulation.Units
         // Минимальный радиус поворота в игровых единицах.
         public float MinTurnRadius;
 
+        // Колёсная база для кинематической велосипедной модели.
+        public float WheelBase;
+
+        // Максимальный угол поворота управляемых колёс в радианах.
+        public float MaxSteeringAngle;
+
         // Разрешён ли разворот на месте.
         public byte CanPivotTurn;
     }
