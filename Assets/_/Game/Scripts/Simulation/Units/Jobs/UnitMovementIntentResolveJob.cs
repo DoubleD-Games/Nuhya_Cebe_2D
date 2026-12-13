@@ -54,9 +54,20 @@ namespace ModernWarfareRTS.Simulation.Units
                             int plannedGear =
                                 intent.PlannedGear < 0 ? -1 : 1;
 
+                            float plannedSpeed = math.max(
+                                0f,
+                                intent.PlannedSpeed
+                            );
+
                             targetSpeed = plannedGear > 0
-                                ? math.max(0f, configuration.MaxForwardSpeed)
-                                : -math.max(0f, configuration.MaxReverseSpeed);
+                                ? math.min(
+                                    plannedSpeed,
+                                    math.max(0f, configuration.MaxForwardSpeed)
+                                )
+                                : -math.min(
+                                    plannedSpeed,
+                                    math.max(0f, configuration.MaxReverseSpeed)
+                                );
                         }
                         else
                         {
@@ -165,12 +176,16 @@ namespace ModernWarfareRTS.Simulation.Units
             {
                 if (intent.HasPlannedMovement != 0)
                 {
-                    // Исполняем сохранённый угол руления текущего примитива Hybrid A*.
-                    movementState.SteeringAngle = math.clamp(
-                        intent.PlannedSteeringAngle,
-                        -math.abs(configuration.MaxSteeringAngle),
-                        math.abs(configuration.MaxSteeringAngle)
-                    );
+                    // Во время торможения перед сменой передачи сохраняем
+                    // руление предыдущего участка, не меняя траекторию резко.
+                    if (!changingTravelDirection)
+                    {
+                        movementState.SteeringAngle = math.clamp(
+                            intent.PlannedSteeringAngle,
+                            -math.abs(configuration.MaxSteeringAngle),
+                            math.abs(configuration.MaxSteeringAngle)
+                        );
+                    }
                 }
                 else
                 {
