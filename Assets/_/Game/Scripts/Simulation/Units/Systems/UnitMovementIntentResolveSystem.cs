@@ -4,7 +4,7 @@ using Unity.Entities;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Единственная система, применяющая намерение к итоговому движению.
+    /// Применяет намерение движения с учётом физической модели конкретного юнита.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
@@ -15,6 +15,8 @@ namespace ModernWarfareRTS.Simulation.Units
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<UnitMovementIntent>();
+            state.RequireForUpdate<UnitMovementConfiguration>();
+            state.RequireForUpdate<UnitMovementState>();
         }
 
         [BurstCompile]
