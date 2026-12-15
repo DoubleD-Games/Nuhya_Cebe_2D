@@ -477,9 +477,6 @@ namespace ModernWarfareRTS.Presentation.UI
             UnitMovementState movementState =
                 _entityManager.GetComponentData<UnitMovementState>(entity);
 
-            UnitMovement movement =
-                _entityManager.GetComponentData<UnitMovement>(entity);
-
             _singleHasMovementDebug = true;
             _singleMovementType = configuration.Type;
             _singleCurrentSpeed = movementState.CurrentSpeed;
@@ -524,7 +521,7 @@ namespace ModernWarfareRTS.Presentation.UI
                 }
             }
 
-            _singlePlanStatus = UnitMovementPlanStatus.None;
+            _singlePlanStatus = UnitMovementPlanStatus.Idle;
 
             if (_entityManager.HasComponent<UnitMovementPlanState>(entity))
             {
@@ -552,6 +549,9 @@ namespace ModernWarfareRTS.Presentation.UI
 
             UnitMovement movement =
                 _entityManager.GetComponentData<UnitMovement>(entity);
+
+            UnitMovementConfiguration configuration =
+                _entityManager.GetComponentData<UnitMovementConfiguration>(entity);
 
             float2 position = unitPosition.Value;
             float2 heading = math.normalizesafe(
@@ -602,22 +602,29 @@ namespace ModernWarfareRTS.Presentation.UI
             if (math.lengthsq(toDestination) <= 0.01f)
                 return;
 
-            // Жёлтая линия показывает направление приказа и точку назначения.
-            AppendMovementDebugArrow(
-                2,
-                position,
-                order.Destination,
-                MOVEMENT_DEBUG_LINE_WIDTH * 0.7f,
-                MOVEMENT_DEBUG_ARROW_LENGTH,
-                MOVEMENT_DEBUG_ARROW_WIDTH
-            );
+            bool hasCompletedWheeledPlan =
+                configuration.Type == UnitMovementType.Wheeled &&
+                _entityManager.HasComponent<UnitMovementPlanState>(entity) &&
+                _entityManager.GetComponentData<UnitMovementPlanState>(entity).Status ==
+                UnitMovementPlanStatus.Planned;
 
-            // Для прямолинейных моделей точка назначения не скрывается за маршрутом.
-            if (_entityManager.GetComponentData<UnitMovementConfiguration>(entity).Type !=
-                UnitMovementType.Wheeled)
+            // Для колёсной машины готовый маршрут уже показывает точную траекторию.
+            // Прямая линия к цели в этом случае только мешала бы её читать.
+            if (!hasCompletedWheeledPlan)
             {
-                AddWaypointMarker(order.Destination, false);
+                AppendMovementDebugArrow(
+                    2,
+                    position,
+                    order.Destination,
+                    MOVEMENT_DEBUG_LINE_WIDTH * 0.7f,
+                    MOVEMENT_DEBUG_ARROW_LENGTH,
+                    MOVEMENT_DEBUG_ARROW_WIDTH
+                );
             }
+
+            // Для прямолинейных моделей отдельно отмечаем точку назначения.
+            if (configuration.Type != UnitMovementType.Wheeled)
+                AddWaypointMarker(order.Destination, false);
         }
 
         private void AppendMovementDebugArrow(
