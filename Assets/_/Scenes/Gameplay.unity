@@ -151,18 +151,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   markerSize: 0.2
---- !u!114 &372606468
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 372606464}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d3e7a91c4b5f4268a0c2e6d9f1b73854, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
 --- !u!4 &372606466
 Transform:
   m_ObjectHideFlags: 0
@@ -188,6 +176,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b8f4c2d91a6e47f0a3b5c8d2e9f16470, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &372606468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372606464}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3e7a91c4b5f4268a0c2e6d9f1b73854, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &424520043
@@ -539,8 +539,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4d7a2c9e8b6f4130a5d7c9e2f1b30456, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   profilesByRole:
   - {fileID: 0}
   - {fileID: 0}
