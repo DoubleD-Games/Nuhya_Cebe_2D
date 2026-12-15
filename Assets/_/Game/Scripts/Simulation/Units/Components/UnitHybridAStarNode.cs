@@ -11,6 +11,10 @@ namespace ModernWarfareRTS.Simulation.Units
         public float2 Heading;
         public int Gear;
         public float SteeringAngle;
+
+        // Сторона уже начатого поворота: -1 вправо, 0 ещё не выбрана, +1 влево.
+        public int TurnDirection;
+
         public int ParentIndex;
         public float Cost;
         public float EstimatedTotalCost;
