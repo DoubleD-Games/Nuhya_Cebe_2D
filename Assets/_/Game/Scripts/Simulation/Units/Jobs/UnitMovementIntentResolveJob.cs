@@ -106,10 +106,43 @@ namespace ModernWarfareRTS.Simulation.Units
                     case UnitMovementType.Tracked:
                     {
                         float headingAlignment =
-                            math.dot(heading, desiredDirection);
+                            math.clamp(math.dot(heading, desiredDirection), -1f, 1f);
 
-                        if (headingAlignment < -0.5f &&
-                            configuration.MaxReverseSpeed > 0f)
+                        float forwardTurnAngle = math.acos(headingAlignment);
+                        float reverseTurnAngle =
+                            math.abs(math.PI - forwardTurnAngle);
+
+                        float forwardSpeed =
+                            math.max(0.01f, configuration.MaxForwardSpeed);
+                        float reverseSpeed =
+                            math.max(0.01f, configuration.MaxReverseSpeed);
+                        float turnRate =
+                            math.max(0.01f, configuration.MaxTurnRate);
+
+                        // Сравниваем полное расчётное время: разворот на месте
+                        // и движение вперёд против небольшого доворота и заднего хода.
+                        // Дистанция задаётся приказом; при её отсутствии сохраняется
+                        // прежняя угловая эвристика для боевого и прочего управления.
+                        bool moveInReverse;
+
+                        if (intent.DesiredDistance > 0f)
+                        {
+                            float forwardTime =
+                                forwardTurnAngle / turnRate +
+                                intent.DesiredDistance / forwardSpeed;
+
+                            float reverseTime =
+                                reverseTurnAngle / turnRate +
+                                intent.DesiredDistance / reverseSpeed;
+
+                            moveInReverse = reverseTime < forwardTime;
+                        }
+                        else
+                        {
+                            moveInReverse = headingAlignment < -0.5f;
+                        }
+
+                        if (moveInReverse && configuration.MaxReverseSpeed > 0f)
                         {
                             desiredHeading = -desiredDirection;
                             targetSpeed = -configuration.MaxReverseSpeed;
