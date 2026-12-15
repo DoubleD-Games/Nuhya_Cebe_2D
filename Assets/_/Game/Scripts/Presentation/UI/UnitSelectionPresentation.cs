@@ -606,7 +606,8 @@ namespace ModernWarfareRTS.Presentation.UI
                 configuration.Type == UnitMovementType.Wheeled &&
                 _entityManager.HasComponent<UnitMovementPlanState>(entity) &&
                 _entityManager.GetComponentData<UnitMovementPlanState>(entity).Status ==
-                UnitMovementPlanStatus.Planned;
+                UnitMovementPlanStatus.Planned &&
+                _entityManager.GetBuffer<UnitMovementWaypoint>(entity, true).Length > 0;
 
             // Для колёсной машины готовый маршрут уже показывает точную траекторию.
             // Прямая линия к цели в этом случае только мешала бы её читать.
