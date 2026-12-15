@@ -14,6 +14,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public void Execute(ref UnitMovementIntent intent)
         {
             intent.Direction = float2.zero;
+            intent.DesiredDistance = 0f;
             intent.Priority = UnitMovementIntent.PriorityNone;
         }
     }
