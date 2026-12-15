@@ -130,8 +130,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 if (math.distance(
                     currentNode.Position,
                     destination
-                ) <= GOAL_RADIUS)
+                ) <= GOAL_RADIUS &&
+                    currentNode.TurnPhase != 1)
                 {
+                    // Если манёвр уже начался, принимаем цель только после
+                    // перехода на прямой участок. Исключение — цель прямо по курсу.
                     goalNodeIndex = currentNodeIndex;
                     break;
                 }
