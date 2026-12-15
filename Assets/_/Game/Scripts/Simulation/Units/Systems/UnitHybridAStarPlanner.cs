@@ -84,6 +84,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 Heading = normalizedHeading,
                 Gear = 0,
                 SteeringAngle = 0f,
+                TurnDirection = 0,
                 ParentIndex = -1,
                 Cost = 0f,
                 EstimatedTotalCost =
@@ -93,7 +94,7 @@ namespace ModernWarfareRTS.Simulation.Units
             nodes.Add(startNode);
             UnitHybridAStarOpenSet.Push(openSet, nodes, 0);
             bestCosts.TryAdd(
-                CreateStateKey(startPosition, normalizedHeading, 0),
+                CreateStateKey(startPosition, normalizedHeading, 0, 0),
                 0f
             );
 
@@ -112,7 +113,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 int4 currentKey = CreateStateKey(
                     currentNode.Position,
                     currentNode.Heading,
-                    currentNode.Gear
+                    currentNode.Gear,
+                    currentNode.TurnDirection
                 );
 
                 if (bestCosts.TryGetValue(
@@ -146,6 +148,26 @@ namespace ModernWarfareRTS.Simulation.Units
                     {
                         float steeringAngle =
                             maximumSteeringAngle * (steeringIndex * 0.5f);
+
+                        // После начала поворота запрещаем менять его сторону.
+                        // Нулевое руление разрешено: машина может закончить дугу
+                        // и продолжить движение прямо без S-образных коррекций.
+                        int primitiveTurnDirection =
+                            math.abs(steeringAngle) <= 0.0001f
+                                ? 0
+                                : gear * (steeringAngle > 0f ? 1 : -1);
+
+                        if (currentNode.TurnDirection != 0 &&
+                            primitiveTurnDirection != 0 &&
+                            primitiveTurnDirection != currentNode.TurnDirection)
+                        {
+                            continue;
+                        }
+
+                        int nextTurnDirection =
+                            currentNode.TurnDirection != 0
+                                ? currentNode.TurnDirection
+                                : primitiveTurnDirection;
 
                         IntegratePrimitive(
                             currentNode.Position,
@@ -198,7 +220,8 @@ namespace ModernWarfareRTS.Simulation.Units
                         int4 key = CreateStateKey(
                             nextPosition,
                             nextHeading,
-                            gear
+                            gear,
+                            nextTurnDirection
                         );
 
                         if (bestCosts.TryGetValue(
@@ -227,6 +250,7 @@ namespace ModernWarfareRTS.Simulation.Units
                                 Heading = nextHeading,
                                 Gear = gear,
                                 SteeringAngle = steeringAngle,
+                                TurnDirection = nextTurnDirection,
                                 ParentIndex = currentNodeIndex,
                                 Cost = candidateCost,
                                 EstimatedTotalCost =
@@ -300,7 +324,8 @@ namespace ModernWarfareRTS.Simulation.Units
         private static int4 CreateStateKey(
             float2 position,
             float2 heading,
-            int gear)
+            int gear,
+            int turnDirection)
         {
             int x = (int)math.round(position.x / POSITION_CELL_SIZE);
             int y = (int)math.round(position.y / POSITION_CELL_SIZE);
@@ -314,7 +339,10 @@ namespace ModernWarfareRTS.Simulation.Units
                 angle / (math.PI * 2f) * HEADING_BINS + 0.5f
             ) % HEADING_BINS;
 
-            return new int4(x, y, headingBin, gear);
+            // Передача и сторона начатого поворота входят в ключ состояния:
+            // одинаковая поза с разной историей руления — разные состояния.
+            int movementStateKey = gear * 3 + turnDirection;
+            return new int4(x, y, headingBin, movementStateKey);
         }
 
         private static void IntegratePrimitive(
