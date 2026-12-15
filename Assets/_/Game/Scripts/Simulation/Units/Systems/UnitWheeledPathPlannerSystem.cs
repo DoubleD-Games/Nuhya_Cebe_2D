@@ -5,7 +5,7 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Запускает Hybrid A* только для новых одиночных приказов колёсной техники.
+    /// Строит для одиночной колёсной техники один поворот и прямой участок.
     /// </summary>
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(UnitMoveOrderSystem))]
@@ -35,7 +35,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 _plannerQuery.ToEntityArray(Allocator.Temp);
 
             // За один шаг симуляции обрабатываем не более одного нового маршрута.
-            // Остальные запросы остаются в очереди до следующих шагов.
             for (int i = 0; i < entities.Length; i++)
             {
                 Entity entity = entities[i];
@@ -46,8 +45,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 UnitMovementPlanState planState =
                     entityManager.GetComponentData<UnitMovementPlanState>(entity);
 
-                if (planState.ProcessedOrderRevision ==
-                    order.OrderRevision)
+                if (planState.ProcessedOrderRevision == order.OrderRevision)
                 {
                     if (order.HasMoveOrder == 0 &&
                         planState.Status != UnitMovementPlanStatus.Idle)
@@ -93,9 +91,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 }
 
                 UnitMovementConfiguration configuration =
-                    entityManager.GetComponentData<UnitMovementConfiguration>(
-                        entity
-                    );
+                    entityManager.GetComponentData<UnitMovementConfiguration>(entity);
 
                 if (configuration.Type != UnitMovementType.Wheeled)
                 {
@@ -138,15 +134,15 @@ namespace ModernWarfareRTS.Simulation.Units
                     UnityEngine.Debug.Log(
                         "Планировщик колёсной техники: маршрут построен. " +
                         "Точек: " + waypoints.Length +
-                        ". Раскрыто узлов: " + expandedNodeCount + "."
+                        ". Раскрытие узлов не требуется."
                     );
                 }
                 else
                 {
                     UnityEngine.Debug.LogWarning(
-                        "Планировщик колёсной техники: маршрут не найден " +
-                        "в пределах вычислительного лимита. Раскрыто узлов: " +
-                        expandedNodeCount + "."
+                        "Планировщик колёсной техники: не удалось построить " +
+                        "допустимую траекторию «один поворот — прямая». " +
+                        "Проверьте расстояние до цели и радиус поворота."
                     );
                 }
 
