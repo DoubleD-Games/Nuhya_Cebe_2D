@@ -68,6 +68,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.ReadOnly<UnitPosition>(),
                 ComponentType.ReadOnly<UnitMovementState>(),
+                ComponentType.ReadOnly<UnitTurretConfiguration>(),
                 ComponentType.ReadOnly<UnitTurretState>(),
                 ComponentType.ReadOnly<UnitRoleComponent>()
             );
@@ -143,6 +144,24 @@ namespace ModernWarfareRTS.Presentation.Units
                 UnitPosition position = _entityManager.GetComponentData<UnitPosition>(entity);
                 UnitMovementState movement = _entityManager.GetComponentData<UnitMovementState>(entity);
                 UnitTurretState turret = _entityManager.GetComponentData<UnitTurretState>(entity);
+
+                // Передаём в ECS индивидуальное положение башни из профиля этой модели.
+                UnitTurretConfiguration turretConfiguration =
+                    _entityManager.GetComponentData<UnitTurretConfiguration>(entity);
+
+                float2 profileMountOffset = new float2(
+                    profile.TurretMountOffset.x,
+                    profile.TurretMountOffset.y
+                );
+
+                if (math.distancesq(
+                        turretConfiguration.MountOffset,
+                        profileMountOffset
+                    ) > 0.000001f)
+                {
+                    turretConfiguration.MountOffset = profileMountOffset;
+                    _entityManager.SetComponentData(entity, turretConfiguration);
+                }
 
                 Vector2 bodyHeading = ToDirection(movement.Heading);
                 Vector2 turretHeading = ToDirection(turret.Heading);
