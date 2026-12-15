@@ -10,9 +10,9 @@ namespace ModernWarfareRTS.Simulation.Units
     internal static class UnitHybridAStarPlanner
     {
         private const float DISTANCE_EPSILON = 0.01f;
-        private const float DIRECTION_ALIGNMENT_COS = 0.9996573f;
         private const float ARC_POINT_SPACING = 0.65f;
         private const float STRAIGHT_POINT_SPACING = 1.5f;
+        private const float DIRECT_PATH_LATERAL_TOLERANCE = 0.2f;
         private const float WHEEL_BASE_EPSILON = 0.001f;
         private const float REVERSE_ROUTE_COST = 2.75f;
         private const float MAXIMUM_SINGLE_TURN_SWEEP = 3.14159265f;
@@ -48,8 +48,18 @@ namespace ModernWarfareRTS.Simulation.Units
                 int gear = gearIndex == 0 ? 1 : -1;
                 float2 travelHeading = heading * gear;
 
-                if (math.dot(travelHeading, directionToDestination) >=
-                    DIRECTION_ALIGNMENT_COS)
+                float forwardAlignment = math.dot(
+                    travelHeading,
+                    directionToDestination
+                );
+
+                float lateralError = math.abs(
+                    travelHeading.x * toDestination.y -
+                    travelHeading.y * toDestination.x
+                );
+
+                if (forwardAlignment > 0f &&
+                    lateralError <= DIRECT_PATH_LATERAL_TOLERANCE)
                 {
                     AddStraightPath(
                         startPosition,
@@ -85,7 +95,6 @@ namespace ModernWarfareRTS.Simulation.Units
             bool foundRoute = false;
             float bestRouteCost = float.MaxValue;
             float bestSweep = 0f;
-            float bestRadius = radius;
             float2 bestCenter = float2.zero;
             float2 bestTangentPoint = float2.zero;
             float2 bestTravelHeading = float2.zero;
