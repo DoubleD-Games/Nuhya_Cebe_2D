@@ -85,6 +85,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 Gear = 0,
                 SteeringAngle = 0f,
                 TurnDirection = 0,
+                TurnPhase = 0,
                 ParentIndex = -1,
                 Cost = 0f,
                 EstimatedTotalCost =
@@ -94,7 +95,7 @@ namespace ModernWarfareRTS.Simulation.Units
             nodes.Add(startNode);
             UnitHybridAStarOpenSet.Push(openSet, nodes, 0);
             bestCosts.TryAdd(
-                CreateStateKey(startPosition, normalizedHeading, 0, 0),
+                CreateStateKey(startPosition, normalizedHeading, 0, 0, 0),
                 0f
             );
 
@@ -114,7 +115,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     currentNode.Position,
                     currentNode.Heading,
                     currentNode.Gear,
-                    currentNode.TurnDirection
+                    currentNode.TurnDirection,
+                    currentNode.TurnPhase
                 );
 
                 if (bestCosts.TryGetValue(
