@@ -15,7 +15,7 @@ namespace ModernWarfareRTS.Presentation.Units
     {
         private const int MAX_BATCH_SIZE = 1023;
         private const int MAX_INSTANCES_PER_FRAME = 4096;
-        private const float DRAW_Z = -0.01f;
+        private const float DRAW_Z = -0.03f;
 
         [Header("Профили по ролям")]
         [Tooltip("Назначьте те же профили, что используются компонентом визуализации корпуса.")]
