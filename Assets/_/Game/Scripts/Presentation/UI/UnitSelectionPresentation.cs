@@ -641,6 +641,11 @@ namespace ModernWarfareRTS.Presentation.UI
             if (lengthSq <= 0.000001f)
                 return;
 
+            arrowLength = math.min(
+                arrowLength,
+                math.sqrt(lengthSq) * 0.45f
+            );
+
             float2 normalizedDirection = math.normalizesafe(direction);
             float2 perpendicular = new float2(
                 -normalizedDirection.y,
