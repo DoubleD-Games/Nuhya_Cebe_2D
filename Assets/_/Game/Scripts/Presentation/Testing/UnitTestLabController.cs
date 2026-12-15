@@ -449,13 +449,15 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _entityManager.SetComponentData(entity,
                     new UnitTurretConfiguration
                     {
-                        MaxTurnSpeed = GetTurretTurnSpeed(role)
+                        MaxTurnSpeed = GetTurretTurnSpeed(role),
+                        MountOffset = float2.zero
                     });
 
                 _entityManager.SetComponentData(entity,
                     new UnitTurretState
                     {
-                        Heading = initialHeading
+                        Heading = initialHeading,
+                        PreviousBodyHeading = initialHeading
                     });
 
                 _entityManager.SetComponentData(entity,
