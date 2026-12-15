@@ -14,6 +14,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public const byte PriorityHold = 3;
 
         public float2 Direction;
+        public float DesiredDistance;
         public byte Priority;
 
         // Параметры движения, переданные исполнителем маршрута.
