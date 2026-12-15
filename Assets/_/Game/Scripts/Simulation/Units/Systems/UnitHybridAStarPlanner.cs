@@ -16,6 +16,7 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float STRAIGHT_POINT_SPACING = 1.5f;
         private const float WHEEL_BASE_EPSILON = 0.001f;
         private const float REVERSE_ROUTE_COST = 2.75f;
+        private const float MAXIMUM_SINGLE_TURN_SWEEP = 3.14159265f;
 
         public static bool TryBuildPath(
             float2 startPosition,
@@ -184,8 +185,13 @@ namespace ModernWarfareRTS.Simulation.Units
                             turnDirection
                         );
 
-                        if (sweep <= 0.0001f)
+                        // Не допускаем длинные петли: для текущей свободной
+                        // карты выбираем только один поворот не более 180 градусов.
+                        if (sweep <= 0.0001f ||
+                            sweep > MAXIMUM_SINGLE_TURN_SWEEP)
+                        {
                             continue;
+                        }
 
                         float arcLength = radius * sweep;
                         float routeCost = arcLength + tangentLength *
