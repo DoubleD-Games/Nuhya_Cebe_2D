@@ -224,6 +224,31 @@ namespace ModernWarfareRTS.Simulation.Units
                 );
             }
 
+            // На прямом участке заранее ограничиваем скорость по расстоянию
+            // до конечной точки, чтобы машина не проскочила приказанную позицию.
+            if (math.abs(waypoint.SteeringAngle) <= 0.0001f)
+            {
+                float distanceToDestination = math.distance(
+                    position.Value,
+                    planState.PlannedDestination
+                );
+
+                float braking = math.max(0.01f, configuration.Braking);
+                float brakingDistance = math.max(
+                    0f,
+                    distanceToDestination - FINAL_ARRIVAL_DISTANCE * 0.5f
+                );
+
+                float brakingLimitedSpeed = math.sqrt(
+                    2f * braking * brakingDistance
+                );
+
+                targetSpeed = math.min(
+                    targetSpeed,
+                    brakingLimitedSpeed
+                );
+            }
+
             intent.Direction = heading * gear;
             intent.Priority = UnitMovementIntent.PriorityPlayerOrder;
             intent.HasPlannedMovement = 1;
