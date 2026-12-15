@@ -25,6 +25,10 @@ namespace ModernWarfareRTS.Presentation.Units
         [Header("Отображение")]
         [SerializeField, Min(0.01f)] private float visualScale = 1f;
 
+        [Header("Отладка точки крепления башни")]
+        [SerializeField] private bool showMountPointDebug = true;
+        [SerializeField, Min(0.01f)] private float mountPointDebugSize = 0.16f;
+
         private readonly Dictionary<Sprite, List<Matrix4x4>> _instancesBySprite =
             new Dictionary<Sprite, List<Matrix4x4>>();
         private readonly Dictionary<Sprite, Mesh> _meshesBySprite =
@@ -203,9 +207,21 @@ namespace ModernWarfareRTS.Presentation.Units
                 Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyFrameHeading);
                 Vector2 pivotOffset = RotateLocalOffset(profile.TurretPivotOffset, turretHeading);
 
+                Vector3 mountPoint = new Vector3(
+                    position.Value.x + mountOffset.x,
+                    position.Value.y + mountOffset.y,
+                    -0.01f
+                );
+
+                if (showMountPointDebug)
+                    DrawMountPointDebug(
+                        mountPoint,
+                        new Vector3(position.Value.x, position.Value.y, -0.01f)
+                    );
+
                 Vector3 worldPosition = new Vector3(
-                    position.Value.x + mountOffset.x + pivotOffset.x,
-                    position.Value.y + mountOffset.y + pivotOffset.y,
+                    mountPoint.x + pivotOffset.x,
+                    mountPoint.y + pivotOffset.y,
                     DRAW_Z
                 );
 
@@ -305,6 +321,36 @@ namespace ModernWarfareRTS.Presentation.Units
                 "; слой объекта: " + gameObject.layer +
                 "; " + cameraInfo +
                 "; рендер-данные: " + _diagnosticRenderInfo + "."
+            );
+        }
+
+        private void DrawMountPointDebug(Vector3 mountPoint, Vector3 unitPosition)
+        {
+            float size = mountPointDebugSize;
+
+            // Красный крест показывает фактическую точку крепления башни.
+            Debug.DrawLine(
+                mountPoint + Vector3.left * size,
+                mountPoint + Vector3.right * size,
+                Color.red,
+                0f,
+                false
+            );
+            Debug.DrawLine(
+                mountPoint + Vector3.down * size,
+                mountPoint + Vector3.up * size,
+                Color.red,
+                0f,
+                false
+            );
+
+            // Жёлтая линия соединяет центр ECS-позиции юнита с точкой крепления.
+            Debug.DrawLine(
+                unitPosition,
+                mountPoint,
+                Color.yellow,
+                0f,
+                false
             );
         }
 
