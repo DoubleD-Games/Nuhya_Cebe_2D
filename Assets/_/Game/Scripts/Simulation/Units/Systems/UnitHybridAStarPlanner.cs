@@ -5,24 +5,17 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Ограниченный Hybrid A* для колёсной машины в свободном пространстве.
+    /// Строит маршрут колёсной машины в свободном пространстве:
+    /// один поворот постоянного радиуса, затем прямой участок.
     /// </summary>
     internal static class UnitHybridAStarPlanner
     {
-        private const int MAX_EXPANDED_NODES = 1536;
-        private const int MAX_STORED_NODES = 10000;
-        private const int HEADING_BINS = 32;
-
-        private const float POSITION_CELL_SIZE = 0.75f;
-        private const float GOAL_RADIUS = 1.0f;
-        private const float REVERSE_COST_NEAR_GOAL = 1.15f;
-        private const float REVERSE_COST_FAR_FROM_GOAL = 2.75f;
-        private const float REVERSE_PREFERENCE_DISTANCE = 15f;
-        private const float GEAR_CHANGE_COST = 2.0f;
-        private const float STEERING_CHANGE_COST = 0.15f;
-        private const float STEERING_MAGNITUDE_COST = 0.08f;
-        private const float HEURISTIC_WEIGHT = 1.15f;
+        private const float DISTANCE_EPSILON = 0.01f;
+        private const float DIRECTION_ALIGNMENT_COS = 0.9996573f;
+        private const float ARC_POINT_SPACING = 0.65f;
+        private const float STRAIGHT_POINT_SPACING = 1.5f;
         private const float WHEEL_BASE_EPSILON = 0.001f;
+        private const float REVERSE_ROUTE_COST = 2.75f;
 
         public static bool TryBuildPath(
             float2 startPosition,
@@ -35,8 +28,40 @@ namespace ModernWarfareRTS.Simulation.Units
             expandedNodeCount = 0;
             output.Clear();
 
-            if (math.distance(startPosition, destination) <= GOAL_RADIUS)
+            float2 heading = math.normalizesafe(
+                startHeading,
+                new float2(1f, 0f)
+            );
+
+            float2 toDestination = destination - startPosition;
+            float distance = math.length(toDestination);
+
+            if (distance <= DISTANCE_EPSILON)
                 return true;
+
+            float2 directionToDestination = toDestination / distance;
+
+            // Если цель находится практически по курсу вперёд или назад,
+            // машине не нужно выполнять дугу.
+            for (int gearIndex = 0; gearIndex < 2; gearIndex++)
+            {
+                int gear = gearIndex == 0 ? 1 : -1;
+                float2 travelHeading = heading * gear;
+
+                if (math.dot(travelHeading, directionToDestination) >=
+                    DIRECTION_ALIGNMENT_COS)
+                {
+                    AddStraightPath(
+                        startPosition,
+                        destination,
+                        heading,
+                        gear,
+                        output
+                    );
+
+                    return true;
+                }
+            }
 
             float wheelBase = math.max(
                 WHEEL_BASE_EPSILON,
@@ -52,380 +77,272 @@ namespace ModernWarfareRTS.Simulation.Units
             if (maximumSteeringAngle <= 0.0001f)
                 return false;
 
-            float stepLength = math.clamp(
-                wheelBase * 0.35f,
-                0.5f,
-                0.85f
-            );
+            float radius = wheelBase / math.tan(maximumSteeringAngle);
 
-            using NativeList<UnitHybridAStarNode> nodes =
-                new NativeList<UnitHybridAStarNode>(MAX_STORED_NODES, Allocator.Temp);
+            if (!math.isfinite(radius) || radius <= DISTANCE_EPSILON)
+                return false;
 
-            using NativeList<int> openSet =
-                new NativeList<int>(Allocator.Temp);
+            bool foundRoute = false;
+            float bestRouteCost = float.MaxValue;
+            float bestSweep = 0f;
+            float bestRadius = radius;
+            float2 bestCenter = float2.zero;
+            float2 bestTangentPoint = float2.zero;
+            float2 bestTravelHeading = float2.zero;
+            int bestGear = 1;
+            int bestTurnDirection = 1;
 
-            using NativeList<int> reversePath =
-                new NativeList<int>(Allocator.Temp);
+            // Проверяем поворот в обе стороны и движение вперёд/назад.
+            for (int gearIndex = 0; gearIndex < 2; gearIndex++)
+            {
+                int gear = gearIndex == 0 ? 1 : -1;
+                float2 initialTravelHeading = heading * gear;
 
-            using NativeParallelHashMap<int4, float> bestCosts =
-                new NativeParallelHashMap<int4, float>(
-                    MAX_STORED_NODES * 2,
-                    Allocator.Temp
+                float2 leftNormal = new float2(
+                    -initialTravelHeading.y,
+                    initialTravelHeading.x
                 );
 
-            float2 normalizedHeading = math.normalizesafe(
-                startHeading,
-                new float2(1f, 0f)
-            );
-
-            UnitHybridAStarNode startNode = new UnitHybridAStarNode
-            {
-                Position = startPosition,
-                Heading = normalizedHeading,
-                Gear = 0,
-                SteeringAngle = 0f,
-                TurnDirection = 0,
-                TurnPhase = 0,
-                ParentIndex = -1,
-                Cost = 0f,
-                EstimatedTotalCost =
-                    math.distance(startPosition, destination) * HEURISTIC_WEIGHT
-            };
-
-            nodes.Add(startNode);
-            UnitHybridAStarOpenSet.Push(openSet, nodes, 0);
-            bestCosts.TryAdd(
-                CreateStateKey(startPosition, normalizedHeading, 0, 0, 0),
-                0f
-            );
-
-            int goalNodeIndex = -1;
-
-            while (openSet.Length > 0 &&
-                   expandedNodeCount < MAX_EXPANDED_NODES &&
-                   nodes.Length < MAX_STORED_NODES)
-            {
-                int currentNodeIndex =
-                    UnitHybridAStarOpenSet.PopMinimum(openSet, nodes);
-
-                UnitHybridAStarNode currentNode =
-                    nodes[currentNodeIndex];
-
-                int4 currentKey = CreateStateKey(
-                    currentNode.Position,
-                    currentNode.Heading,
-                    currentNode.Gear,
-                    currentNode.TurnDirection,
-                    currentNode.TurnPhase
-                );
-
-                if (bestCosts.TryGetValue(
-                    currentKey,
-                    out float bestKnownCost
-                ) && currentNode.Cost > bestKnownCost + 0.0001f)
+                for (int turnIndex = 0; turnIndex < 2; turnIndex++)
                 {
-                    continue;
-                }
+                    int turnDirection = turnIndex == 0 ? 1 : -1;
 
-                if (math.distance(
-                    currentNode.Position,
-                    destination
-                ) <= GOAL_RADIUS &&
-                    currentNode.TurnPhase != 1)
-                {
-                    // Если манёвр уже начался, принимаем цель только после
-                    // перехода на прямой участок. Исключение — цель прямо по курсу.
-                    goalNodeIndex = currentNodeIndex;
-                    break;
-                }
+                    float2 center = startPosition +
+                        leftNormal * (radius * turnDirection);
 
-                expandedNodeCount++;
+                    float2 centerToDestination =
+                        destination - center;
 
-                for (int gearIndex = 0; gearIndex < 2; gearIndex++)
-                {
-                    int gear = gearIndex == 0 ? 1 : -1;
+                    float centerDistance = math.length(
+                        centerToDestination
+                    );
 
-                    // Пять уровней руления позволяют выбирать не только
-                    // максимальную дугу, но и мягкие корректирующие повороты.
-                    for (int steeringIndex = -2;
-                         steeringIndex <= 2;
-                         steeringIndex++)
+                    // Касательная существует только для точки вне окружности.
+                    if (centerDistance <= radius + DISTANCE_EPSILON)
+                        continue;
+
+                    float baseAngle = math.atan2(
+                        centerToDestination.y,
+                        centerToDestination.x
+                    );
+
+                    float tangentOffset = math.acos(
+                        math.clamp(radius / centerDistance, -1f, 1f)
+                    );
+
+                    for (int tangentIndex = 0;
+                         tangentIndex < 2;
+                         tangentIndex++)
                     {
-                        float steeringAngle =
-                            maximumSteeringAngle * (steeringIndex * 0.5f);
+                        float radialAngle = baseAngle +
+                            (tangentIndex == 0
+                                ? tangentOffset
+                                : -tangentOffset);
 
-                        // После начала поворота запрещаем менять его сторону.
-                        // Нулевое руление разрешено: машина может закончить дугу
-                        // и продолжить движение прямо без S-образных коррекций.
-                        int primitiveTurnDirection =
-                            math.abs(steeringAngle) <= 0.0001f
-                                ? 0
-                                : gear * (steeringAngle > 0f ? 1 : -1);
+                        float2 radial = new float2(
+                            math.cos(radialAngle),
+                            math.sin(radialAngle)
+                        );
 
-                        if (currentNode.TurnDirection != 0 &&
-                            primitiveTurnDirection != 0 &&
-                            primitiveTurnDirection != currentNode.TurnDirection)
+                        float2 tangentPoint =
+                            center + radial * radius;
+
+                        float2 tangentTravelHeading = turnDirection > 0
+                            ? new float2(-radial.y, radial.x)
+                            : new float2(radial.y, -radial.x);
+
+                        float2 tangentToDestination =
+                            destination - tangentPoint;
+
+                        float tangentLength = math.length(
+                            tangentToDestination
+                        );
+
+                        if (tangentLength <= DISTANCE_EPSILON)
+                            continue;
+
+                        float2 straightHeading =
+                            tangentToDestination / tangentLength;
+
+                        // Отбрасываем касательную, направленную от цели.
+                        if (math.dot(
+                            tangentTravelHeading,
+                            straightHeading
+                        ) < 0.999f)
                         {
                             continue;
                         }
 
-                        // Разрешаем только один манёвр поворота на маршруте:
-                        // после перехода на прямое движение повторно рулить нельзя.
-                        if (currentNode.TurnPhase == 2 &&
-                            primitiveTurnDirection != 0)
-                        {
+                        float initialRadialAngle = math.atan2(
+                            -leftNormal.y * turnDirection,
+                            -leftNormal.x * turnDirection
+                        );
+
+                        float sweep = GetDirectedSweep(
+                            initialRadialAngle,
+                            radialAngle,
+                            turnDirection
+                        );
+
+                        if (sweep <= 0.0001f)
                             continue;
-                        }
 
-                        int nextTurnDirection =
-                            currentNode.TurnDirection != 0
-                                ? currentNode.TurnDirection
-                                : primitiveTurnDirection;
+                        float arcLength = radius * sweep;
+                        float routeCost = arcLength + tangentLength *
+                            (gear < 0 ? REVERSE_ROUTE_COST : 1f);
 
-                        int nextTurnPhase = currentNode.TurnPhase;
-
-                        if (nextTurnPhase == 0 &&
-                            primitiveTurnDirection != 0)
-                        {
-                            nextTurnPhase = 1;
-                        }
-                        else if (nextTurnPhase == 1 &&
-                                 primitiveTurnDirection == 0)
-                        {
-                            nextTurnPhase = 2;
-                        }
-
-                        IntegratePrimitive(
-                            currentNode.Position,
-                            currentNode.Heading,
-                            gear,
-                            steeringAngle,
-                            wheelBase,
-                            stepLength,
-                            out float2 nextPosition,
-                            out float2 nextHeading
-                        );
-
-                        float remainingDistance = math.distance(
-                            nextPosition,
-                            destination
-                        );
-
-                        float reverseCost = GetReverseCost(
-                            remainingDistance,
-                            configuration
-                        );
-
-                        float segmentCost = stepLength *
-                            (gear < 0 ? reverseCost : 1f);
-
-                        if (currentNode.Gear != 0 &&
-                            currentNode.Gear != gear)
-                        {
-                            segmentCost += GEAR_CHANGE_COST;
-                        }
-
-                        segmentCost += math.abs(
-                            steeringAngle - currentNode.SteeringAngle
-                        ) * STEERING_CHANGE_COST;
-
-                        // При прочих равных поиск предпочитает более прямой
-                        // участок с меньшим углом руления.
-                        float normalizedSteering = maximumSteeringAngle > 0.0001f
-                            ? math.abs(steeringAngle) / maximumSteeringAngle
-                            : 0f;
-
-                        segmentCost += stepLength *
-                            normalizedSteering *
-                            normalizedSteering *
-                            STEERING_MAGNITUDE_COST;
-
-                        float candidateCost =
-                            currentNode.Cost + segmentCost;
-
-                        int4 key = CreateStateKey(
-                            nextPosition,
-                            nextHeading,
-                            gear,
-                            nextTurnDirection,
-                            nextTurnPhase
-                        );
-
-                        if (bestCosts.TryGetValue(
-                            key,
-                            out float previousCost
-                        ) && candidateCost >= previousCost - 0.0001f)
-                        {
+                        if (routeCost >= bestRouteCost)
                             continue;
-                        }
 
-                        if (nodes.Length >= MAX_STORED_NODES)
-                            break;
-
-                        bestCosts.Remove(key);
-                        bestCosts.TryAdd(key, candidateCost);
-
-                        float heuristic = math.distance(
-                            nextPosition,
-                            destination
-                        );
-
-                        UnitHybridAStarNode nextNode =
-                            new UnitHybridAStarNode
-                            {
-                                Position = nextPosition,
-                                Heading = nextHeading,
-                                Gear = gear,
-                                SteeringAngle = steeringAngle,
-                                TurnDirection = nextTurnDirection,
-                                TurnPhase = nextTurnPhase,
-                                ParentIndex = currentNodeIndex,
-                                Cost = candidateCost,
-                                EstimatedTotalCost =
-                                    candidateCost +
-                                    heuristic * HEURISTIC_WEIGHT
-                            };
-
-                        int nextNodeIndex = nodes.Length;
-                        nodes.Add(nextNode);
-                        UnitHybridAStarOpenSet.Push(openSet, nodes, nextNodeIndex);
+                        foundRoute = true;
+                        bestRouteCost = routeCost;
+                        bestSweep = sweep;
+                        bestCenter = center;
+                        bestTangentPoint = tangentPoint;
+                        bestTravelHeading = tangentTravelHeading;
+                        bestGear = gear;
+                        bestTurnDirection = turnDirection;
                     }
                 }
             }
 
-            if (goalNodeIndex < 0)
+            if (!foundRoute)
                 return false;
 
-            int pathNodeIndex = goalNodeIndex;
+            AddArcPath(
+                startPosition,
+                heading,
+                bestCenter,
+                radius,
+                bestSweep,
+                bestTurnDirection,
+                bestGear,
+                maximumSteeringAngle,
+                output
+            );
 
-            while (nodes[pathNodeIndex].ParentIndex >= 0)
-            {
-                reversePath.Add(pathNodeIndex);
-                pathNodeIndex = nodes[pathNodeIndex].ParentIndex;
-            }
+            AddStraightPath(
+                bestTangentPoint,
+                destination,
+                bestTravelHeading * bestGear,
+                bestGear,
+                output
+            );
 
-            for (int i = reversePath.Length - 1; i >= 0; i--)
+            return output.Length > 0;
+        }
+
+        private static void AddArcPath(
+            float2 startPosition,
+            float2 initialBodyHeading,
+            float2 center,
+            float radius,
+            float sweep,
+            int turnDirection,
+            int gear,
+            float maximumSteeringAngle,
+            DynamicBuffer<UnitMovementWaypoint> output)
+        {
+            float2 initialRadial = startPosition - center;
+            float initialAngle = math.atan2(
+                initialRadial.y,
+                initialRadial.x
+            );
+
+            float arcLength = radius * sweep;
+            int pointCount = math.max(
+                1,
+                (int)math.ceil(arcLength / ARC_POINT_SPACING)
+            );
+
+            float steeringAngle =
+                turnDirection * gear * maximumSteeringAngle;
+
+            for (int i = 1; i <= pointCount; i++)
             {
-                UnitHybridAStarNode node = nodes[reversePath[i]];
+                float progress = (float)i / pointCount;
+                float radialAngle = initialAngle +
+                    turnDirection * sweep * progress;
+
+                float2 radial = new float2(
+                    math.cos(radialAngle),
+                    math.sin(radialAngle)
+                );
+
+                float2 travelHeading = turnDirection > 0
+                    ? new float2(-radial.y, radial.x)
+                    : new float2(radial.y, -radial.x);
+
+                float2 bodyHeading = travelHeading * gear;
 
                 output.Add(new UnitMovementWaypoint
                 {
-                    Position = node.Position,
-                    Heading = node.Heading,
-                    Gear = node.Gear,
-                    SteeringAngle = node.SteeringAngle
+                    Position = center + radial * radius,
+                    Heading = bodyHeading,
+                    Gear = gear,
+                    SteeringAngle = steeringAngle
                 });
             }
-
-            return true;
         }
 
-        private static float GetReverseCost(
-            float remainingDistance,
-            in UnitMovementConfiguration configuration)
-        {
-            // На дальней дистанции учитываем низкую скорость заднего хода.
-            // Возле цели разрешаем задний ход как точный манёвр позиционирования.
-            float speedBasedReverseCost =
-                configuration.MaxReverseSpeed > 0.001f
-                    ? configuration.MaxForwardSpeed /
-                      configuration.MaxReverseSpeed
-                    : REVERSE_COST_FAR_FROM_GOAL;
-
-            float farCost = math.clamp(
-                speedBasedReverseCost,
-                2.0f,
-                REVERSE_COST_FAR_FROM_GOAL
-            );
-
-            float distanceFactor = math.saturate(
-                remainingDistance / REVERSE_PREFERENCE_DISTANCE
-            );
-
-            return math.lerp(
-                REVERSE_COST_NEAR_GOAL,
-                farCost,
-                distanceFactor
-            );
-        }
-
-        private static int4 CreateStateKey(
-            float2 position,
-            float2 heading,
-            int gear,
-            int turnDirection,
-            int turnPhase)
-        {
-            int x = (int)math.round(position.x / POSITION_CELL_SIZE);
-            int y = (int)math.round(position.y / POSITION_CELL_SIZE);
-
-            float angle = math.atan2(heading.y, heading.x);
-
-            if (angle < 0f)
-                angle += math.PI * 2f;
-
-            int headingBin = (int)math.floor(
-                angle / (math.PI * 2f) * HEADING_BINS + 0.5f
-            ) % HEADING_BINS;
-
-            // Передача и сторона начатого поворота входят в ключ состояния:
-            // одинаковая поза с разной историей руления — разные состояния.
-            int movementStateKey =
-                (gear + 1) * 9 +
-                (turnDirection + 1) * 3 +
-                turnPhase;
-
-            return new int4(x, y, headingBin, movementStateKey);
-        }
-
-        private static void IntegratePrimitive(
+        private static void AddStraightPath(
             float2 startPosition,
-            float2 startHeading,
+            float2 destination,
+            float2 bodyHeading,
             int gear,
-            float steeringAngle,
-            float wheelBase,
-            float distance,
-            out float2 resultPosition,
-            out float2 resultHeading)
+            DynamicBuffer<UnitMovementWaypoint> output)
         {
-            const int SUBSTEPS = 4;
+            float distance = math.distance(
+                startPosition,
+                destination
+            );
 
-            float2 position = startPosition;
-            float2 heading = startHeading;
+            if (distance <= DISTANCE_EPSILON)
+                return;
 
-            float stepDistance = distance / SUBSTEPS;
-            float yawPerStep =
-                gear * stepDistance *
-                math.tan(steeringAngle) / wheelBase;
+            int pointCount = math.max(
+                1,
+                (int)math.ceil(distance / STRAIGHT_POINT_SPACING)
+            );
 
-            for (int i = 0; i < SUBSTEPS; i++)
+            float2 normalizedHeading = math.normalizesafe(
+                bodyHeading,
+                new float2(1f, 0f)
+            );
+
+            for (int i = 1; i <= pointCount; i++)
             {
-                float halfYaw = yawPerStep * 0.5f;
+                float progress = (float)i / pointCount;
 
-                float sineHalf = math.sin(halfYaw);
-                float cosineHalf = math.cos(halfYaw);
-
-                float2 middleHeading = new float2(
-                    heading.x * cosineHalf - heading.y * sineHalf,
-                    heading.x * sineHalf + heading.y * cosineHalf
-                );
-
-                position += middleHeading * (gear * stepDistance);
-
-                float sine = math.sin(yawPerStep);
-                float cosine = math.cos(yawPerStep);
-
-                heading = math.normalizesafe(
-                    new float2(
-                        heading.x * cosine - heading.y * sine,
-                        heading.x * sine + heading.y * cosine
+                output.Add(new UnitMovementWaypoint
+                {
+                    Position = math.lerp(
+                        startPosition,
+                        destination,
+                        progress
                     ),
-                    heading
-                );
+                    Heading = normalizedHeading,
+                    Gear = gear,
+                    SteeringAngle = 0f
+                });
             }
+        }
 
-            resultPosition = position;
-            resultHeading = heading;
+        private static float GetDirectedSweep(
+            float startAngle,
+            float endAngle,
+            int direction)
+        {
+            float sweep = direction > 0
+                ? endAngle - startAngle
+                : startAngle - endAngle;
+
+            sweep %= math.PI * 2f;
+
+            if (sweep < 0f)
+                sweep += math.PI * 2f;
+
+            return sweep;
         }
     }
 }
