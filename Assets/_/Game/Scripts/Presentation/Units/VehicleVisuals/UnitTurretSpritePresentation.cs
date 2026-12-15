@@ -1,0 +1,280 @@
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Rendering;
+using ModernWarfareRTS.Simulation.Units;
+
+namespace ModernWarfareRTS.Presentation.Units
+{
+    /// <summary>
+    /// Отображает башни техники отдельным слоем через GPU Instancing.
+    /// </summary>
+    public sealed class UnitTurretSpritePresentation : MonoBehaviour
+    {
+        private const int MAX_BATCH_SIZE = 1023;
+        private const int MAX_INSTANCES_PER_FRAME = 4096;
+        private const float DRAW_Z = -0.03f;
+
+        [Header("Профили по ролям")]
+        [Tooltip("Назначьте те же профили, что используются компонентом визуализации корпуса.")]
+        [SerializeField] private UnitVehicleVisualProfile[] profilesByRole =
+            new UnitVehicleVisualProfile[6];
+
+        [Header("Отображение")]
+        [SerializeField, Min(0.01f)] private float visualScale = 1f;
+
+        private readonly Dictionary<Sprite, List<Matrix4x4>> _instancesBySprite =
+            new Dictionary<Sprite, List<Matrix4x4>>();
+        private readonly Dictionary<Sprite, Mesh> _meshesBySprite =
+            new Dictionary<Sprite, Mesh>();
+        private readonly Dictionary<Texture2D, Material> _materialsByTexture =
+            new Dictionary<Texture2D, Material>();
+        private readonly Matrix4x4[] _batchMatrices = new Matrix4x4[MAX_BATCH_SIZE];
+
+        private EntityManager _entityManager;
+        private EntityQuery _turretQuery;
+        private World _world;
+        private bool _queryCreated;
+        private bool _capacityWarningShown;
+
+        private void Start()
+        {
+            _world = World.DefaultGameObjectInjectionWorld;
+
+            if (_world == null || !_world.IsCreated)
+            {
+                UnityEngine.Debug.LogError("Не найден активный ECS World для визуализации башен.");
+                enabled = false;
+                return;
+            }
+
+            _entityManager = _world.EntityManager;
+            _turretQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<UnitTag>(),
+                ComponentType.ReadOnly<UnitPosition>(),
+                ComponentType.ReadOnly<UnitMovementState>(),
+                ComponentType.ReadOnly<UnitTurretState>(),
+                ComponentType.ReadOnly<UnitRoleComponent>()
+            );
+
+            _queryCreated = true;
+            UnityEngine.Debug.Log("Система визуализации башен техники запущена.");
+        }
+
+        private void LateUpdate()
+        {
+            if (!_queryCreated)
+                return;
+
+            CollectInstances();
+            DrawInstances();
+        }
+
+        private void CollectInstances()
+        {
+            foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
+                matrices.Clear();
+
+            using NativeArray<Entity> entities = _turretQuery.ToEntityArray(Allocator.Temp);
+
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+                int roleIndex = (int)_entityManager.GetComponentData<UnitRoleComponent>(entity).Value;
+
+                if (profilesByRole == null || roleIndex < 0 || roleIndex >= profilesByRole.Length)
+                    continue;
+
+                UnitVehicleVisualProfile profile = profilesByRole[roleIndex];
+                if (profile == null || !profile.HasTurret)
+                    continue;
+
+                UnitPosition position = _entityManager.GetComponentData<UnitPosition>(entity);
+                UnitMovementState movement = _entityManager.GetComponentData<UnitMovementState>(entity);
+                UnitTurretState turret = _entityManager.GetComponentData<UnitTurretState>(entity);
+
+                Vector2 bodyHeading = ToDirection(movement.Heading);
+                Vector2 turretHeading = ToDirection(turret.Heading);
+
+                Sprite sprite = UnitDirectionalSpriteSelector.GetSprite(
+                    profile.TurretFrames,
+                    turretHeading,
+                    profile.TurretFrameZeroAngle,
+                    profile.TurretFramesClockwise
+                );
+
+                if (sprite == null)
+                    continue;
+
+                if (!_instancesBySprite.TryGetValue(sprite, out List<Matrix4x4> matrices))
+                {
+                    matrices = new List<Matrix4x4>(64);
+                    _instancesBySprite.Add(sprite, matrices);
+                }
+
+                if (matrices.Count >= MAX_INSTANCES_PER_FRAME)
+                {
+                    if (!_capacityWarningShown)
+                    {
+                        _capacityWarningShown = true;
+                        UnityEngine.Debug.LogWarning(
+                            "Достигнут лимит экземпляров одного кадра башни. Часть башен не будет отображена."
+                        );
+                    }
+                    continue;
+                }
+
+                Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyHeading);
+                Vector2 pivotOffset = RotateLocalOffset(profile.TurretPivotOffset, turretHeading);
+
+                Vector3 worldPosition = new Vector3(
+                    position.Value.x + mountOffset.x + pivotOffset.x,
+                    position.Value.y + mountOffset.y + pivotOffset.y,
+                    DRAW_Z
+                );
+
+                matrices.Add(Matrix4x4.TRS(
+                    worldPosition,
+                    Quaternion.identity,
+                    Vector3.one * visualScale
+                ));
+            }
+        }
+
+        private void DrawInstances()
+        {
+            foreach (KeyValuePair<Sprite, List<Matrix4x4>> pair in _instancesBySprite)
+            {
+                Sprite sprite = pair.Key;
+                List<Matrix4x4> matrices = pair.Value;
+                if (matrices.Count == 0)
+                    continue;
+
+                Mesh mesh = GetSpriteMesh(sprite);
+                Material material = GetSpriteMaterial(sprite);
+                if (mesh == null || material == null)
+                    continue;
+
+                int offset = 0;
+                while (offset < matrices.Count)
+                {
+                    int batchCount = math.min(MAX_BATCH_SIZE, matrices.Count - offset);
+                    for (int i = 0; i < batchCount; i++)
+                        _batchMatrices[i] = matrices[offset + i];
+
+                    Graphics.DrawMeshInstanced(
+                        mesh, 0, material, _batchMatrices, batchCount, null,
+                        ShadowCastingMode.Off, false, gameObject.layer, null,
+                        LightProbeUsage.Off, null
+                    );
+                    offset += batchCount;
+                }
+            }
+        }
+
+        private static Vector2 ToDirection(float2 value)
+        {
+            Vector2 direction = new Vector2(value.x, value.y);
+            return direction.sqrMagnitude <= 0.0001f ? Vector2.right : direction.normalized;
+        }
+
+        private static Vector2 RotateLocalOffset(Vector2 localOffset, Vector2 forward)
+        {
+            // Локальная ось Y направлена вперёд, локальная X — вправо.
+            Vector2 right = new Vector2(forward.y, -forward.x);
+            return right * localOffset.x + forward * localOffset.y;
+        }
+
+        private Mesh GetSpriteMesh(Sprite sprite)
+        {
+            if (_meshesBySprite.TryGetValue(sprite, out Mesh cachedMesh))
+                return cachedMesh;
+
+            Vector2[] sourceVertices = sprite.vertices;
+            Vector2[] sourceUvs = sprite.uv;
+            ushort[] sourceTriangles = sprite.triangles;
+            Vector3[] vertices = new Vector3[sourceVertices.Length];
+
+            for (int i = 0; i < sourceVertices.Length; i++)
+                vertices[i] = new Vector3(sourceVertices[i].x, sourceVertices[i].y, 0f);
+
+            int[] triangles = new int[sourceTriangles.Length];
+            for (int i = 0; i < sourceTriangles.Length; i++)
+                triangles[i] = sourceTriangles[i];
+
+            Mesh mesh = new Mesh
+            {
+                name = "Геометрия башни " + sprite.name,
+                vertices = vertices,
+                uv = sourceUvs,
+                triangles = triangles
+            };
+
+            mesh.RecalculateBounds();
+            _meshesBySprite.Add(sprite, mesh);
+            return mesh;
+        }
+
+        private Material GetSpriteMaterial(Sprite sprite)
+        {
+            Texture2D texture = sprite.texture;
+            if (_materialsByTexture.TryGetValue(texture, out Material cachedMaterial))
+                return cachedMaterial;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null || !shader.isSupported)
+            {
+                UnityEngine.Debug.LogError("Не найден URP Unlit Shader для визуализации башен.");
+                return null;
+            }
+
+            Material material = new Material(shader)
+            {
+                name = "Материал башни " + texture.name,
+                mainTexture = texture,
+                enableInstancing = true,
+                renderQueue = (int)RenderQueue.Transparent
+            };
+
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.One);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetFloat("_AlphaClip", 0f);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetColor("_Color", Color.white);
+
+            if (material.HasProperty("_BaseMap"))
+                material.SetTexture("_BaseMap", texture);
+            if (material.HasProperty("_MainTex"))
+                material.SetTexture("_MainTex", texture);
+            if (material.HasProperty("_Cull"))
+                material.SetInt("_Cull", (int)CullMode.Off);
+
+            _materialsByTexture.Add(texture, material);
+            return material;
+        }
+
+        private void OnDestroy()
+        {
+            if (_queryCreated && _world != null && _world.IsCreated)
+            {
+                _turretQuery.Dispose();
+                _queryCreated = false;
+            }
+
+            foreach (Mesh mesh in _meshesBySprite.Values)
+                if (mesh != null) Destroy(mesh);
+            foreach (Material material in _materialsByTexture.Values)
+                if (material != null) Destroy(material);
+
+            _meshesBySprite.Clear();
+            _materialsByTexture.Clear();
+            _instancesBySprite.Clear();
+        }
+    }
+}
