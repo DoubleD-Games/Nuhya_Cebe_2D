@@ -329,14 +329,14 @@ namespace ModernWarfareRTS.Presentation.Units
             float size = mountPointDebugSize;
 
             // Красный крест показывает фактическую точку крепления башни.
-            Debug.DrawLine(
+            UnityEngine.Debug.DrawLine(
                 mountPoint + Vector3.left * size,
                 mountPoint + Vector3.right * size,
                 Color.red,
                 0f,
                 false
             );
-            Debug.DrawLine(
+            UnityEngine.Debug.DrawLine(
                 mountPoint + Vector3.down * size,
                 mountPoint + Vector3.up * size,
                 Color.red,
@@ -345,7 +345,7 @@ namespace ModernWarfareRTS.Presentation.Units
             );
 
             // Жёлтая линия соединяет центр ECS-позиции юнита с точкой крепления.
-            Debug.DrawLine(
+            UnityEngine.Debug.DrawLine(
                 unitPosition,
                 mountPoint,
                 Color.yellow,
