@@ -9,9 +9,9 @@ namespace ModernWarfareRTS.Simulation.Units
     /// </summary>
     internal static class UnitHybridAStarPlanner
     {
-        private const int MAX_EXPANDED_NODES = 768;
-        private const int MAX_STORED_NODES = 5000;
-        private const int HEADING_BINS = 16;
+        private const int MAX_EXPANDED_NODES = 1536;
+        private const int MAX_STORED_NODES = 10000;
+        private const int HEADING_BINS = 32;
 
         private const float POSITION_CELL_SIZE = 0.75f;
         private const float GOAL_RADIUS = 1.0f;
@@ -20,7 +20,8 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float REVERSE_PREFERENCE_DISTANCE = 15f;
         private const float GEAR_CHANGE_COST = 2.0f;
         private const float STEERING_CHANGE_COST = 0.15f;
-        private const float HEURISTIC_WEIGHT = 1.5f;
+        private const float STEERING_MAGNITUDE_COST = 0.08f;
+        private const float HEURISTIC_WEIGHT = 1.15f;
         private const float WHEEL_BASE_EPSILON = 0.001f;
 
         public static bool TryBuildPath(
@@ -137,12 +138,14 @@ namespace ModernWarfareRTS.Simulation.Units
                 {
                     int gear = gearIndex == 0 ? 1 : -1;
 
-                    for (int steeringIndex = -1;
-                         steeringIndex <= 1;
+                    // Пять уровней руления позволяют выбирать не только
+                    // максимальную дугу, но и мягкие корректирующие повороты.
+                    for (int steeringIndex = -2;
+                         steeringIndex <= 2;
                          steeringIndex++)
                     {
                         float steeringAngle =
-                            maximumSteeringAngle * steeringIndex;
+                            maximumSteeringAngle * (steeringIndex * 0.5f);
 
                         IntegratePrimitive(
                             currentNode.Position,
@@ -177,6 +180,17 @@ namespace ModernWarfareRTS.Simulation.Units
                         segmentCost += math.abs(
                             steeringAngle - currentNode.SteeringAngle
                         ) * STEERING_CHANGE_COST;
+
+                        // При прочих равных поиск предпочитает более прямой
+                        // участок с меньшим углом руления.
+                        float normalizedSteering = maximumSteeringAngle > 0.0001f
+                            ? math.abs(steeringAngle) / maximumSteeringAngle
+                            : 0f;
+
+                        segmentCost += stepLength *
+                            normalizedSteering *
+                            normalizedSteering *
+                            STEERING_MAGNITUDE_COST;
 
                         float candidateCost =
                             currentNode.Cost + segmentCost;
