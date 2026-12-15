@@ -167,10 +167,15 @@ namespace ModernWarfareRTS.Simulation.Units
                 entityManager.SetComponentData(entities[i],
                     new UnitTurretConfiguration
                     {
-                        MaxTurnSpeed = GetTurretTurnSpeed(role)
+                        MaxTurnSpeed = GetTurretTurnSpeed(role),
+                        MountOffset = float2.zero
                     });
                 entityManager.SetComponentData(entities[i],
-                    new UnitTurretState { Heading = initialHeading });
+                    new UnitTurretState
+                    {
+                        Heading = initialHeading,
+                        PreviousBodyHeading = initialHeading
+                    });
 
                 entityManager.SetComponentData(entities[i],
                     new UnitDetectionRange { Radius = detectionRange });
