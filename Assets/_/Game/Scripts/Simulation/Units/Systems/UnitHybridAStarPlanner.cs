@@ -87,10 +87,19 @@ namespace ModernWarfareRTS.Simulation.Units
             if (maximumSteeringAngle <= 0.0001f)
                 return false;
 
-            float radius = wheelBase / math.tan(maximumSteeringAngle);
+            float radiusFromSteering =
+                wheelBase / math.tan(maximumSteeringAngle);
+
+            // Учитываем и предел руления, и заданный для модели минимальный радиус.
+            float radius = math.max(
+                radiusFromSteering,
+                math.max(0f, configuration.MinTurnRadius)
+            );
 
             if (!math.isfinite(radius) || radius <= DISTANCE_EPSILON)
                 return false;
+
+            float actualSteeringAngle = math.atan(wheelBase / radius);
 
             bool foundRoute = false;
             float bestRouteCost = float.MaxValue;
@@ -230,7 +239,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 bestSweep,
                 bestTurnDirection,
                 bestGear,
-                maximumSteeringAngle,
+                actualSteeringAngle,
                 output
             );
 
