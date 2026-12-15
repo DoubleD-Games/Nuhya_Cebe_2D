@@ -16,57 +16,106 @@ namespace ModernWarfareRTS.Simulation.Units
 
         public void Execute(
             in UnitPosition unitPosition,
+            in UnitMovementState movementState,
             in UnitCurrentTarget currentTarget,
             in UnitTurretConfiguration configuration,
             ref UnitTurretState turretState)
         {
-            Entity target = currentTarget.Value;
+            float2 bodyHeading = math.normalizesafe(
+                movementState.Heading,
+                new float2(1f, 0f)
+            );
 
-            if (target == Entity.Null ||
-                configuration.MaxTurnSpeed <= 0f ||
-                !PositionLookup.HasComponent(target))
+            float2 previousBodyHeading = math.normalizesafe(
+                turretState.PreviousBodyHeading,
+                bodyHeading
+            );
+
+            Entity target = currentTarget.Value;
+            bool canAimAtTarget =
+                target != Entity.Null &&
+                PositionLookup.HasComponent(target) &&
+                configuration.MaxTurnSpeed > 0f;
+
+            float2 turretWorldPosition = unitPosition.Value +
+                RotateLocalOffset(configuration.MountOffset, bodyHeading);
+
+            float2 targetDirection = float2.zero;
+
+            if (canAimAtTarget)
             {
-                return;
+                targetDirection =
+                    PositionLookup[target].Value - turretWorldPosition;
+
+                canAimAtTarget = math.lengthsq(targetDirection) > 0.000001f;
             }
 
-            float2 direction =
-                PositionLookup[target].Value - unitPosition.Value;
-
-            if (math.lengthsq(direction) <= 0.000001f)
-                return;
-
-            direction = math.normalizesafe(direction);
-
-            float2 currentHeading =
-                math.normalizesafe(turretState.Heading, new float2(1f, 0f));
-
-            // Вычисляем кратчайший знаковый угол между текущим направлением и целью.
-            float cross =
-                currentHeading.x * direction.y -
-                currentHeading.y * direction.x;
-
-            float dot = math.dot(currentHeading, direction);
-            float angleToTarget = math.atan2(cross, dot);
-
-            float maximumStep =
-                math.max(0f, configuration.MaxTurnSpeed) *
-                math.max(0f, DeltaTime);
-
-            float rotationStep = math.clamp(
-                angleToTarget,
-                -maximumStep,
-                maximumStep
+            float2 currentTurretHeading = math.normalizesafe(
+                turretState.Heading,
+                bodyHeading
             );
 
-            math.sincos(rotationStep, out float sin, out float cos);
+            if (canAimAtTarget)
+            {
+                targetDirection = math.normalizesafe(targetDirection);
 
-            float2 rotatedHeading = new float2(
-                currentHeading.x * cos - currentHeading.y * sin,
-                currentHeading.x * sin + currentHeading.y * cos
+                float cross =
+                    currentTurretHeading.x * targetDirection.y -
+                    currentTurretHeading.y * targetDirection.x;
+
+                float dot = math.dot(currentTurretHeading, targetDirection);
+                float angleToTarget = math.atan2(cross, dot);
+
+                float maximumStep =
+                    configuration.MaxTurnSpeed * math.max(0f, DeltaTime);
+
+                float rotationStep = math.clamp(
+                    angleToTarget,
+                    -maximumStep,
+                    maximumStep
+                );
+
+                turretState.Heading = RotateDirection(
+                    currentTurretHeading,
+                    rotationStep
+                );
+            }
+            else
+            {
+                // Без действующей цели башня сохраняет угол относительно корпуса.
+                float bodyRotation = math.atan2(
+                    previousBodyHeading.x * bodyHeading.y -
+                    previousBodyHeading.y * bodyHeading.x,
+                    math.dot(previousBodyHeading, bodyHeading)
+                );
+
+                turretState.Heading = RotateDirection(
+                    currentTurretHeading,
+                    bodyRotation
+                );
+            }
+
+            turretState.PreviousBodyHeading = bodyHeading;
+        }
+
+        private static float2 RotateLocalOffset(float2 localOffset, float2 forward)
+        {
+            // Локальная ось Y направлена вперёд, локальная X — вправо.
+            float2 right = new float2(forward.y, -forward.x);
+            return right * localOffset.x + forward * localOffset.y;
+        }
+
+        private static float2 RotateDirection(float2 direction, float angle)
+        {
+            math.sincos(angle, out float sin, out float cos);
+
+            return math.normalizesafe(
+                new float2(
+                    direction.x * cos - direction.y * sin,
+                    direction.x * sin + direction.y * cos
+                ),
+                direction
             );
-
-            turretState.Heading =
-                math.normalizesafe(rotatedHeading, currentHeading);
         }
     }
 }
