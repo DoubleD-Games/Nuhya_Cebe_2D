@@ -211,7 +211,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
             AddArcPath(
                 startPosition,
-                heading,
                 bestCenter,
                 radius,
                 bestSweep,
