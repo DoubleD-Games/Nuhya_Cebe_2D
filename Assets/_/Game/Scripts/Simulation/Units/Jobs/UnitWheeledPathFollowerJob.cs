@@ -11,7 +11,7 @@ namespace ModernWarfareRTS.Simulation.Units
     [WithAll(typeof(UnitTag))]
     public partial struct UnitWheeledPathFollowerJob : IJobEntity
     {
-        private const float WAYPOINT_REACHED_DISTANCE = 0.5f;
+        private const float WAYPOINT_REACHED_DISTANCE = 0.2f;
         private const float WAYPOINT_CROSS_TRACK_LIMIT = 0.55f;
         private const float FINAL_ARRIVAL_DISTANCE = 0.65f;
         private const float FINAL_STOP_SPEED = 0.15f;
