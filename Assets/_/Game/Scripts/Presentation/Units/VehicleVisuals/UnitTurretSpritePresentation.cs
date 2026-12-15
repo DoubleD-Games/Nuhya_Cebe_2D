@@ -38,6 +38,19 @@ namespace ModernWarfareRTS.Presentation.Units
         private World _world;
         private bool _queryCreated;
         private bool _capacityWarningShown;
+        private float _nextDiagnosticTime;
+
+        private int _diagnosticEntityCount;
+        private int _diagnosticValidRoleCount;
+        private int _diagnosticProfileCount;
+        private int _diagnosticTurretProfileCount;
+        private int _diagnosticNonNullFrameCount;
+        private int _diagnosticSpriteCount;
+        private int _diagnosticNullSpriteCount;
+        private int _diagnosticDrawCalls;
+        private int _diagnosticMeshFailures;
+        private int _diagnosticMaterialFailures;
+        private string _diagnosticRenderInfo = "отрисовка ещё не проверена";
 
         private void Start()
         {
@@ -69,7 +82,19 @@ namespace ModernWarfareRTS.Presentation.Units
                 return;
 
             CollectInstances();
+
+            _diagnosticDrawCalls = 0;
+            _diagnosticMeshFailures = 0;
+            _diagnosticMaterialFailures = 0;
+            _diagnosticRenderInfo = "отрисовка ещё не проверена";
+
             DrawInstances();
+
+            if (Time.unscaledTime >= _nextDiagnosticTime)
+            {
+                _nextDiagnosticTime = Time.unscaledTime + 2f;
+                LogDiagnostics();
+            }
         }
 
         private void CollectInstances()
@@ -77,7 +102,16 @@ namespace ModernWarfareRTS.Presentation.Units
             foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
                 matrices.Clear();
 
+            _diagnosticEntityCount = 0;
+            _diagnosticValidRoleCount = 0;
+            _diagnosticProfileCount = 0;
+            _diagnosticTurretProfileCount = 0;
+            _diagnosticNonNullFrameCount = 0;
+            _diagnosticSpriteCount = 0;
+            _diagnosticNullSpriteCount = 0;
+
             using NativeArray<Entity> entities = _turretQuery.ToEntityArray(Allocator.Temp);
+            _diagnosticEntityCount = entities.Length;
 
             for (int i = 0; i < entities.Length; i++)
             {
@@ -87,9 +121,24 @@ namespace ModernWarfareRTS.Presentation.Units
                 if (profilesByRole == null || roleIndex < 0 || roleIndex >= profilesByRole.Length)
                     continue;
 
+                _diagnosticValidRoleCount++;
+
                 UnitVehicleVisualProfile profile = profilesByRole[roleIndex];
-                if (profile == null || !profile.HasTurret)
+                if (profile == null)
                     continue;
+
+                _diagnosticProfileCount++;
+
+                if (!profile.HasTurret)
+                    continue;
+
+                _diagnosticTurretProfileCount++;
+
+                for (int frameIndex = 0; frameIndex < profile.TurretFrames.Length; frameIndex++)
+                {
+                    if (profile.TurretFrames[frameIndex] != null)
+                        _diagnosticNonNullFrameCount++;
+                }
 
                 UnitPosition position = _entityManager.GetComponentData<UnitPosition>(entity);
                 UnitMovementState movement = _entityManager.GetComponentData<UnitMovementState>(entity);
@@ -106,7 +155,12 @@ namespace ModernWarfareRTS.Presentation.Units
                 );
 
                 if (sprite == null)
+                {
+                    _diagnosticNullSpriteCount++;
                     continue;
+                }
+
+                _diagnosticSpriteCount++;
 
                 if (!_instancesBySprite.TryGetValue(sprite, out List<Matrix4x4> matrices))
                 {
@@ -154,8 +208,33 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 Mesh mesh = GetSpriteMesh(sprite);
                 Material material = GetSpriteMaterial(sprite);
-                if (mesh == null || material == null)
+
+                if (string.IsNullOrEmpty(_diagnosticRenderInfo) ||
+                    _diagnosticRenderInfo == "отрисовка ещё не проверена")
+                {
+                    if (mesh != null && material != null)
+                    {
+                        _diagnosticRenderInfo =
+                            "шейдер=" + material.shader.name +
+                            "; instancing=" + material.enableInstancing +
+                            "; очередь=" + material.renderQueue +
+                            "; текстура=" + sprite.texture.width + "x" + sprite.texture.height +
+                            "; вершин=" + mesh.vertexCount +
+                            "; границы Sprite=" + sprite.bounds;
+                    }
+                }
+
+                if (mesh == null)
+                {
+                    _diagnosticMeshFailures++;
                     continue;
+                }
+
+                if (material == null)
+                {
+                    _diagnosticMaterialFailures++;
+                    continue;
+                }
 
                 int offset = 0;
                 while (offset < matrices.Count)
@@ -169,9 +248,44 @@ namespace ModernWarfareRTS.Presentation.Units
                         ShadowCastingMode.Off, false, gameObject.layer, null,
                         LightProbeUsage.Off, null
                     );
+
+                    _diagnosticDrawCalls++;
                     offset += batchCount;
                 }
             }
+        }
+
+        private void LogDiagnostics()
+        {
+            Camera activeCamera = Camera.main;
+            int instanceCount = 0;
+
+            foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
+                instanceCount += matrices.Count;
+
+            string cameraInfo = activeCamera == null
+                ? "камера Main не найдена"
+                : "камера=" + activeCamera.name +
+                  ", слой объекта видим камерой=" +
+                  ((activeCamera.cullingMask & (1 << gameObject.layer)) != 0);
+
+            UnityEngine.Debug.Log(
+                "[Диагностика башен] " +
+                "ECS-юнитов с компонентами башни: " + _diagnosticEntityCount +
+                "; допустимых индексов ролей: " + _diagnosticValidRoleCount +
+                "; назначенных профилей: " + _diagnosticProfileCount +
+                "; профилей с башней: " + _diagnosticTurretProfileCount +
+                "; непустых кадров башни: " + _diagnosticNonNullFrameCount +
+                "; выбранных спрайтов: " + _diagnosticSpriteCount +
+                "; спрайтов не выбрано: " + _diagnosticNullSpriteCount +
+                "; экземпляров в очереди: " + instanceCount +
+                "; вызовов GPU-отрисовки: " + _diagnosticDrawCalls +
+                "; ошибок Mesh: " + _diagnosticMeshFailures +
+                "; ошибок Material: " + _diagnosticMaterialFailures +
+                "; слой объекта: " + gameObject.layer +
+                "; " + cameraInfo +
+                "; рендер-данные: " + _diagnosticRenderInfo + "."
+            );
         }
 
         private static Vector2 ToDirection(float2 value)
