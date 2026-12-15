@@ -234,7 +234,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
         private static void AddArcPath(
             float2 startPosition,
-            float2 initialBodyHeading,
             float2 center,
             float radius,
             float sweep,
