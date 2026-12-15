@@ -164,10 +164,31 @@ namespace ModernWarfareRTS.Simulation.Units
                             continue;
                         }
 
+                        // Разрешаем только один манёвр поворота на маршруте:
+                        // после перехода на прямое движение повторно рулить нельзя.
+                        if (currentNode.TurnPhase == 2 &&
+                            primitiveTurnDirection != 0)
+                        {
+                            continue;
+                        }
+
                         int nextTurnDirection =
                             currentNode.TurnDirection != 0
                                 ? currentNode.TurnDirection
                                 : primitiveTurnDirection;
+
+                        int nextTurnPhase = currentNode.TurnPhase;
+
+                        if (nextTurnPhase == 0 &&
+                            primitiveTurnDirection != 0)
+                        {
+                            nextTurnPhase = 1;
+                        }
+                        else if (nextTurnPhase == 1 &&
+                                 primitiveTurnDirection == 0)
+                        {
+                            nextTurnPhase = 2;
+                        }
 
                         IntegratePrimitive(
                             currentNode.Position,
@@ -221,7 +242,8 @@ namespace ModernWarfareRTS.Simulation.Units
                             nextPosition,
                             nextHeading,
                             gear,
-                            nextTurnDirection
+                            nextTurnDirection,
+                            nextTurnPhase
                         );
 
                         if (bestCosts.TryGetValue(
@@ -251,6 +273,7 @@ namespace ModernWarfareRTS.Simulation.Units
                                 Gear = gear,
                                 SteeringAngle = steeringAngle,
                                 TurnDirection = nextTurnDirection,
+                                TurnPhase = nextTurnPhase,
                                 ParentIndex = currentNodeIndex,
                                 Cost = candidateCost,
                                 EstimatedTotalCost =
@@ -325,7 +348,8 @@ namespace ModernWarfareRTS.Simulation.Units
             float2 position,
             float2 heading,
             int gear,
-            int turnDirection)
+            int turnDirection,
+            int turnPhase)
         {
             int x = (int)math.round(position.x / POSITION_CELL_SIZE);
             int y = (int)math.round(position.y / POSITION_CELL_SIZE);
@@ -341,7 +365,11 @@ namespace ModernWarfareRTS.Simulation.Units
 
             // Передача и сторона начатого поворота входят в ключ состояния:
             // одинаковая поза с разной историей руления — разные состояния.
-            int movementStateKey = gear * 3 + turnDirection;
+            int movementStateKey =
+                (gear + 1) * 9 +
+                (turnDirection + 1) * 3 +
+                turnPhase;
+
             return new int4(x, y, headingBin, movementStateKey);
         }
 
