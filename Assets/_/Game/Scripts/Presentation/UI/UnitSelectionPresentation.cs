@@ -22,6 +22,10 @@ namespace ModernWarfareRTS.Presentation.UI
         private const float FORMATION_LINE_WIDTH = 0.045f;
         private const float PATH_LINE_WIDTH = 0.11f;
         private const float WAYPOINT_MARKER_Z = -0.025f;
+        private const float MOVEMENT_DEBUG_Z = -0.09f;
+        private const float MOVEMENT_DEBUG_LINE_WIDTH = 0.045f;
+        private const float MOVEMENT_DEBUG_ARROW_LENGTH = 0.28f;
+        private const float MOVEMENT_DEBUG_ARROW_WIDTH = 0.14f;
         private const float WAYPOINT_MARKER_RADIUS = 0.14f;
         private const float CURRENT_WAYPOINT_MARKER_RADIUS = 0.23f;
         private const float WAYPOINT_MARKER_THICKNESS = 0.055f;
@@ -41,6 +45,13 @@ namespace ModernWarfareRTS.Presentation.UI
 
         private static readonly Color CURRENT_WAYPOINT_COLOR =
             new Color(0.1f, 0.9f, 1f, 1f);
+
+        private static readonly Color[] MOVEMENT_DEBUG_COLORS =
+        {
+            new Color(0.1f, 0.85f, 1f, 1f),
+            new Color(0.2f, 1f, 0.35f, 1f),
+            new Color(1f, 0.72f, 0.12f, 1f)
+        };
 
         private static readonly Color[] PATH_COLORS =
         {
@@ -104,8 +115,24 @@ namespace ModernWarfareRTS.Presentation.UI
             new List<int>(192)
         };
 
+        private readonly List<Vector3>[] _movementDebugVertices =
+        {
+            new List<Vector3>(32),
+            new List<Vector3>(32),
+            new List<Vector3>(64)
+        };
+
+        private readonly List<int>[] _movementDebugTriangles =
+        {
+            new List<int>(48),
+            new List<int>(48),
+            new List<int>(96)
+        };
+
         private readonly Mesh[] _pathMeshes = new Mesh[5];
         private readonly Material[] _pathMaterials = new Material[5];
+        private readonly Mesh[] _movementDebugMeshes = new Mesh[3];
+        private readonly Material[] _movementDebugMaterials = new Material[3];
 
         private Mesh _waypointMesh;
         private Mesh _currentWaypointMesh;
@@ -134,6 +161,16 @@ namespace ModernWarfareRTS.Presentation.UI
         private float _singleRange;
         private float _singleReload;
         private int _singleTeam;
+
+        private bool _singleHasMovementDebug;
+        private UnitMovementType _singleMovementType;
+        private float _singleCurrentSpeed;
+        private float _singleAngularVelocity;
+        private float _singleSteeringAngle;
+        private float _singleDestinationDistance;
+        private float _singleHeadingError;
+        private bool _singleHasMoveOrder;
+        private UnitMovementPlanStatus _singlePlanStatus;
 
         private void Start()
         {
@@ -207,6 +244,20 @@ namespace ModernWarfareRTS.Presentation.UI
                 );
             }
 
+            for (int i = 0; i < _movementDebugMeshes.Length; i++)
+            {
+                _movementDebugMeshes[i] = new Mesh
+                {
+                    name = "Отладка движения " + i,
+                    indexFormat = IndexFormat.UInt32
+                };
+
+                _movementDebugMaterials[i] = CreateMaterial(
+                    MOVEMENT_DEBUG_COLORS[i],
+                    "Материал отладки движения " + i
+                );
+            }
+
             _selectionMaterial = CreateMaterial(
                 SELECTION_COLOR,
                 "Материал индикатора выделения"
@@ -225,11 +276,20 @@ namespace ModernWarfareRTS.Presentation.UI
                     pathMaterialsCreated = false;
             }
 
+            bool movementDebugMaterialsCreated = true;
+
+            for (int i = 0; i < _movementDebugMaterials.Length; i++)
+            {
+                if (_movementDebugMaterials[i] == null)
+                    movementDebugMaterialsCreated = false;
+            }
+
             if (_selectionMaterial == null ||
                 _formationMaterial == null ||
                 _waypointMaterial == null ||
                 _currentWaypointMaterial == null ||
-                !pathMaterialsCreated)
+                !pathMaterialsCreated ||
+                !movementDebugMaterialsCreated)
             {
                 UnityEngine.Debug.LogError(
                     "Не найден подходящий Unlit Shader для индикаторов выделения."
@@ -273,6 +333,7 @@ namespace ModernWarfareRTS.Presentation.UI
             _totalMaxHealth = 0f;
 
             _hasSingleUnit = false;
+            _singleHasMovementDebug = false;
 
             _formationVertices.Clear();
             _formationTriangles.Clear();
@@ -282,6 +343,12 @@ namespace ModernWarfareRTS.Presentation.UI
             {
                 _pathVertices[i].Clear();
                 _pathTriangles[i].Clear();
+            }
+
+            for (int i = 0; i < _movementDebugVertices.Length; i++)
+            {
+                _movementDebugVertices[i].Clear();
+                _movementDebugTriangles[i].Clear();
             }
 
             _waypointVertices.Clear();
@@ -339,6 +406,8 @@ namespace ModernWarfareRTS.Presentation.UI
                     _singleReload = weapon.ReloadTime;
 
                     _singleTeam = team.Value;
+
+                    CaptureSingleUnitMovementDebug(entity);
                 }
                 else
                 {
@@ -382,11 +451,269 @@ namespace ModernWarfareRTS.Presentation.UI
             }
 
             if (_selectedCount == 1 && selectedEntity != Entity.Null)
+            {
                 AddSelectedMovementPath(selectedEntity);
+                AddSelectedMovementDebug(selectedEntity);
+            }
 
             UpdateFormationOverlayMesh();
             UpdatePathPreviewMeshes();
             UpdateWaypointMeshes();
+            UpdateMovementDebugMeshes();
+        }
+
+        private void CaptureSingleUnitMovementDebug(Entity entity)
+        {
+            if (!_entityManager.HasComponent<UnitMovementConfiguration>(entity) ||
+                !_entityManager.HasComponent<UnitMovementState>(entity) ||
+                !_entityManager.HasComponent<UnitMovement>(entity))
+            {
+                return;
+            }
+
+            UnitMovementConfiguration configuration =
+                _entityManager.GetComponentData<UnitMovementConfiguration>(entity);
+
+            UnitMovementState movementState =
+                _entityManager.GetComponentData<UnitMovementState>(entity);
+
+            UnitMovement movement =
+                _entityManager.GetComponentData<UnitMovement>(entity);
+
+            _singleHasMovementDebug = true;
+            _singleMovementType = configuration.Type;
+            _singleCurrentSpeed = movementState.CurrentSpeed;
+            _singleAngularVelocity = math.degrees(movementState.AngularVelocity);
+            _singleSteeringAngle = math.degrees(movementState.SteeringAngle);
+            _singleHasMoveOrder = false;
+            _singleDestinationDistance = 0f;
+            _singleHeadingError = 0f;
+
+            if (_entityManager.HasComponent<UnitPlayerOrder>(entity))
+            {
+                UnitPlayerOrder order =
+                    _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+                _singleHasMoveOrder = order.HasMoveOrder != 0;
+
+                if (_singleHasMoveOrder)
+                {
+                    UnitPosition position =
+                        _entityManager.GetComponentData<UnitPosition>(entity);
+
+                    float2 toDestination = order.Destination - position.Value;
+                    _singleDestinationDistance = math.length(toDestination);
+
+                    float2 heading = math.normalizesafe(
+                        movementState.Heading,
+                        new float2(1f, 0f)
+                    );
+
+                    float2 desiredDirection = math.normalizesafe(
+                        toDestination,
+                        heading
+                    );
+
+                    float signedAngle = math.atan2(
+                        heading.x * desiredDirection.y -
+                        heading.y * desiredDirection.x,
+                        math.dot(heading, desiredDirection)
+                    );
+
+                    _singleHeadingError = math.degrees(signedAngle);
+                }
+            }
+
+            _singlePlanStatus = UnitMovementPlanStatus.None;
+
+            if (_entityManager.HasComponent<UnitMovementPlanState>(entity))
+            {
+                UnitMovementPlanState planState =
+                    _entityManager.GetComponentData<UnitMovementPlanState>(entity);
+
+                _singlePlanStatus = planState.Status;
+            }
+        }
+
+        private void AddSelectedMovementDebug(Entity entity)
+        {
+            if (!_entityManager.HasComponent<UnitMovementConfiguration>(entity) ||
+                !_entityManager.HasComponent<UnitMovementState>(entity) ||
+                !_entityManager.HasComponent<UnitMovement>(entity))
+            {
+                return;
+            }
+
+            UnitPosition unitPosition =
+                _entityManager.GetComponentData<UnitPosition>(entity);
+
+            UnitMovementState movementState =
+                _entityManager.GetComponentData<UnitMovementState>(entity);
+
+            UnitMovement movement =
+                _entityManager.GetComponentData<UnitMovement>(entity);
+
+            float2 position = unitPosition.Value;
+            float2 heading = math.normalizesafe(
+                movementState.Heading,
+                new float2(1f, 0f)
+            );
+
+            // Голубая стрелка показывает фактический курс корпуса.
+            AppendMovementDebugArrow(
+                0,
+                position,
+                position + heading * 2f,
+                MOVEMENT_DEBUG_LINE_WIDTH,
+                MOVEMENT_DEBUG_ARROW_LENGTH,
+                MOVEMENT_DEBUG_ARROW_WIDTH
+            );
+
+            // Зелёная стрелка показывает фактическое направление перемещения.
+            if (movement.Speed > 0.05f &&
+                math.lengthsq(movement.Direction) > 0.0001f)
+            {
+                float2 movementDirection = math.normalizesafe(
+                    movement.Direction,
+                    heading
+                );
+
+                AppendMovementDebugArrow(
+                    1,
+                    position,
+                    position + movementDirection * 1.55f,
+                    MOVEMENT_DEBUG_LINE_WIDTH,
+                    MOVEMENT_DEBUG_ARROW_LENGTH * 0.85f,
+                    MOVEMENT_DEBUG_ARROW_WIDTH * 0.85f
+                );
+            }
+
+            if (!_entityManager.HasComponent<UnitPlayerOrder>(entity))
+                return;
+
+            UnitPlayerOrder order =
+                _entityManager.GetComponentData<UnitPlayerOrder>(entity);
+
+            if (order.HasMoveOrder == 0)
+                return;
+
+            float2 toDestination = order.Destination - position;
+
+            if (math.lengthsq(toDestination) <= 0.01f)
+                return;
+
+            // Жёлтая линия показывает направление приказа и точку назначения.
+            AppendMovementDebugArrow(
+                2,
+                position,
+                order.Destination,
+                MOVEMENT_DEBUG_LINE_WIDTH * 0.7f,
+                MOVEMENT_DEBUG_ARROW_LENGTH,
+                MOVEMENT_DEBUG_ARROW_WIDTH
+            );
+
+            // Для прямолинейных моделей точка назначения не скрывается за маршрутом.
+            if (_entityManager.GetComponentData<UnitMovementConfiguration>(entity).Type !=
+                UnitMovementType.Wheeled)
+            {
+                AddWaypointMarker(order.Destination, false);
+            }
+        }
+
+        private void AppendMovementDebugArrow(
+            int category,
+            float2 start,
+            float2 end,
+            float width,
+            float arrowLength,
+            float arrowWidth)
+        {
+            float2 direction = end - start;
+            float lengthSq = math.lengthsq(direction);
+
+            if (lengthSq <= 0.000001f)
+                return;
+
+            float2 normalizedDirection = math.normalizesafe(direction);
+            float2 perpendicular = new float2(
+                -normalizedDirection.y,
+                normalizedDirection.x
+            );
+
+            float2 arrowBase = end - normalizedDirection * arrowLength;
+
+            AppendMovementDebugLine(category, start, end, width);
+            AppendMovementDebugLine(
+                category,
+                end,
+                arrowBase + perpendicular * arrowWidth,
+                width
+            );
+
+            AppendMovementDebugLine(
+                category,
+                end,
+                arrowBase - perpendicular * arrowWidth,
+                width
+            );
+        }
+
+        private void AppendMovementDebugLine(
+            int category,
+            float2 start,
+            float2 end,
+            float width)
+        {
+            float2 direction = end - start;
+            float lengthSq = math.lengthsq(direction);
+
+            if (lengthSq <= 0.000001f)
+                return;
+
+            float2 perpendicular = math.normalizesafe(
+                new float2(-direction.y, direction.x)
+            );
+
+            float2 halfWidth = perpendicular * (width * 0.5f);
+
+            float2 a = start + halfWidth;
+            float2 b = start - halfWidth;
+            float2 c = end - halfWidth;
+            float2 d = end + halfWidth;
+
+            List<Vector3> vertices = _movementDebugVertices[category];
+            List<int> triangles = _movementDebugTriangles[category];
+
+            int vertexStart = vertices.Count;
+
+            vertices.Add(new Vector3(a.x, a.y, MOVEMENT_DEBUG_Z));
+            vertices.Add(new Vector3(b.x, b.y, MOVEMENT_DEBUG_Z));
+            vertices.Add(new Vector3(c.x, c.y, MOVEMENT_DEBUG_Z));
+            vertices.Add(new Vector3(d.x, d.y, MOVEMENT_DEBUG_Z));
+
+            triangles.Add(vertexStart);
+            triangles.Add(vertexStart + 1);
+            triangles.Add(vertexStart + 2);
+
+            triangles.Add(vertexStart);
+            triangles.Add(vertexStart + 2);
+            triangles.Add(vertexStart + 3);
+        }
+
+        private void UpdateMovementDebugMeshes()
+        {
+            for (int i = 0; i < _movementDebugMeshes.Length; i++)
+            {
+                Mesh mesh = _movementDebugMeshes[i];
+                mesh.Clear();
+
+                if (_movementDebugVertices[i].Count == 0)
+                    continue;
+
+                mesh.SetVertices(_movementDebugVertices[i]);
+                mesh.SetTriangles(_movementDebugTriangles[i], 0);
+                mesh.RecalculateBounds();
+            }
         }
 
         private void AddSelectedMovementPath(Entity entity)
@@ -957,6 +1284,23 @@ namespace ModernWarfareRTS.Presentation.UI
                 );
             }
 
+            for (int i = 0; i < _movementDebugMeshes.Length; i++)
+            {
+                if (_movementDebugVertices[i].Count == 0 ||
+                    _movementDebugMeshes[i] == null ||
+                    _movementDebugMaterials[i] == null)
+                {
+                    continue;
+                }
+
+                Graphics.DrawMesh(
+                    _movementDebugMeshes[i],
+                    Matrix4x4.identity,
+                    _movementDebugMaterials[i],
+                    gameObject.layer
+                );
+            }
+
             if (_waypointVertices.Count > 0 &&
                 _waypointMesh != null &&
                 _waypointMaterial != null)
@@ -1077,7 +1421,7 @@ namespace ModernWarfareRTS.Presentation.UI
                 return;
 
             GUILayout.BeginArea(
-                new Rect(15f, 15f, 300f, 250f),
+                new Rect(15f, 15f, 340f, 390f),
                 GUI.skin.box
             );
 
@@ -1127,6 +1471,61 @@ namespace ModernWarfareRTS.Presentation.UI
                     _singleReload.ToString("F2") +
                     " сек."
                 );
+
+                if (_singleHasMovementDebug)
+                {
+                    GUILayout.Space(8f);
+                    GUILayout.Label("ОТЛАДКА ПЕРЕДВИЖЕНИЯ");
+
+                    GUILayout.Label(
+                        "Модель: " + GetMovementTypeName(_singleMovementType)
+                    );
+
+                    GUILayout.Label(
+                        "Скорость: " + _singleCurrentSpeed.ToString("F2") +
+                        " ед./с. " +
+                        (_singleCurrentSpeed < -0.01f ? "(задний ход)" : "")
+                    );
+
+                    GUILayout.Label(
+                        "Угловая скорость: " +
+                        _singleAngularVelocity.ToString("F1") +
+                        " град/с"
+                    );
+
+                    if (_singleMovementType == UnitMovementType.Wheeled)
+                    {
+                        GUILayout.Label(
+                            "Угол руления: " +
+                            _singleSteeringAngle.ToString("F1") +
+                            " град"
+                        );
+
+                        GUILayout.Label(
+                            "Состояние маршрута: " + _singlePlanStatus
+                        );
+                    }
+
+                    if (_singleHasMoveOrder)
+                    {
+                        GUILayout.Label(
+                            "Угол до цели: " +
+                            _singleHeadingError.ToString("F1") +
+                            " град"
+                        );
+
+                        GUILayout.Label(
+                            "До цели: " +
+                            _singleDestinationDistance.ToString("F2") +
+                            " ед."
+                        );
+                    }
+
+                    GUILayout.Space(4f);
+                    GUILayout.Label("Голубой — курс корпуса");
+                    GUILayout.Label("Зелёный — фактическое движение");
+                    GUILayout.Label("Жёлтый — направление приказа");
+                }
             }
             else
             {
@@ -1150,6 +1549,24 @@ namespace ModernWarfareRTS.Presentation.UI
             }
 
             GUILayout.EndArea();
+        }
+
+        private static string GetMovementTypeName(UnitMovementType type)
+        {
+            switch (type)
+            {
+                case UnitMovementType.Tracked:
+                    return "Гусеничная";
+
+                case UnitMovementType.Wheeled:
+                    return "Колёсная";
+
+                case UnitMovementType.Infantry:
+                    return "Пехота";
+
+                default:
+                    return "Неизвестная";
+            }
         }
 
         private void OnDestroy()
@@ -1193,6 +1610,15 @@ namespace ModernWarfareRTS.Presentation.UI
 
                 if (_pathMaterials[i] != null)
                     Destroy(_pathMaterials[i]);
+            }
+
+            for (int i = 0; i < _movementDebugMeshes.Length; i++)
+            {
+                if (_movementDebugMeshes[i] != null)
+                    Destroy(_movementDebugMeshes[i]);
+
+                if (_movementDebugMaterials[i] != null)
+                    Destroy(_movementDebugMaterials[i]);
             }
         }
     }
