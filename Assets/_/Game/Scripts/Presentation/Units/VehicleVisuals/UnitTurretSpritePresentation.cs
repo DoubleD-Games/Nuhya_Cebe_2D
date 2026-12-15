@@ -199,7 +199,8 @@ namespace ModernWarfareRTS.Presentation.Units
                     continue;
                 }
 
-                Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyHeading);
+                Vector2 bodyFrameHeading = GetBodyFrameDirection(profile, movement.Heading);
+                Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyFrameHeading);
                 Vector2 pivotOffset = RotateLocalOffset(profile.TurretPivotOffset, turretHeading);
 
                 Vector3 worldPosition = new Vector3(
@@ -311,6 +312,34 @@ namespace ModernWarfareRTS.Presentation.Units
         {
             Vector2 direction = new Vector2(value.x, value.y);
             return direction.sqrMagnitude <= 0.0001f ? Vector2.right : direction.normalized;
+        }
+
+        private static Vector2 GetBodyFrameDirection(
+            UnitVehicleVisualProfile profile,
+            float2 bodyHeading)
+        {
+            Vector2 direction = new Vector2(bodyHeading.x, bodyHeading.y);
+
+            if (direction.sqrMagnitude <= 0.0001f)
+                direction = Vector2.up;
+            else
+                direction.Normalize();
+
+            int frameCount = profile.BodyFrames.Length;
+            int frameIndex = UnitDirectionalSpriteSelector.GetFrameIndex(
+                direction,
+                frameCount,
+                profile.BodyFrameZeroAngle,
+                profile.BodyFramesClockwise
+            );
+
+            float frameStep = 360f / frameCount;
+            float frameDirection = profile.BodyFramesClockwise ? 1f : -1f;
+            float frameAngle = profile.BodyFrameZeroAngle +
+                frameDirection * frameIndex * frameStep;
+            float radians = frameAngle * Mathf.Deg2Rad;
+
+            return new Vector2(Mathf.Sin(radians), Mathf.Cos(radians));
         }
 
         private static Vector2 RotateLocalOffset(Vector2 localOffset, Vector2 forward)
