@@ -42,6 +42,7 @@ namespace ModernWarfareRTS.Simulation.Units
                  movementPlanState.Status == UnitMovementPlanStatus.Failed))
             {
                 intent.Direction = float2.zero;
+                intent.DesiredDistance = 0f;
                 intent.Priority = UnitMovementIntent.PriorityHold;
                 return;
             }
@@ -70,6 +71,7 @@ namespace ModernWarfareRTS.Simulation.Units
 
             float2 delta = playerOrder.Destination - position.Value;
             float distanceSq = math.lengthsq(delta);
+            float distance = math.sqrt(distanceSq);
             float arrivalDistance = ARRIVAL_DISTANCE;
 
             // Одиночная колёсная машина начинает завершать приказ с учётом
@@ -92,6 +94,7 @@ namespace ModernWarfareRTS.Simulation.Units
             if (distanceSq <= arrivalDistance * arrivalDistance)
             {
                 intent.Direction = float2.zero;
+                intent.DesiredDistance = 0f;
                 intent.Priority = UnitMovementIntent.PriorityPlayerOrder;
                 playerOrder.HasMoveOrder = 0;
 
@@ -106,6 +109,7 @@ namespace ModernWarfareRTS.Simulation.Units
             }
 
             intent.Direction = math.normalizesafe(delta);
+            intent.DesiredDistance = distance;
             intent.Priority = UnitMovementIntent.PriorityPlayerOrder;
         }
     }
