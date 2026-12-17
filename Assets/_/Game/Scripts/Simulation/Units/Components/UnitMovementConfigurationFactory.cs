@@ -36,7 +36,7 @@ namespace ModernWarfareRTS.Simulation.Units
             {
                 case UnitMovementType.Wheeled:
                 {
-                    const float wheelBase = 1.5f;
+                    const float wheelBase = 2.8f;
                     const float maximumSteeringAngle = math.PI / 4f;
                     float minimumTurnRadius =
                         wheelBase / math.tan(maximumSteeringAngle);

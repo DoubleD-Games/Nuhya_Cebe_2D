@@ -22,9 +22,7 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private Sprite[] turretFrames = System.Array.Empty<Sprite>();
         [SerializeField] private float turretFrameZeroAngle;
         [SerializeField] private bool turretFramesClockwise = true;
-        [Tooltip("Точка на изображении башни, вокруг которой она вращается. Координаты относительно центра изображения башни: X — вправо, Y — вверх.")]
         [SerializeField] private Vector2 turretPivotOffset;
-        [Tooltip("Точка крепления на изображении корпуса. Координаты относительно центра изображения корпуса: X — вправо, Y — вверх.")]
         [SerializeField] private Vector2 turretMountOffset;
         [SerializeField, Min(0f)] private float turretTurnSpeed = 180f;
 

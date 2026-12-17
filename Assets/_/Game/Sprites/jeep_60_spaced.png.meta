@@ -1,103 +1,103 @@
 fileFormatVersion: 2
-guid: 8a83208e22a9dc145b877dceccd4ff16
+guid: 7d931b09597d87f45b3e3216d4363646
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 9220718101485482995
-    second: btr82_t_0
+      213: -3759663360060493203
+    second: jeep_60_spaced_0
   - first:
-      213: 8063098291753265571
-    second: btr82_t_1
+      213: -4100785536491672418
+    second: jeep_60_spaced_1
   - first:
-      213: -6575562108357972698
-    second: btr82_t_2
+      213: -9117014408538974436
+    second: jeep_60_spaced_2
   - first:
-      213: -532510013436016037
-    second: btr82_t_3
+      213: -1054571575294154196
+    second: jeep_60_spaced_3
   - first:
-      213: 6612446845416448224
-    second: btr82_t_4
+      213: -4002561333741331771
+    second: jeep_60_spaced_4
   - first:
-      213: 6359165955124656389
-    second: btr82_t_5
+      213: 723591023691348235
+    second: jeep_60_spaced_5
   - first:
-      213: -7229329054805744992
-    second: btr82_t_6
+      213: -7145562398739459532
+    second: jeep_60_spaced_6
   - first:
-      213: 281934615295658920
-    second: btr82_t_7
+      213: 4592899375591782663
+    second: jeep_60_spaced_7
   - first:
-      213: 8305719719022178620
-    second: btr82_t_8
+      213: -1522934748586970762
+    second: jeep_60_spaced_8
   - first:
-      213: -9002659368562367314
-    second: btr82_t_9
+      213: 9085100016051205587
+    second: jeep_60_spaced_9
   - first:
-      213: -8399577721088471066
-    second: btr82_t_10
+      213: 1574040861096079431
+    second: jeep_60_spaced_10
   - first:
-      213: 3752671787173415518
-    second: btr82_t_11
+      213: -3773477883071487472
+    second: jeep_60_spaced_11
   - first:
-      213: 2827871842711436017
-    second: btr82_t_12
+      213: 1283207972741540555
+    second: jeep_60_spaced_12
   - first:
-      213: -3924023921280543201
-    second: btr82_t_13
+      213: 3556049775600461076
+    second: jeep_60_spaced_13
   - first:
-      213: -6490367507113205712
-    second: btr82_t_14
+      213: 2564968057057749814
+    second: jeep_60_spaced_14
   - first:
-      213: 5485209554573711833
-    second: btr82_t_15
+      213: -3819568371178764086
+    second: jeep_60_spaced_15
   - first:
-      213: 4517722270623911619
-    second: btr82_t_16
+      213: -891462054688291280
+    second: jeep_60_spaced_16
   - first:
-      213: -8019782555223991485
-    second: btr82_t_17
+      213: 7082135112678850685
+    second: jeep_60_spaced_17
   - first:
-      213: 3291925296933391743
-    second: btr82_t_18
+      213: 2225470872147847115
+    second: jeep_60_spaced_18
   - first:
-      213: -2853108934198221706
-    second: btr82_t_19
+      213: -6220936012489920152
+    second: jeep_60_spaced_19
   - first:
-      213: -858947642747281077
-    second: btr82_t_20
+      213: -2244846942581722198
+    second: jeep_60_spaced_20
   - first:
-      213: 556138308621331203
-    second: btr82_t_21
+      213: 374746099852088709
+    second: jeep_60_spaced_21
   - first:
-      213: 995364184079584522
-    second: btr82_t_22
+      213: -3231623841747510282
+    second: jeep_60_spaced_22
   - first:
-      213: 5057804882785082936
-    second: btr82_t_23
+      213: -6451079240399007033
+    second: jeep_60_spaced_23
   - first:
-      213: -8051579282109379966
-    second: btr82_t_24
+      213: -6199687123770592432
+    second: jeep_60_spaced_24
   - first:
-      213: -5282807278030803636
-    second: btr82_t_25
+      213: -5351326530461308377
+    second: jeep_60_spaced_25
   - first:
-      213: -8677696434579986695
-    second: btr82_t_26
+      213: 8869556349400411485
+    second: jeep_60_spaced_26
   - first:
-      213: -1867395228366220846
-    second: btr82_t_27
+      213: -5928387119730299426
+    second: jeep_60_spaced_27
   - first:
-      213: 5982354963908745674
-    second: btr82_t_28
+      213: 6121165417229675348
+    second: jeep_60_spaced_28
   - first:
-      213: 4617679716533657179
-    second: btr82_t_29
+      213: 4852789676154125097
+    second: jeep_60_spaced_29
   - first:
-      213: 6554136767380442524
-    second: btr82_t_30
+      213: 8722481032253185243
+    second: jeep_60_spaced_30
   - first:
-      213: -1737285055975422804
-    second: btr82_t_31
+      213: -7313434774279501584
+    second: jeep_60_spaced_31
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -168,7 +168,7 @@ TextureImporter:
     maxTextureSize: 8192
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -181,7 +181,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -193,13 +193,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: btr82_t_0
+      name: jeep_60_spaced_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 375
-        width: 144
-        height: 125
+        x: 3
+        y: 30
+        width: 38
+        height: 34
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -208,20 +208,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3f37e05824296ff70800000000000000
-      internalID: 9220718101485482995
+      spriteID: d62fa84f71ef2dbc0800000000000000
+      internalID: -3759663360060493203
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_1
+      name: jeep_60_spaced_1
       rect:
         serializedVersion: 2
-        x: 144
-        y: 375
-        width: 144
-        height: 125
+        x: 50
+        y: 29
+        width: 39
+        height: 36
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -230,20 +230,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3a9230d1d21e5ef60800000000000000
-      internalID: 8063098291753265571
+      spriteID: e9caa5d08451717c0800000000000000
+      internalID: -4100785536491672418
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_2
+      name: jeep_60_spaced_2
       rect:
         serializedVersion: 2
-        x: 288
-        y: 375
-        width: 144
-        height: 125
+        x: 97
+        y: 28
+        width: 40
+        height: 38
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -252,20 +252,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 62dedcce919eeb4a0800000000000000
-      internalID: -6575562108357972698
+      spriteID: c179aee03bbd97180800000000000000
+      internalID: -9117014408538974436
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_3
+      name: jeep_60_spaced_3
       rect:
         serializedVersion: 2
-        x: 432
-        y: 375
-        width: 144
-        height: 125
+        x: 146
+        y: 27
+        width: 38
+        height: 40
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -274,20 +274,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b5acec1d6f42c98f0800000000000000
-      internalID: -532510013436016037
+      spriteID: c2a2e585db86d51f0800000000000000
+      internalID: -1054571575294154196
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_4
+      name: jeep_60_spaced_4
       rect:
         serializedVersion: 2
-        x: 576
-        y: 375
-        width: 144
-        height: 125
+        x: 195
+        y: 27
+        width: 36
+        height: 41
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -296,20 +296,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0e023352f5124cb50800000000000000
-      internalID: 6612446845416448224
+      spriteID: 5ca52a66cab0478c0800000000000000
+      internalID: -4002561333741331771
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_5
+      name: jeep_60_spaced_5
       rect:
         serializedVersion: 2
-        x: 720
-        y: 375
-        width: 144
-        height: 125
+        x: 244
+        y: 27
+        width: 33
+        height: 42
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -318,20 +318,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 50976fe6ebb404850800000000000000
-      internalID: 6359165955124656389
+      spriteID: b09b8c9c336ba0a00800000000000000
+      internalID: 723591023691348235
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_6
+      name: jeep_60_spaced_6
       rect:
         serializedVersion: 2
-        x: 864
-        y: 375
-        width: 144
-        height: 125
+        x: 295
+        y: 27
+        width: 29
+        height: 42
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -340,20 +340,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0a2a4ebf6834cab90800000000000000
-      internalID: -7229329054805744992
+      spriteID: 4321fbe6bdcd5dc90800000000000000
+      internalID: -7145562398739459532
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_7
+      name: jeep_60_spaced_7
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 375
-        width: 144
-        height: 125
+        x: 346
+        y: 27
+        width: 24
+        height: 42
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -362,20 +362,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8ab8592f902a9e300800000000000000
-      internalID: 281934615295658920
+      spriteID: 709f24bd5a14dbf30800000000000000
+      internalID: 4592899375591782663
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_8
+      name: jeep_60_spaced_8
       rect:
         serializedVersion: 2
-        x: 0
-        y: 250
-        width: 144
-        height: 125
+        x: 396
+        y: 28
+        width: 20
+        height: 41
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -384,20 +384,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c3136403418d34370800000000000000
-      internalID: 8305719719022178620
+      spriteID: 671ff5e3ae27ddae0800000000000000
+      internalID: -1522934748586970762
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_9
+      name: jeep_60_spaced_9
       rect:
         serializedVersion: 2
-        x: 144
-        y: 250
-        width: 144
-        height: 125
+        x: 442
+        y: 27
+        width: 24
+        height: 42
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -406,20 +406,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ea46ffe9001201380800000000000000
-      internalID: -9002659368562367314
+      spriteID: 3d5b0a56452c41e70800000000000000
+      internalID: 9085100016051205587
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_10
+      name: jeep_60_spaced_10
       rect:
         serializedVersion: 2
-        x: 288
-        y: 250
-        width: 144
-        height: 125
+        x: 488
+        y: 27
+        width: 29
+        height: 42
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -428,20 +428,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6ef8c37c094be6b80800000000000000
-      internalID: -8399577721088471066
+      spriteID: 740f493d2dd18d510800000000000000
+      internalID: 1574040861096079431
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_11
+      name: jeep_60_spaced_11
       rect:
         serializedVersion: 2
-        x: 432
-        y: 250
-        width: 144
-        height: 125
+        x: 535
+        y: 27
+        width: 33
+        height: 42
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -450,20 +450,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e5a0a11ab1b241430800000000000000
-      internalID: 3752671787173415518
+      spriteID: 0122bbbabd9e1abc0800000000000000
+      internalID: -3773477883071487472
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_12
+      name: jeep_60_spaced_12
       rect:
         serializedVersion: 2
-        x: 576
-        y: 250
-        width: 144
-        height: 125
+        x: 581
+        y: 27
+        width: 36
+        height: 41
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -472,20 +472,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1faf42f457e9e3720800000000000000
-      internalID: 2827871842711436017
+      spriteID: bca653c3adedec110800000000000000
+      internalID: 1283207972741540555
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_13
+      name: jeep_60_spaced_13
       rect:
         serializedVersion: 2
-        x: 720
-        y: 250
-        width: 144
-        height: 125
+        x: 628
+        y: 27
+        width: 38
+        height: 40
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -494,20 +494,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f1610f1b8011b89c0800000000000000
-      internalID: -3924023921280543201
+      spriteID: 415e54e1e60a95130800000000000000
+      internalID: 3556049775600461076
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_14
+      name: jeep_60_spaced_14
       rect:
         serializedVersion: 2
-        x: 864
-        y: 250
-        width: 144
-        height: 125
+        x: 675
+        y: 28
+        width: 40
+        height: 38
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -516,20 +516,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 030a7c4c3259de5a0800000000000000
-      internalID: -6490367507113205712
+      spriteID: 63ba62dabd8989320800000000000000
+      internalID: 2564968057057749814
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_15
+      name: jeep_60_spaced_15
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 250
-        width: 144
-        height: 125
+        x: 723
+        y: 29
+        width: 39
+        height: 36
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -538,20 +538,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9d9d1fa27016f1c40800000000000000
-      internalID: 5485209554573711833
+      spriteID: ac88298adca2efac0800000000000000
+      internalID: -3819568371178764086
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_16
+      name: jeep_60_spaced_16
       rect:
         serializedVersion: 2
-        x: 0
-        y: 125
-        width: 144
-        height: 125
+        x: 771
+        y: 30
+        width: 38
+        height: 34
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -560,20 +560,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3cec86e187c22be30800000000000000
-      internalID: 4517722270623911619
+      spriteID: 03680930cf3e0a3f0800000000000000
+      internalID: -891462054688291280
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_17
+      name: jeep_60_spaced_17
       rect:
         serializedVersion: 2
-        x: 144
-        y: 125
-        width: 144
-        height: 125
+        x: 819
+        y: 29
+        width: 39
+        height: 35
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -582,20 +582,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 34bdff3b14204b090800000000000000
-      internalID: -8019782555223991485
+      spriteID: d704b8abc5cc84260800000000000000
+      internalID: 7082135112678850685
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_18
+      name: jeep_60_spaced_18
       rect:
         serializedVersion: 2
-        x: 288
-        y: 125
-        width: 144
-        height: 125
+        x: 867
+        y: 28
+        width: 40
+        height: 36
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -604,20 +604,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f7d46debd944fad20800000000000000
-      internalID: 3291925296933391743
+      spriteID: bc7e95897f572ee10800000000000000
+      internalID: 2225470872147847115
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_19
+      name: jeep_60_spaced_19
       rect:
         serializedVersion: 2
-        x: 432
-        y: 125
-        width: 144
-        height: 125
+        x: 916
+        y: 27
+        width: 38
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -626,20 +626,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6742f9f6a88b768d0800000000000000
-      internalID: -2853108934198221706
+      spriteID: 8617a1518abcaa9a0800000000000000
+      internalID: -6220936012489920152
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_20
+      name: jeep_60_spaced_20
       rect:
         serializedVersion: 2
-        x: 576
-        y: 125
-        width: 144
-        height: 125
+        x: 965
+        y: 26
+        width: 36
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -648,20 +648,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b41a3697ba76414f0800000000000000
-      internalID: -858947642747281077
+      spriteID: aa37b447993b8d0e0800000000000000
+      internalID: -2244846942581722198
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_21
+      name: jeep_60_spaced_21
       rect:
         serializedVersion: 2
-        x: 720
-        y: 125
-        width: 144
-        height: 125
+        x: 1015
+        y: 26
+        width: 33
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -670,20 +670,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 30b6c5b58dcc7b700800000000000000
-      internalID: 556138308621331203
+      spriteID: 58595a2a79d533500800000000000000
+      internalID: 374746099852088709
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_22
+      name: jeep_60_spaced_22
       rect:
         serializedVersion: 2
-        x: 864
-        y: 125
-        width: 144
-        height: 125
+        x: 1064
+        y: 26
+        width: 29
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -692,20 +692,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a0dc536a37e30dd00800000000000000
-      internalID: 995364184079584522
+      spriteID: 6fbd4f0ec37f623d0800000000000000
+      internalID: -3231623841747510282
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_23
+      name: jeep_60_spaced_23
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 125
-        width: 144
-        height: 125
+        x: 1114
+        y: 26
+        width: 24
+        height: 36
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -714,20 +714,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 83e14a55ebee03640800000000000000
-      internalID: 5057804882785082936
+      spriteID: 7c2de123c992976a0800000000000000
+      internalID: -6451079240399007033
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_24
+      name: jeep_60_spaced_24
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 144
-        height: 125
+        x: 1164
+        y: 27
+        width: 20
+        height: 35
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -736,20 +736,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 28ac9f05d4b034090800000000000000
-      internalID: -8051579282109379966
+      spriteID: 0533715886946f9a0800000000000000
+      internalID: -6199687123770592432
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_25
+      name: jeep_60_spaced_25
       rect:
         serializedVersion: 2
-        x: 144
-        y: 0
-        width: 144
-        height: 125
+        x: 1210
+        y: 26
+        width: 24
+        height: 36
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -758,20 +758,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c4d202825c2bfa6b0800000000000000
-      internalID: -5282807278030803636
+      spriteID: 72aeab28fd44cb5b0800000000000000
+      internalID: -5351326530461308377
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_26
+      name: jeep_60_spaced_26
       rect:
         serializedVersion: 2
-        x: 288
-        y: 0
-        width: 144
-        height: 125
+        x: 1255
+        y: 26
+        width: 29
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -780,20 +780,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9f6af24b111a29780800000000000000
-      internalID: -8677696434579986695
+      spriteID: d5d6251c18ef61b70800000000000000
+      internalID: 8869556349400411485
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_27
+      name: jeep_60_spaced_27
       rect:
         serializedVersion: 2
-        x: 432
-        y: 0
-        width: 144
-        height: 125
+        x: 1300
+        y: 26
+        width: 33
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -802,20 +802,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2d1d8f50feda516e0800000000000000
-      internalID: -1867395228366220846
+      spriteID: edd697513532abda0800000000000000
+      internalID: -5928387119730299426
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_28
+      name: jeep_60_spaced_28
       rect:
         serializedVersion: 2
-        x: 576
-        y: 0
-        width: 144
-        height: 125
+        x: 1347
+        y: 26
+        width: 36
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -824,20 +824,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ac95310d428950350800000000000000
-      internalID: 5982354963908745674
+      spriteID: 45b6161048fb2f450800000000000000
+      internalID: 6121165417229675348
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_29
+      name: jeep_60_spaced_29
       rect:
         serializedVersion: 2
-        x: 720
-        y: 0
-        width: 144
-        height: 125
+        x: 1394
+        y: 27
+        width: 38
+        height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -846,20 +846,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b5ed3869c3b451040800000000000000
-      internalID: 4617679716533657179
+      spriteID: 92b79d0df72985340800000000000000
+      internalID: 4852789676154125097
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_30
+      name: jeep_60_spaced_30
       rect:
         serializedVersion: 2
-        x: 864
-        y: 0
-        width: 144
-        height: 125
+        x: 1441
+        y: 28
+        width: 40
+        height: 36
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -868,20 +868,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c9dc9052aa8f4fa50800000000000000
-      internalID: 6554136767380442524
+      spriteID: bdc988ff84a7c0970800000000000000
+      internalID: 8722481032253185243
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: btr82_t_31
+      name: jeep_60_spaced_31
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 0
-        width: 144
-        height: 125
+        x: 1490
+        y: 29
+        width: 39
+        height: 35
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -890,8 +890,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ca48df4327ce3e7e0800000000000000
-      internalID: -1737285055975422804
+      spriteID: 0f8c41f22d5718a90800000000000000
+      internalID: -7313434774279501584
       vertices: []
       indices: 
       edges: []
@@ -900,7 +900,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: a39bba88f003837409bedc749f246984
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -910,38 +910,38 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      btr82_t_0: 9220718101485482995
-      btr82_t_1: 8063098291753265571
-      btr82_t_10: -8399577721088471066
-      btr82_t_11: 3752671787173415518
-      btr82_t_12: 2827871842711436017
-      btr82_t_13: -3924023921280543201
-      btr82_t_14: -6490367507113205712
-      btr82_t_15: 5485209554573711833
-      btr82_t_16: 4517722270623911619
-      btr82_t_17: -8019782555223991485
-      btr82_t_18: 3291925296933391743
-      btr82_t_19: -2853108934198221706
-      btr82_t_2: -6575562108357972698
-      btr82_t_20: -858947642747281077
-      btr82_t_21: 556138308621331203
-      btr82_t_22: 995364184079584522
-      btr82_t_23: 5057804882785082936
-      btr82_t_24: -8051579282109379966
-      btr82_t_25: -5282807278030803636
-      btr82_t_26: -8677696434579986695
-      btr82_t_27: -1867395228366220846
-      btr82_t_28: 5982354963908745674
-      btr82_t_29: 4617679716533657179
-      btr82_t_3: -532510013436016037
-      btr82_t_30: 6554136767380442524
-      btr82_t_31: -1737285055975422804
-      btr82_t_4: 6612446845416448224
-      btr82_t_5: 6359165955124656389
-      btr82_t_6: -7229329054805744992
-      btr82_t_7: 281934615295658920
-      btr82_t_8: 8305719719022178620
-      btr82_t_9: -9002659368562367314
+      jeep_60_spaced_0: -3759663360060493203
+      jeep_60_spaced_1: -4100785536491672418
+      jeep_60_spaced_10: 1574040861096079431
+      jeep_60_spaced_11: -3773477883071487472
+      jeep_60_spaced_12: 1283207972741540555
+      jeep_60_spaced_13: 3556049775600461076
+      jeep_60_spaced_14: 2564968057057749814
+      jeep_60_spaced_15: -3819568371178764086
+      jeep_60_spaced_16: -891462054688291280
+      jeep_60_spaced_17: 7082135112678850685
+      jeep_60_spaced_18: 2225470872147847115
+      jeep_60_spaced_19: -6220936012489920152
+      jeep_60_spaced_2: -9117014408538974436
+      jeep_60_spaced_20: -2244846942581722198
+      jeep_60_spaced_21: 374746099852088709
+      jeep_60_spaced_22: -3231623841747510282
+      jeep_60_spaced_23: -6451079240399007033
+      jeep_60_spaced_24: -6199687123770592432
+      jeep_60_spaced_25: -5351326530461308377
+      jeep_60_spaced_26: 8869556349400411485
+      jeep_60_spaced_27: -5928387119730299426
+      jeep_60_spaced_28: 6121165417229675348
+      jeep_60_spaced_29: 4852789676154125097
+      jeep_60_spaced_3: -1054571575294154196
+      jeep_60_spaced_30: 8722481032253185243
+      jeep_60_spaced_31: -7313434774279501584
+      jeep_60_spaced_4: -4002561333741331771
+      jeep_60_spaced_5: 723591023691348235
+      jeep_60_spaced_6: -7145562398739459532
+      jeep_60_spaced_7: 4592899375591782663
+      jeep_60_spaced_8: -1522934748586970762
+      jeep_60_spaced_9: 9085100016051205587
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

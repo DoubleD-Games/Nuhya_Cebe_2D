@@ -80,8 +80,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitMovementIntent),
                     typeof(UnitMovementConfiguration),
                     typeof(UnitMovementState),
-                    typeof(UnitTurretConfiguration),
-                    typeof(UnitTurretState),
                     typeof(UnitDetectionRange),
                     typeof(UnitTeam),
                     typeof(UnitRoleComponent),
@@ -161,22 +159,6 @@ namespace ModernWarfareRTS.Simulation.Units
                         CurrentSpeed = 0f,
                         AngularVelocity = 0f
                     });
-                float2 initialHeading =
-                    UnitMovementConfigurationFactory.GetInitialHeading();
-
-                entityManager.SetComponentData(entities[i],
-                    new UnitTurretConfiguration
-                    {
-                        MaxTurnSpeed = GetTurretTurnSpeed(role),
-                        MountOffset = float2.zero
-                    });
-                entityManager.SetComponentData(entities[i],
-                    new UnitTurretState
-                    {
-                        Heading = initialHeading,
-                        PreviousBodyHeading = initialHeading
-                    });
-
                 entityManager.SetComponentData(entities[i],
                     new UnitDetectionRange { Radius = detectionRange });
                 entityManager.SetComponentData(entities[i],
@@ -220,26 +202,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 $"Огневая поддержка: {roleCounts[(int)UnitRole.FireSupport]}. " +
                 $"Поддержка: {roleCounts[(int)UnitRole.Support]}."
             );
-        }
-
-        private static float GetTurretTurnSpeed(UnitRole role)
-        {
-            // Значения задаются в радианах в секунду и пока служат игровыми настройками прототипа.
-            switch (role)
-            {
-                case UnitRole.Armor:
-                    return math.radians(120f);
-                case UnitRole.InfantryFightingVehicle:
-                    return math.radians(150f);
-                case UnitRole.FireSupport:
-                    return math.radians(60f);
-                case UnitRole.Recon:
-                case UnitRole.Support:
-                    return math.radians(90f);
-                case UnitRole.Infantry:
-                default:
-                    return 0f;
-            }
         }
 
         private static int GetProjectileTypeForRole(UnitRole role)
