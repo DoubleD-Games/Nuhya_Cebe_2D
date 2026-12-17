@@ -155,7 +155,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 Quaternion.Euler(0f, 0f, _profile.TurretRotationOffset);
             _turretRenderer.enabled = true;
 
-            Vector2 point = _profile.TurretMountOffset;
+            Vector2 point = Rotate(_profile.TurretMountOffset, _profile.TurretRotationOffset);
             Vector3 handle = new Vector3(point.x, point.y, -0.02f);
             Handles.color = Color.yellow;
             Handles.DrawWireDisc(handle, Vector3.forward, 0.12f);
@@ -166,7 +166,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             if (EditorGUI.EndChangeCheck())
             {
                 Undo.RecordObject(_profile, "Перемещение точки крепления башни");
-                _profile.SetTurretMountOffset(new Vector2(moved.x, moved.y));
+                _profile.SetTurretMountOffset(Rotate(new Vector2(moved.x, moved.y), -_profile.TurretRotationOffset));
                 EditorUtility.SetDirty(_profile);
             }
         }
@@ -191,8 +191,10 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             if (_profile.HasTurret)
             {
                 Sprite turret = _profile.TurretSprite;
-                Vector2 turretCenter = bodyMount - _profile.TurretMountOffset;
-                Vector2 turretPivot = turretCenter - GetRectCenterOffset(turret);
+                Vector2 bodyMountWorld = Rotate(bodyMount, _profile.BodyRotationOffset);
+                Vector2 turretMountWorld = Rotate(_profile.TurretMountOffset, _profile.TurretRotationOffset);
+                Vector2 turretCenter = bodyMountWorld - turretMountWorld;
+                Vector2 turretPivot = turretCenter - Rotate(GetRectCenterOffset(turret), _profile.TurretRotationOffset);
 
                 _turretRenderer.sprite = turret;
                 _turretObject.transform.position =
@@ -206,7 +208,8 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 _turretRenderer.enabled = false;
             }
 
-            Vector3 handle = new Vector3(bodyMount.x, bodyMount.y, -0.02f);
+            Vector2 bodyMountWorldForHandle = Rotate(bodyMount, _profile.BodyRotationOffset);
+            Vector3 handle = new Vector3(bodyMountWorldForHandle.x, bodyMountWorldForHandle.y, -0.02f);
             Handles.color = Color.green;
             Handles.DrawWireDisc(handle, Vector3.forward, 0.12f);
             Handles.Label(handle + Vector3.up * 0.18f, "Точка крепления корпуса");
@@ -216,9 +219,17 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             if (EditorGUI.EndChangeCheck())
             {
                 Undo.RecordObject(_profile, "Перемещение точки крепления корпуса");
-                _profile.SetBodyTurretMountOffset(new Vector2(moved.x, moved.y));
+                _profile.SetBodyTurretMountOffset(Rotate(new Vector2(moved.x, moved.y), -_profile.BodyRotationOffset));
                 EditorUtility.SetDirty(_profile);
             }
+        }
+
+        private static Vector2 Rotate(Vector2 value, float degrees)
+        {
+            float radians = degrees * Mathf.Deg2Rad;
+            float sin = Mathf.Sin(radians);
+            float cos = Mathf.Cos(radians);
+            return new Vector2(value.x * cos - value.y * sin, value.x * sin + value.y * cos);
         }
 
         private static Vector2 GetRectCenterOffset(Sprite sprite)
