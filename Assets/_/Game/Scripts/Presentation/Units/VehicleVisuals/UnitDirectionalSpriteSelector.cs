@@ -62,7 +62,12 @@ namespace ModernWarfareRTS.Presentation.Units
             int frameCount,
             bool clockwise)
         {
-            if (frameCount <= 1 || frameIndex == 0)
+            if (frameCount <= 1)
+                return localOffset;
+
+            frameIndex = (frameIndex % frameCount + frameCount) % frameCount;
+
+            if (frameIndex == 0)
                 return localOffset;
 
             float frameStep = 360f / frameCount;
