@@ -147,10 +147,10 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             Sprite turret = _profile.TurretSprite;
             _bodyRenderer.enabled = false;
             _turretRenderer.sprite = turret;
+            Vector2 turretPivotAtOrigin = Rotate(
+                GetRectCenterOffset(turret), _profile.TurretRotationOffset);
             _turretObject.transform.position = new Vector3(
-                -GetRectCenterOffset(turret).x,
-                -GetRectCenterOffset(turret).y,
-                0f);
+                -turretPivotAtOrigin.x, -turretPivotAtOrigin.y, 0f);
             _turretObject.transform.rotation =
                 Quaternion.Euler(0f, 0f, _profile.TurretRotationOffset);
             _turretRenderer.enabled = true;
@@ -182,7 +182,9 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             Sprite body = _profile.BodySprite;
             Vector2 bodyOffset = GetRectCenterOffset(body);
             _bodyRenderer.sprite = body;
-            _bodyObject.transform.position = new Vector3(-bodyOffset.x, -bodyOffset.y, 0f);
+            Vector2 bodyPivotAtOrigin = Rotate(bodyOffset, _profile.BodyRotationOffset);
+            _bodyObject.transform.position = new Vector3(
+                -bodyPivotAtOrigin.x, -bodyPivotAtOrigin.y, 0f);
             _bodyObject.transform.rotation =
                 Quaternion.Euler(0f, 0f, _profile.BodyRotationOffset);
             _bodyRenderer.enabled = true;
