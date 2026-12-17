@@ -37,6 +37,12 @@ namespace ModernWarfareRTS.Presentation.Units
             new Dictionary<Texture2D, Material>();
         private readonly Matrix4x4[] _batchMatrices = new Matrix4x4[MAX_BATCH_SIZE];
 
+        private readonly List<Vector3> _debugBodyCenters = new List<Vector3>(256);
+        private readonly List<Vector3> _debugMountPoints = new List<Vector3>(256);
+        private readonly List<Vector3> _debugTurretCenters = new List<Vector3>(256);
+        private readonly List<Vector3> _debugPivotPoints = new List<Vector3>(256);
+        private Material _debugMaterial;
+
         private EntityManager _entityManager;
         private EntityQuery _turretQuery;
         private World _world;
@@ -106,6 +112,11 @@ namespace ModernWarfareRTS.Presentation.Units
         {
             foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
                 matrices.Clear();
+
+            _debugBodyCenters.Clear();
+            _debugMountPoints.Clear();
+            _debugTurretCenters.Clear();
+            _debugPivotPoints.Clear();
 
             _diagnosticEntityCount = 0;
             _diagnosticValidRoleCount = 0;
@@ -233,12 +244,21 @@ namespace ModernWarfareRTS.Presentation.Units
                 Vector2 turretCenter = mountPoint2D - pivotOffset;
 
                 Vector3 mountPoint = new Vector3(mountPoint2D.x, mountPoint2D.y, -0.01f);
+                Vector3 bodyCenterWorld = new Vector3(bodyCenter.x, bodyCenter.y, -0.01f);
+                Vector3 turretCenterWorld = new Vector3(turretCenter.x, turretCenter.y, -0.01f);
+                Vector3 pivotPoint = new Vector3(
+                    turretCenter.x + pivotOffset.x,
+                    turretCenter.y + pivotOffset.y,
+                    -0.01f
+                );
 
                 if (showMountPointDebug)
-                    DrawMountPointDebug(
-                        mountPoint,
-                        new Vector3(bodyCenter.x, bodyCenter.y, -0.01f)
-                    );
+                {
+                    _debugBodyCenters.Add(bodyCenterWorld);
+                    _debugMountPoints.Add(mountPoint);
+                    _debugTurretCenters.Add(turretCenterWorld);
+                    _debugPivotPoints.Add(pivotPoint);
+                }
 
                 Vector3 worldPosition = new Vector3(
                     turretCenter.x,
@@ -345,34 +365,101 @@ namespace ModernWarfareRTS.Presentation.Units
             );
         }
 
-        private void DrawMountPointDebug(Vector3 mountPoint, Vector3 unitPosition)
+        private void OnRenderObject()
         {
+            if (!showMountPointDebug || !_queryCreated ||
+                _debugBodyCenters.Count == 0)
+                return;
+
+            if (_debugMaterial == null)
+            {
+                Shader shader = Shader.Find("Hidden/Internal-Colored");
+                if (shader == null || !shader.isSupported)
+                    return;
+
+                _debugMaterial = new Material(shader)
+                {
+                    name = "Отладочный материал точек башни",
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+                _debugMaterial.SetInt("_ZTest", (int)CompareFunction.Always);
+                _debugMaterial.SetInt("_ZWrite", 0);
+                _debugMaterial.SetInt("_Cull", (int)CullMode.Off);
+                _debugMaterial.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                _debugMaterial.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            }
+
+            _debugMaterial.SetPass(0);
+            GL.PushMatrix();
+            GL.MultMatrix(Matrix4x4.identity);
+            GL.Begin(GL.LINES);
+
             float size = mountPointDebugSize;
 
-            // Красный крест показывает фактическую точку крепления башни.
-            UnityEngine.Debug.DrawLine(
-                mountPoint + Vector3.left * size,
-                mountPoint + Vector3.right * size,
-                Color.red,
-                0f,
-                false
-            );
-            UnityEngine.Debug.DrawLine(
-                mountPoint + Vector3.down * size,
-                mountPoint + Vector3.up * size,
-                Color.red,
-                0f,
-                false
-            );
+            for (int i = 0; i < _debugBodyCenters.Count; i++)
+            {
+                Vector3 body = _debugBodyCenters[i];
+                Vector3 mount = _debugMountPoints[i];
+                Vector3 turret = _debugTurretCenters[i];
+                Vector3 pivot = _debugPivotPoints[i];
 
-            // Жёлтая линия соединяет центр ECS-позиции юнита с точкой крепления.
-            UnityEngine.Debug.DrawLine(
-                unitPosition,
-                mountPoint,
-                Color.yellow,
-                0f,
-                false
-            );
+                // Белый крест — центр изображения корпуса.
+                DrawDebugCross(body, size, Color.white);
+
+                // Красный крест и линия — точка крепления на корпусе.
+                DrawDebugCross(mount, size, Color.red);
+                DrawDebugLine(body, mount, Color.red);
+
+                // Жёлтый крест — центр изображения башни.
+                DrawDebugCross(turret, size, Color.yellow);
+
+                // Голубая окружность и линия — pivot башни.
+                DrawDebugCircle(pivot, size * 0.65f, Color.cyan, 24);
+                DrawDebugLine(turret, pivot, Color.cyan);
+
+                // Жёлтая линия должна иметь нулевую длину при совпадении точек.
+                DrawDebugLine(mount, pivot, Color.yellow);
+            }
+
+            GL.End();
+            GL.PopMatrix();
+        }
+
+        private static void DrawDebugCross(Vector3 center, float size, Color color)
+        {
+            GL.Color(color);
+            GL.Vertex(center + Vector3.left * size);
+            GL.Vertex(center + Vector3.right * size);
+            GL.Vertex(center + Vector3.down * size);
+            GL.Vertex(center + Vector3.up * size);
+        }
+
+        private static void DrawDebugLine(Vector3 start, Vector3 end, Color color)
+        {
+            GL.Color(color);
+            GL.Vertex(start);
+            GL.Vertex(end);
+        }
+
+        private static void DrawDebugCircle(Vector3 center, float radius, Color color, int segments)
+        {
+            GL.Color(color);
+            for (int i = 0; i < segments; i++)
+            {
+                float angleA = (Mathf.PI * 2f * i) / segments;
+                float angleB = (Mathf.PI * 2f * (i + 1)) / segments;
+
+                GL.Vertex(center + new Vector3(
+                    Mathf.Cos(angleA) * radius,
+                    Mathf.Sin(angleA) * radius,
+                    0f
+                ));
+                GL.Vertex(center + new Vector3(
+                    Mathf.Cos(angleB) * radius,
+                    Mathf.Sin(angleB) * radius,
+                    0f
+                ));
+            }
         }
 
         private static Vector2 ToDirection(float2 value)
@@ -514,6 +601,13 @@ namespace ModernWarfareRTS.Presentation.Units
             _meshesBySprite.Clear();
             _materialsByTexture.Clear();
             _instancesBySprite.Clear();
+            _debugBodyCenters.Clear();
+            _debugMountPoints.Clear();
+            _debugTurretCenters.Clear();
+            _debugPivotPoints.Clear();
+
+            if (_debugMaterial != null)
+                Destroy(_debugMaterial);
         }
     }
 }
