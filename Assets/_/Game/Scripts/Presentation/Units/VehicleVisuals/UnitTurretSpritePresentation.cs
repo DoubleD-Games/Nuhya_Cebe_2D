@@ -203,25 +203,46 @@ namespace ModernWarfareRTS.Presentation.Units
                     continue;
                 }
 
+                // Определяем тот же кадр корпуса, который использует визуализатор корпуса.
                 Vector2 bodyFrameHeading = GetBodyFrameDirection(profile, movement.Heading);
-                Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyFrameHeading);
-                Vector2 pivotOffset = RotateLocalOffset(profile.TurretPivotOffset, turretHeading);
-
-                Vector3 mountPoint = new Vector3(
-                    position.Value.x + mountOffset.x,
-                    position.Value.y + mountOffset.y,
-                    -0.01f
+                Sprite bodySprite = UnitDirectionalSpriteSelector.GetSprite(
+                    profile.BodyFrames,
+                    ToDirection(movement.Heading),
+                    profile.BodyFrameZeroAngle,
+                    profile.BodyFramesClockwise
                 );
+
+                // Визуализатор корпуса ставит Mesh в BodyPivotOffset, а его геометрия смещена относительно Sprite Pivot.
+                // Поэтому центр изображения корпуса дополнительно учитывает bounds.center выбранного кадра.
+                Vector2 bodySpriteCenter = bodySprite != null
+                    ? (Vector2)bodySprite.bounds.center
+                    : Vector2.zero;
+
+                Vector2 bodyCenter = new Vector2(
+                    position.Value.x + profile.BodyPivotOffset.x + bodySpriteCenter.x,
+                    position.Value.y + profile.BodyPivotOffset.y + bodySpriteCenter.y
+                );
+
+                // Точка крепления задаётся относительно визуального центра корпуса и поворачивается вместе с выбранным кадром корпуса.
+                Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyFrameHeading);
+                Vector2 mountPoint2D = bodyCenter + mountOffset;
+
+                // PivotOffset задаётся относительно центра изображения башни.
+                // Чтобы точка Pivot совпала с MountOffset, центр изображения смещается в обратную сторону.
+                Vector2 pivotOffset = RotateLocalOffset(profile.TurretPivotOffset, turretHeading);
+                Vector2 turretCenter = mountPoint2D - pivotOffset;
+
+                Vector3 mountPoint = new Vector3(mountPoint2D.x, mountPoint2D.y, -0.01f);
 
                 if (showMountPointDebug)
                     DrawMountPointDebug(
                         mountPoint,
-                        new Vector3(position.Value.x, position.Value.y, -0.01f)
+                        new Vector3(bodyCenter.x, bodyCenter.y, -0.01f)
                     );
 
                 Vector3 worldPosition = new Vector3(
-                    mountPoint.x + pivotOffset.x,
-                    mountPoint.y + pivotOffset.y,
+                    turretCenter.x,
+                    turretCenter.y,
                     DRAW_Z
                 );
 
@@ -405,8 +426,18 @@ namespace ModernWarfareRTS.Presentation.Units
             ushort[] sourceTriangles = sprite.triangles;
             Vector3[] vertices = new Vector3[sourceVertices.Length];
 
+            // Переносим геометрию так, чтобы начало координат Mesh совпадало с центром изображения.
+            // Это делает TurretPivotOffset независимым от Pivot, заданного в Sprite Editor.
+            Vector2 spriteCenter = sprite.bounds.center;
+
             for (int i = 0; i < sourceVertices.Length; i++)
-                vertices[i] = new Vector3(sourceVertices[i].x, sourceVertices[i].y, 0f);
+            {
+                vertices[i] = new Vector3(
+                    sourceVertices[i].x - spriteCenter.x,
+                    sourceVertices[i].y - spriteCenter.y,
+                    0f
+                );
+            }
 
             int[] triangles = new int[sourceTriangles.Length];
             for (int i = 0; i < sourceTriangles.Length; i++)
