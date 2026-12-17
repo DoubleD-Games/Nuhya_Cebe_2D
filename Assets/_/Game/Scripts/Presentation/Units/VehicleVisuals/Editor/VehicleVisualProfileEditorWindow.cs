@@ -350,6 +350,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 {
                     hideFlags = HideFlags.HideAndDontSave
                 };
+                _bodyPreviewObject.layer = LayerMask.NameToLayer("Ignore Raycast");
 
                 _bodyPreviewRenderer =
                     _bodyPreviewObject.AddComponent<SpriteRenderer>();
@@ -363,6 +364,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 {
                     hideFlags = HideFlags.HideAndDontSave
                 };
+                _turretPreviewObject.layer = LayerMask.NameToLayer("Ignore Raycast");
 
                 _turretPreviewRenderer =
                     _turretPreviewObject.AddComponent<SpriteRenderer>();
