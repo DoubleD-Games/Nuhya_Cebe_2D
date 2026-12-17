@@ -12,7 +12,7 @@ namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
     /// Отображает корпуса и башни техники направленными спрайтами через GPU Instancing.
-    /// Профили назначаются по временной таблице тактических ролей.
+    /// Профили назначаются по отдельному ECS-идентификатору визуальной модели.
     /// </summary>
     public sealed class UnitVehicleSpritePresentation : MonoBehaviour
     {
@@ -20,7 +20,7 @@ namespace ModernWarfareRTS.Presentation.Units
         private const int MAX_INSTANCES_PER_FRAME = 4096;
         private const float DRAW_Z = -0.02f;
 
-        [Header("Профили по ролям")]
+        [Header("Профили визуальных моделей")]
         [Tooltip("Индекс массива соответствует UnitVisualProfileId.Value. Профиль независим от тактической роли юнита.")]
         [FormerlySerializedAs("profilesByRole")]
         [SerializeField] private UnitVehicleVisualProfile[] profilesById =
