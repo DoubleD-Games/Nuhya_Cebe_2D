@@ -535,7 +535,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 );
             }
 
-            sceneView.Repaint();
+
         }
 
         private void DrawBodyMountHandles()
