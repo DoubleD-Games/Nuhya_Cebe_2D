@@ -93,10 +93,12 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
 
             EditorGUILayout.Space(6f);
 
-            _editMode = (EditMode)EditorGUILayout.EnumPopup(
+            int selectedMode = EditorGUILayout.Popup(
                 "Режим",
-                _editMode
+                (int)_editMode,
+                new[] { "Точки корпуса", "Точка башни", "Проверка соединения" }
             );
+            _editMode = (EditMode)selectedMode;
 
             int frameCount = _editMode == EditMode.TurretMountPoint
                 ? turretCount
