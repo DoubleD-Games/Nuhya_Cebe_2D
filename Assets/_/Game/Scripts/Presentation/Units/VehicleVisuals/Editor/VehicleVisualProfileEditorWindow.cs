@@ -188,8 +188,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                     sceneView.pivot = Vector3.zero;
                     sceneView.size = 5f;
                     sceneView.orthographic = true;
-                    sceneView.Repaint();
-                }
+                        }
             }
 
             EditorGUILayout.EndHorizontal();
