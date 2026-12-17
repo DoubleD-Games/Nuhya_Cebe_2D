@@ -16,20 +16,24 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private Sprite[] bodyFrames = System.Array.Empty<Sprite>();
         [SerializeField] private float bodyFrameZeroAngle = 180f;
         [SerializeField] private bool bodyFramesClockwise = true;
+
+        [Tooltip("Смещение точки Sprite Pivot корпуса относительно позиции ECS-юнита.")]
         [SerializeField] private Vector2 bodyPivotOffset;
 
         [Header("Точки крепления башни на корпусе")]
-        [Tooltip("Локальные смещения от геометрического центра изображения корпуса. Индекс точки соответствует индексу кадра корпуса.")]
+        [Tooltip("Точки относительно геометрического центра изображения корпуса. Индекс точки соответствует индексу кадра корпуса.")]
         [SerializeField] private Vector2[] bodyTurretMountOffsets = System.Array.Empty<Vector2>();
 
         [Header("Спрайты башни")]
         [SerializeField] private Sprite[] turretFrames = System.Array.Empty<Sprite>();
         [SerializeField] private float turretFrameZeroAngle = 180f;
         [SerializeField] private bool turretFramesClockwise = true;
-        [SerializeField] private Vector2 turretPivotOffset;
 
-        [Tooltip("Локальное смещение от геометрического центра изображения башни до точки соединения с корпусом.")]
+        [Tooltip("Одна точка крепления башни относительно геометрического центра кадра 0. Для остальных кадров она поворачивается вместе с башней.")]
         [SerializeField] private Vector2 turretMountOffset;
+
+        [Tooltip("Резерв для будущего независимого вращения башни. При совместном вращении с корпусом положение однозначно определяется точками соединения.")]
+        [SerializeField] private Vector2 turretPivotOffset;
 
         [SerializeField, Min(0f)] private float turretTurnSpeed = 180f;
 
