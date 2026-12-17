@@ -4,6 +4,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 using ModernWarfareRTS.Simulation.Units;
 
@@ -20,8 +21,9 @@ namespace ModernWarfareRTS.Presentation.Units
         private const float DRAW_Z = -0.02f;
 
         [Header("Профили по ролям")]
-        [Tooltip("Индекс массива соответствует числовому значению UnitRole. Пустая ячейка отключает спрайтовую визуализацию этой роли.")]
-        [SerializeField] private UnitVehicleVisualProfile[] profilesByRole =
+        [Tooltip("Индекс массива соответствует UnitVisualProfileId.Value. Профиль независим от тактической роли юнита.")]
+        [FormerlySerializedAs("profilesByRole")]
+        [SerializeField] private UnitVehicleVisualProfile[] profilesById =
             new UnitVehicleVisualProfile[6];
 
         [Header("Отображение")]
@@ -74,7 +76,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.ReadOnly<UnitPosition>(),
                 ComponentType.ReadOnly<UnitMovementState>(),
-                ComponentType.ReadOnly<UnitRoleComponent>()
+                ComponentType.ReadOnly<UnitVisualProfileId>()
             );
 
             _queryCreated = true;
@@ -122,17 +124,17 @@ namespace ModernWarfareRTS.Presentation.Units
             for (int i = 0; i < entities.Length; i++)
             {
                 Entity entity = entities[i];
-                UnitRoleComponent roleComponent =
-                    _entityManager.GetComponentData<UnitRoleComponent>(entity);
+                UnitVisualProfileId visualProfileId =
+                    _entityManager.GetComponentData<UnitVisualProfileId>(entity);
 
-                int roleIndex = (int)roleComponent.Value;
+                int profileIndex = visualProfileId.Value;
 
-                if (profilesByRole == null ||
-                    roleIndex < 0 ||
-                    roleIndex >= profilesByRole.Length)
+                if (profilesById == null ||
+                    profileIndex < 0 ||
+                    profileIndex >= profilesById.Length)
                     continue;
 
-                UnitVehicleVisualProfile profile = profilesByRole[roleIndex];
+                UnitVehicleVisualProfile profile = profilesById[profileIndex];
 
                 if (profile == null || !profile.HasBody)
                     continue;
