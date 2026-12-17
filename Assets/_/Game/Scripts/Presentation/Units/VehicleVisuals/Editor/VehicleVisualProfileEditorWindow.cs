@@ -167,8 +167,25 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 _showScenePreview
             );
 
+            EditorGUILayout.BeginHorizontal();
+
             if (GUILayout.Button("Перерисовать Scene View"))
                 SceneView.RepaintAll();
+
+            if (GUILayout.Button("Фокус на начало координат"))
+            {
+                SceneView sceneView = SceneView.lastActiveSceneView;
+
+                if (sceneView != null)
+                {
+                    sceneView.pivot = Vector3.zero;
+                    sceneView.size = 5f;
+                    sceneView.orthographic = true;
+                    sceneView.Repaint();
+                }
+            }
+
+            EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.HelpBox(
                 "Открой Scene View. Предпросмотр размещается в мировом начале координат (0, 0, 0). " +
@@ -362,7 +379,6 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 Handles.Label(joint + Vector3.up * 0.18f, "Соединение");
             }
 
-            sceneView.Repaint();
         }
 
         private void DrawBodyMountHandles()
@@ -547,7 +563,11 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 textureRect.height / texture.height
             );
 
+            if (Event.current.type != EventType.Repaint)
+                return;
+
             Color previousColor = GUI.color;
+            Handles.BeginGUI();
             GUI.color = tint;
             GUI.DrawTextureWithTexCoords(
                 drawRect,
@@ -556,6 +576,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 true
             );
             GUI.color = previousColor;
+            Handles.EndGUI();
         }
     }
 }
