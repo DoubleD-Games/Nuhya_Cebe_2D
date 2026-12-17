@@ -132,7 +132,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 Vector2 turretCenter = bodyMount - turretMountOffset;
                 Vector2 turretPivot = turretCenter -
                     Rotate(GetSpriteRectCenterOffset(turretSprite), turretAngle) * visualScale +
-                    Rotate(profile.TurretPivotOffset, turretAngle) * visualScale;
+                    Vector2.zero;
 
                 Matrix4x4 turretMatrix = Matrix4x4.TRS(
                     new Vector3(turretPivot.x, turretPivot.y, DRAW_Z - 0.001f),
@@ -161,7 +161,7 @@ namespace ModernWarfareRTS.Presentation.Units
             Entity entity, Vector2 bodyHeading, UnitVehicleVisualProfile profile,
             float2 unitPosition, float bodyAngle)
         {
-            float desiredAngle = bodyAngle;
+            float desiredAngle = GetSpriteRotationAngle(bodyHeading, profile.TurretRotationOffset);
 
             if (_entityManager.HasComponent<UnitCurrentTarget>(entity))
             {
@@ -180,7 +180,7 @@ namespace ModernWarfareRTS.Presentation.Units
             }
 
             if (!_turretAnglesByEntity.TryGetValue(entity, out float currentAngle))
-                currentAngle = bodyAngle;
+                currentAngle = desiredAngle;
 
             currentAngle = Mathf.MoveTowardsAngle(
                 currentAngle, desiredAngle, profile.TurretTurnSpeed * Time.deltaTime);
