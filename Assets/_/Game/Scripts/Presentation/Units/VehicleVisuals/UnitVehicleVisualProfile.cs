@@ -14,7 +14,7 @@ namespace ModernWarfareRTS.Presentation.Units
     {
         [Header("Спрайты корпуса")]
         [SerializeField] private Sprite[] bodyFrames = System.Array.Empty<Sprite>();
-        [SerializeField] private float bodyFrameZeroAngle;
+        [SerializeField] private float bodyFrameZeroAngle = 180f;
         [SerializeField] private bool bodyFramesClockwise = true;
         [SerializeField] private Vector2 bodyPivotOffset;
 
@@ -24,7 +24,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
         [Header("Спрайты башни")]
         [SerializeField] private Sprite[] turretFrames = System.Array.Empty<Sprite>();
-        [SerializeField] private float turretFrameZeroAngle;
+        [SerializeField] private float turretFrameZeroAngle = 180f;
         [SerializeField] private bool turretFramesClockwise = true;
         [SerializeField] private Vector2 turretPivotOffset;
 
