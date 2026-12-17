@@ -192,6 +192,9 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 "Перетаскивай маркеры непосредственно в Scene View.",
                 MessageType.None
             );
+
+            if (GUI.changed)
+                SceneView.RepaintAll();
         }
 
         private void DrawBodyPointControls(int bodyCount)
