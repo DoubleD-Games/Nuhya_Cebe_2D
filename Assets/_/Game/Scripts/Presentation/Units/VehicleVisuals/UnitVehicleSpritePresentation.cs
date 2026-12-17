@@ -174,7 +174,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 Vector2 bodyGeometricCenterWorld =
                     bodySpritePivotWorld +
-                    (Vector2)bodySprite.bounds.center * visualScale;
+                    UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(bodySprite) * visualScale;
 
                 Matrix4x4 bodyMatrix = Matrix4x4.TRS(
                     new Vector3(
@@ -228,7 +228,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 // Sprite.bounds.center переводит геометрический центр в фактический Sprite Pivot.
                 Vector2 turretSpritePivotWorld =
                     turretGeometricCenterWorld -
-                    (Vector2)turretSprite.bounds.center * visualScale;
+                    UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(turretSprite) * visualScale;
 
                 Matrix4x4 turretMatrix = Matrix4x4.TRS(
                     new Vector3(
