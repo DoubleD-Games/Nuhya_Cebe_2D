@@ -80,5 +80,26 @@ namespace ModernWarfareRTS.Presentation.Units
                 localOffset.x * sin + localOffset.y * cos
             );
         }
+
+        /// <summary>
+        /// Возвращает смещение геометрического центра прямоугольника спрайта
+        /// относительно его фактического Unity Sprite Pivot.
+        /// В отличие от Sprite.bounds.center, не зависит от режима Tight Mesh.
+        /// </summary>
+        public static Vector2 GetSpriteRectCenterOffset(Sprite sprite)
+        {
+            if (sprite == null)
+                return Vector2.zero;
+
+            float pixelsPerUnit = Mathf.Max(0.0001f, sprite.pixelsPerUnit);
+
+            Vector2 rectCenter = new Vector2(
+                sprite.rect.width * 0.5f,
+                sprite.rect.height * 0.5f
+            );
+
+            return (rectCenter - sprite.pivot) / pixelsPerUnit;
+        }
+
     }
 }
