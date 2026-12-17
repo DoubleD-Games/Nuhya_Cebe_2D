@@ -37,8 +37,14 @@ namespace ModernWarfareRTS.Simulation.Units
                 PositionLookup.HasComponent(target) &&
                 configuration.MaxTurnSpeed > 0f;
 
+            float2 mountHeading = math.normalizesafe(
+                configuration.MountHeading,
+                bodyHeading
+            );
+
             float2 turretWorldPosition = unitPosition.Value +
-                RotateLocalOffset(configuration.MountOffset, bodyHeading);
+                configuration.VisualCenterOffset +
+                RotateLocalOffset(configuration.MountOffset, mountHeading);
 
             float2 targetDirection = float2.zero;
 
