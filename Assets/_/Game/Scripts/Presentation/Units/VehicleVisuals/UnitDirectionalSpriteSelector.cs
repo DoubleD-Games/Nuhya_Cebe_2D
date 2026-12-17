@@ -50,5 +50,35 @@ namespace ModernWarfareRTS.Presentation.Units
 
             return frames[frameIndex];
         }
+
+        /// <summary>
+        /// Поворачивает локальную точку кадра 0 на угол выбранного кадра.
+        /// Спрайты с направлениями по часовой стрелке поворачивают локальную точку
+        /// по часовой стрелке в плоскости Unity XY.
+        /// </summary>
+        public static Vector2 RotateOffsetForFrame(
+            Vector2 localOffset,
+            int frameIndex,
+            int frameCount,
+            bool clockwise)
+        {
+            if (frameCount <= 1 || frameIndex == 0)
+                return localOffset;
+
+            float frameStep = 360f / frameCount;
+            float angle = frameStep * frameIndex;
+
+            if (clockwise)
+                angle = -angle;
+
+            float radians = angle * Mathf.Deg2Rad;
+            float sin = Mathf.Sin(radians);
+            float cos = Mathf.Cos(radians);
+
+            return new Vector2(
+                localOffset.x * cos - localOffset.y * sin,
+                localOffset.x * sin + localOffset.y * cos
+            );
+        }
     }
 }
