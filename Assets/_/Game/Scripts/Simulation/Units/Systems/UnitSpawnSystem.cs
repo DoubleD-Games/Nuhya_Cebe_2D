@@ -83,6 +83,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitDetectionRange),
                     typeof(UnitTeam),
                     typeof(UnitRoleComponent),
+                    typeof(UnitVisualProfileId),
                     typeof(UnitDetectedTarget),
                     typeof(UnitCurrentTarget),
                     typeof(UnitHealth),
@@ -165,6 +166,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     new UnitTeam { Value = team });
                 entityManager.SetComponentData(entities[i],
                     new UnitRoleComponent { Value = role });
+                entityManager.SetComponentData(entities[i],
+                    new UnitVisualProfileId { Value = (int)role });
                 entityManager.SetComponentData(entities[i],
                     new UnitCurrentTarget { Value = Entity.Null });
                 entityManager.SetComponentData(entities[i],
