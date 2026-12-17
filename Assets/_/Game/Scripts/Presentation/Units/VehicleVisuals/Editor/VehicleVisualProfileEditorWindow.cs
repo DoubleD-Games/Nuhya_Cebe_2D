@@ -416,7 +416,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 SetSpritePreview(
                     _bodyPreviewRenderer,
                     bodySprite,
-                    -bodySprite.bounds.center
+                    -UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(bodySprite)
                 );
 
                 SetRendererEnabled(_bodyPreviewRenderer, true);
@@ -441,7 +441,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 SetSpritePreview(
                     _turretPreviewRenderer,
                     turretSprite,
-                    -turretSprite.bounds.center
+                    -UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(turretSprite)
                 );
 
                 SetRendererEnabled(_bodyPreviewRenderer, false);
@@ -489,13 +489,13 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 SetSpritePreview(
                     _bodyPreviewRenderer,
                     bodySprite,
-                    -bodySprite.bounds.center
+                    -UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(bodySprite)
                 );
 
                 SetSpritePreview(
                     _turretPreviewRenderer,
                     turretSprite,
-                    turretCenter - turretSprite.bounds.center
+                    turretCenter - UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(turretSprite)
                 );
 
                 SetRendererEnabled(_bodyPreviewRenderer, true);
@@ -665,7 +665,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             Vector3 pivotWorld,
             string label)
         {
-            Vector3 center = pivotWorld + (Vector3)sprite.bounds.center;
+            Vector3 center = pivotWorld + (Vector3)UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(sprite);
 
             Handles.color = Color.white;
             Handles.DrawLine(
