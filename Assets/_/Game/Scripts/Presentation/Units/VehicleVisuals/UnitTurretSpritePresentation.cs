@@ -203,14 +203,27 @@ namespace ModernWarfareRTS.Presentation.Units
                     continue;
                 }
 
-                // Центр визуального корпуса учитывает его настроенное смещение относительно ECS-позиции.
-                Vector2 bodyCenter = new Vector2(
-                    position.Value.x + profile.BodyPivotOffset.x,
-                    position.Value.y + profile.BodyPivotOffset.y
+                // Определяем тот же кадр корпуса, который использует визуализатор корпуса.
+                Vector2 bodyFrameHeading = GetBodyFrameDirection(profile, movement.Heading);
+                Sprite bodySprite = UnitDirectionalSpriteSelector.GetSprite(
+                    profile.BodyFrames,
+                    ToDirection(movement.Heading),
+                    profile.BodyFrameZeroAngle,
+                    profile.BodyFramesClockwise
                 );
 
-                // Точка крепления задаётся относительно центра корпуса и поворачивается вместе с выбранным кадром корпуса.
-                Vector2 bodyFrameHeading = GetBodyFrameDirection(profile, movement.Heading);
+                // Визуализатор корпуса ставит Mesh в BodyPivotOffset, а его геометрия смещена относительно Sprite Pivot.
+                // Поэтому центр изображения корпуса дополнительно учитывает bounds.center выбранного кадра.
+                Vector2 bodySpriteCenter = bodySprite != null
+                    ? (Vector2)bodySprite.bounds.center
+                    : Vector2.zero;
+
+                Vector2 bodyCenter = new Vector2(
+                    position.Value.x + profile.BodyPivotOffset.x + bodySpriteCenter.x,
+                    position.Value.y + profile.BodyPivotOffset.y + bodySpriteCenter.y
+                );
+
+                // Точка крепления задаётся относительно визуального центра корпуса и поворачивается вместе с выбранным кадром корпуса.
                 Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyFrameHeading);
                 Vector2 mountPoint2D = bodyCenter + mountOffset;
 
