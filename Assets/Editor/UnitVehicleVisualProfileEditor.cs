@@ -46,6 +46,27 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                     "Для интерактивной настройки назначьте хотя бы один спрайт корпуса и один спрайт башни.",
                     MessageType.Warning
                 );
+                return;
+            }
+
+            if (GUILayout.Button("Показать предпросмотр в Scene View"))
+            {
+                Sprite bodySprite = GetFirstSprite(_profile.BodyFrames);
+                Sprite turretSprite = GetFirstSprite(_profile.TurretFrames);
+
+                if (bodySprite != null && turretSprite != null)
+                {
+                    float width = bodySprite.bounds.size.x + turretSprite.bounds.size.x + PREVIEW_GAP;
+                    float height = Mathf.Max(bodySprite.bounds.size.y, turretSprite.bounds.size.y);
+                    Vector3 center = new Vector3(width * 0.5f, 0f, PREVIEW_Z);
+
+                    SceneView sceneView = SceneView.lastActiveSceneView;
+                    if (sceneView != null)
+                    {
+                        sceneView.LookAt(center, Quaternion.identity, Mathf.Max(width, height) * 1.5f, true);
+                        sceneView.Repaint();
+                    }
+                }
             }
         }
 
@@ -75,7 +96,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 turretOrigin.x = bodyOrigin.x + bodySprite.bounds.size.x + PREVIEW_GAP;
             }
 
-            DrawPreviews(sceneView, bodySprite, bodyOrigin, turretSprite, turretOrigin);
+            DrawPreviews(bodySprite, bodyOrigin, turretSprite, turretOrigin);
 
             if (bodySprite != null)
             {
@@ -165,7 +186,6 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
         }
 
         private static void DrawPreviews(
-            SceneView sceneView,
             Sprite bodySprite,
             Vector3 bodyOrigin,
             Sprite turretSprite,
