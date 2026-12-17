@@ -1,199 +1,199 @@
 fileFormatVersion: 2
-guid: 6aee5eff44d490146a77db2db3019496
+guid: 8d5581c7107c0b945ac1cf20657313ea
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6704230752269971416
-    second: rocket_tank_turret_60_spaced_0
+      213: -2446727682638340323
+    second: t80bv_0
   - first:
-      213: -9184904813382098081
-    second: rocket_tank_turret_60_spaced_1
+      213: -2223957940951627840
+    second: t80bv_1
   - first:
-      213: 7120383118187601296
-    second: rocket_tank_turret_60_spaced_2
+      213: 2840262347972227079
+    second: t80bv_2
   - first:
-      213: 6808873928847051093
-    second: rocket_tank_turret_60_spaced_3
+      213: 6780435730684366152
+    second: t80bv_3
   - first:
-      213: -5036726244533584149
-    second: rocket_tank_turret_60_spaced_4
+      213: 8365861095242508389
+    second: t80bv_4
   - first:
-      213: -1382131781261162935
-    second: rocket_tank_turret_60_spaced_5
+      213: 6532282386720748306
+    second: t80bv_5
   - first:
-      213: 3276231924184808132
-    second: rocket_tank_turret_60_spaced_6
+      213: 3361837253567698333
+    second: t80bv_6
   - first:
-      213: -804758346586498976
-    second: rocket_tank_turret_60_spaced_7
+      213: -8409957532785138252
+    second: t80bv_7
   - first:
-      213: 6054756105748005364
-    second: rocket_tank_turret_60_spaced_8
+      213: -5879795600990397512
+    second: t80bv_8
   - first:
-      213: 9017998986294180234
-    second: rocket_tank_turret_60_spaced_9
+      213: -4548223498137731584
+    second: t80bv_9
   - first:
-      213: 5301456365430422814
-    second: rocket_tank_turret_60_spaced_10
+      213: 6546119205209412132
+    second: t80bv_10
   - first:
-      213: 6342688200341093702
-    second: rocket_tank_turret_60_spaced_11
+      213: -995120376386759253
+    second: t80bv_11
   - first:
-      213: 6720378564594517347
-    second: rocket_tank_turret_60_spaced_12
+      213: 2541990107991692017
+    second: t80bv_12
   - first:
-      213: 3388845417554319135
-    second: rocket_tank_turret_60_spaced_13
+      213: 3060555389384936706
+    second: t80bv_13
   - first:
-      213: 8785120604520710036
-    second: rocket_tank_turret_60_spaced_14
+      213: 3892210335675964633
+    second: t80bv_14
   - first:
-      213: -3747271436840377754
-    second: rocket_tank_turret_60_spaced_15
+      213: 3799937023324386208
+    second: t80bv_15
   - first:
-      213: -5769052481160754607
-    second: rocket_tank_turret_60_spaced_16
+      213: 2470874482337760512
+    second: t80bv_16
   - first:
-      213: -4181631017971688616
-    second: rocket_tank_turret_60_spaced_17
+      213: 180621288776261476
+    second: t80bv_17
   - first:
-      213: 2615120629509193680
-    second: rocket_tank_turret_60_spaced_18
+      213: -1195569956014816102
+    second: t80bv_18
   - first:
-      213: 4900195310184178512
-    second: rocket_tank_turret_60_spaced_19
+      213: -5371661514394623903
+    second: t80bv_19
   - first:
-      213: -4656063102048427974
-    second: rocket_tank_turret_60_spaced_20
+      213: -6649948319891840958
+    second: t80bv_20
   - first:
-      213: -6033221809264794793
-    second: rocket_tank_turret_60_spaced_21
+      213: 4053570354150098885
+    second: t80bv_21
   - first:
-      213: -8855149394409294224
-    second: rocket_tank_turret_60_spaced_22
+      213: -2448353511742406210
+    second: t80bv_22
   - first:
-      213: -1589680472901038563
-    second: rocket_tank_turret_60_spaced_23
+      213: 8112465659478759255
+    second: t80bv_23
   - first:
-      213: 4937526855669652155
-    second: rocket_tank_turret_60_spaced_24
+      213: 7751462668470173274
+    second: t80bv_24
   - first:
-      213: -5745236366265173543
-    second: rocket_tank_turret_60_spaced_25
+      213: -3611101560069607305
+    second: t80bv_25
   - first:
-      213: 6581057527535638628
-    second: rocket_tank_turret_60_spaced_26
+      213: -8356144020147691495
+    second: t80bv_26
   - first:
-      213: -2234343037122577356
-    second: rocket_tank_turret_60_spaced_27
+      213: -1740080620014202742
+    second: t80bv_27
   - first:
-      213: -5277265626197353621
-    second: rocket_tank_turret_60_spaced_28
+      213: 2943767700104871441
+    second: t80bv_28
   - first:
-      213: -5437323411999542389
-    second: rocket_tank_turret_60_spaced_29
+      213: 6636679852525718492
+    second: t80bv_29
   - first:
-      213: 1028324496109945909
-    second: rocket_tank_turret_60_spaced_30
+      213: 6305099873597330905
+    second: t80bv_30
   - first:
-      213: 40875786438588664
-    second: rocket_tank_turret_60_spaced_31
+      213: -119222742373626288
+    second: t80bv_31
   - first:
-      213: 2813395187584388865
-    second: rocket_tank_turret_60_spaced_32
+      213: -3204171548083004196
+    second: t80bv_32
   - first:
-      213: -2517114262632253348
-    second: rocket_tank_turret_60_spaced_33
+      213: -5041879156250289287
+    second: t80bv_33
   - first:
-      213: -3148592037676953532
-    second: rocket_tank_turret_60_spaced_34
+      213: 5166144482497501131
+    second: t80bv_34
   - first:
-      213: 7620946718418320672
-    second: rocket_tank_turret_60_spaced_35
+      213: -4669941072716256320
+    second: t80bv_35
   - first:
-      213: 327835127276394640
-    second: rocket_tank_turret_60_spaced_36
+      213: 6643807243663438138
+    second: t80bv_36
   - first:
-      213: -1629090824327386838
-    second: rocket_tank_turret_60_spaced_37
+      213: -8276782959168170814
+    second: t80bv_37
   - first:
-      213: -2186176612169239670
-    second: rocket_tank_turret_60_spaced_38
+      213: -4738415403232348955
+    second: t80bv_38
   - first:
-      213: 4796596566111651986
-    second: rocket_tank_turret_60_spaced_39
+      213: -6210217095850683402
+    second: t80bv_39
   - first:
-      213: -9090278136447881856
-    second: rocket_tank_turret_60_spaced_40
+      213: 2654417204810023332
+    second: t80bv_40
   - first:
-      213: -4860631621918939596
-    second: rocket_tank_turret_60_spaced_41
+      213: -8476025557383422199
+    second: t80bv_41
   - first:
-      213: 4169788471031359542
-    second: rocket_tank_turret_60_spaced_42
+      213: 919301880382131521
+    second: t80bv_42
   - first:
-      213: -4066117209861723522
-    second: rocket_tank_turret_60_spaced_43
+      213: 4935330566918825363
+    second: t80bv_43
   - first:
-      213: -1657290442621013098
-    second: rocket_tank_turret_60_spaced_44
+      213: 4166947053609798791
+    second: t80bv_44
   - first:
-      213: -5796110434360848118
-    second: rocket_tank_turret_60_spaced_45
+      213: -7072023615546932487
+    second: t80bv_45
   - first:
-      213: 4414912058152535443
-    second: rocket_tank_turret_60_spaced_46
+      213: -8118500104241890824
+    second: t80bv_46
   - first:
-      213: -5157076901025817389
-    second: rocket_tank_turret_60_spaced_47
+      213: 21942880642524935
+    second: t80bv_47
   - first:
-      213: 7171846529676535281
-    second: rocket_tank_turret_60_spaced_48
+      213: 8411316298634703074
+    second: t80bv_48
   - first:
-      213: -2575293037600647578
-    second: rocket_tank_turret_60_spaced_49
+      213: 1523666967703717281
+    second: t80bv_49
   - first:
-      213: 5438213508916963082
-    second: rocket_tank_turret_60_spaced_50
+      213: -5577108460674243771
+    second: t80bv_50
   - first:
-      213: 2338050920556278658
-    second: rocket_tank_turret_60_spaced_51
+      213: -7596441407840079777
+    second: t80bv_51
   - first:
-      213: -8095207088051170389
-    second: rocket_tank_turret_60_spaced_52
+      213: 6115998726664768916
+    second: t80bv_52
   - first:
-      213: -3366069829521306690
-    second: rocket_tank_turret_60_spaced_53
+      213: -492950202603018053
+    second: t80bv_53
   - first:
-      213: 5818909653710641796
-    second: rocket_tank_turret_60_spaced_54
+      213: 1565864272522558168
+    second: t80bv_54
   - first:
-      213: 4844125181356607808
-    second: rocket_tank_turret_60_spaced_55
+      213: -7350007407369864310
+    second: t80bv_55
   - first:
-      213: -5778236662350314739
-    second: rocket_tank_turret_60_spaced_56
+      213: 3186337909703419471
+    second: t80bv_56
   - first:
-      213: -204762407339539717
-    second: rocket_tank_turret_60_spaced_57
+      213: -3522758078235382279
+    second: t80bv_57
   - first:
-      213: 5731098020703945019
-    second: rocket_tank_turret_60_spaced_58
+      213: 9017722704511119297
+    second: t80bv_58
   - first:
-      213: 579190364426470832
-    second: rocket_tank_turret_60_spaced_59
+      213: 5155992808767432665
+    second: t80bv_59
   - first:
-      213: 4795317999154084626
-    second: rocket_tank_turret_60_spaced_60
+      213: 3023671608478316688
+    second: t80bv_60
   - first:
-      213: -5224361785539650785
-    second: rocket_tank_turret_60_spaced_61
+      213: -8890949980445988544
+    second: t80bv_61
   - first:
-      213: -8702925473187330392
-    second: rocket_tank_turret_60_spaced_62
+      213: -3372407755927018821
+    second: t80bv_62
   - first:
-      213: 1110209134887265105
-    second: rocket_tank_turret_60_spaced_63
+      213: 2785738019710015412
+    second: t80bv_63
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -289,13 +289,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_0
+      name: t80bv_0
       rect:
         serializedVersion: 2
-        x: 13
-        y: 68
-        width: 28
-        height: 27
+        x: 0
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -304,20 +304,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8df2d4149563a0d50800000000000000
-      internalID: 6704230752269971416
+      spriteID: d1f1a3ec22a7b0ed0800000000000000
+      internalID: -2446727682638340323
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_1
+      name: t80bv_1
       rect:
         serializedVersion: 2
-        x: 70
-        y: 67
-        width: 31
-        height: 28
+        x: 198
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -326,20 +326,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f53a5966cb9a88080800000000000000
-      internalID: -9184904813382098081
+      spriteID: 0c74b26290ae221e0800000000000000
+      internalID: -2223957940951627840
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_2
+      name: t80bv_2
       rect:
         serializedVersion: 2
-        x: 127
-        y: 67
-        width: 33
-        height: 29
+        x: 396
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -348,20 +348,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 09d924878bea0d260800000000000000
-      internalID: 7120383118187601296
+      spriteID: 7003dcf9e83aa6720800000000000000
+      internalID: 2840262347972227079
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_3
+      name: t80bv_3
       rect:
         serializedVersion: 2
-        x: 184
-        y: 67
-        width: 36
-        height: 28
+        x: 594
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -370,20 +370,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 559c85963cafd7e50800000000000000
-      internalID: 6808873928847051093
+      spriteID: 84dcecd6f52f81e50800000000000000
+      internalID: 6780435730684366152
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_4
+      name: t80bv_4
       rect:
         serializedVersion: 2
-        x: 241
-        y: 67
-        width: 39
-        height: 28
+        x: 792
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -392,20 +392,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bee30b39a24f91ab0800000000000000
-      internalID: -5036726244533584149
+      spriteID: 568a0368752891470800000000000000
+      internalID: 8365861095242508389
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_5
+      name: t80bv_5
       rect:
         serializedVersion: 2
-        x: 298
-        y: 66
-        width: 41
-        height: 29
+        x: 990
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -414,20 +414,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9468621c77ea1dce0800000000000000
-      internalID: -1382131781261162935
+      spriteID: 213f701a83457aa50800000000000000
+      internalID: 6532282386720748306
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_6
+      name: t80bv_6
       rect:
         serializedVersion: 2
-        x: 356
-        y: 66
-        width: 42
-        height: 29
+        x: 1188
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -436,20 +436,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4ca74daa393877d20800000000000000
-      internalID: 3276231924184808132
+      spriteID: d95d39b9b25a7ae20800000000000000
+      internalID: 3361837253567698333
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_7
+      name: t80bv_7
       rect:
         serializedVersion: 2
-        x: 413
-        y: 66
-        width: 44
-        height: 29
+        x: 1386
+        y: 1085
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -458,20 +458,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0685ead2c8ce4d4f0800000000000000
-      internalID: -804758346586498976
+      spriteID: 4b5a83a8e24d94b80800000000000000
+      internalID: -8409957532785138252
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_8
+      name: t80bv_8
       rect:
         serializedVersion: 2
-        x: 471
-        y: 65
-        width: 45
-        height: 30
+        x: 0
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -480,20 +480,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4f1ccb44990d60450800000000000000
-      internalID: 6054756105748005364
+      spriteID: 8bb101bad05c66ea0800000000000000
+      internalID: -5879795600990397512
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_9
+      name: t80bv_9
       rect:
         serializedVersion: 2
-        x: 529
-        y: 65
-        width: 46
-        height: 31
+        x: 198
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -502,20 +502,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a89b5e27c4e562d70800000000000000
-      internalID: 9017998986294180234
+      spriteID: 00e7a6273d671e0c0800000000000000
+      internalID: -4548223498137731584
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_10
+      name: t80bv_10
       rect:
         serializedVersion: 2
-        x: 587
-        y: 65
-        width: 46
-        height: 31
+        x: 396
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -524,20 +524,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e1db6bdd97e829940800000000000000
-      internalID: 5301456365430422814
+      spriteID: 4229edbfbbc78da50800000000000000
+      internalID: 6546119205209412132
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_11
+      name: t80bv_11
       rect:
         serializedVersion: 2
-        x: 645
-        y: 64
-        width: 46
-        height: 32
+        x: 594
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -546,20 +546,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 64d746e2051c50850800000000000000
-      internalID: 6342688200341093702
+      spriteID: ba5d6b04a4f9032f0800000000000000
+      internalID: -995120376386759253
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_12
+      name: t80bv_12
       rect:
         serializedVersion: 2
-        x: 704
-        y: 64
-        width: 45
-        height: 33
+        x: 792
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -568,20 +568,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3654ecac2b4934d50800000000000000
-      internalID: 6720378564594517347
+      spriteID: 1f2d6610986f64320800000000000000
+      internalID: 2541990107991692017
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_13
+      name: t80bv_13
       rect:
         serializedVersion: 2
-        x: 762
-        y: 64
-        width: 45
-        height: 33
+        x: 990
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -590,20 +590,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f171900d3f8970f20800000000000000
-      internalID: 3388845417554319135
+      spriteID: 20d42bf39e6497a20800000000000000
+      internalID: 3060555389384936706
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_14
+      name: t80bv_14
       rect:
         serializedVersion: 2
-        x: 821
-        y: 64
-        width: 44
-        height: 34
+        x: 1188
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -612,20 +612,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 49ffb6de4a40be970800000000000000
-      internalID: 8785120604520710036
+      spriteID: 9dcd111bda8e30630800000000000000
+      internalID: 3892210335675964633
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_15
+      name: t80bv_15
       rect:
         serializedVersion: 2
-        x: 880
-        y: 63
-        width: 43
-        height: 35
+        x: 1386
+        y: 930
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -634,20 +634,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 662692a6b740ffbc0800000000000000
-      internalID: -3747271436840377754
+      spriteID: 0a3fa1cf6961cb430800000000000000
+      internalID: 3799937023324386208
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_16
+      name: t80bv_16
       rect:
         serializedVersion: 2
-        x: 939
-        y: 63
-        width: 41
-        height: 35
+        x: 0
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -656,20 +656,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 15ac3d9855530ffa0800000000000000
-      internalID: -5769052481160754607
+      spriteID: 005c15c104f4a4220800000000000000
+      internalID: 2470874482337760512
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_17
+      name: t80bv_17
       rect:
         serializedVersion: 2
-        x: 996
-        y: 62
-        width: 43
-        height: 37
+        x: 198
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -678,20 +678,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 85bda009ebcd7f5c0800000000000000
-      internalID: -4181631017971688616
+      spriteID: 46fd16cea12b18200800000000000000
+      internalID: 180621288776261476
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_18
+      name: t80bv_18
       rect:
         serializedVersion: 2
-        x: 1053
-        y: 61
-        width: 44
-        height: 38
+        x: 396
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -700,20 +700,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0dff0b66b56ca4420800000000000000
-      internalID: 2615120629509193680
+      spriteID: a948b9b957b786fe0800000000000000
+      internalID: -1195569956014816102
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_19
+      name: t80bv_19
       rect:
         serializedVersion: 2
-        x: 1110
-        y: 61
-        width: 45
-        height: 39
+        x: 594
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -722,20 +722,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 05320991cadf00440800000000000000
-      internalID: 4900195310184178512
+      spriteID: 1602fdc10560475b0800000000000000
+      internalID: -5371661514394623903
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_20
+      name: t80bv_20
       rect:
         serializedVersion: 2
-        x: 1168
-        y: 60
-        width: 45
-        height: 40
+        x: 792
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -744,20 +744,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a30a99e0747526fb0800000000000000
-      internalID: -4656063102048427974
+      spriteID: 240242a6c33a6b3a0800000000000000
+      internalID: -6649948319891840958
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_21
+      name: t80bv_21
       rect:
         serializedVersion: 2
-        x: 1225
-        y: 59
-        width: 46
-        height: 41
+        x: 990
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -766,20 +766,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 753e1a7dab0b54ca0800000000000000
-      internalID: -6033221809264794793
+      spriteID: 5c7cb27a2cc214830800000000000000
+      internalID: 4053570354150098885
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_22
+      name: t80bv_22
       rect:
         serializedVersion: 2
-        x: 1283
-        y: 59
-        width: 46
-        height: 41
+        x: 1188
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -788,20 +788,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 076f739da803c1580800000000000000
-      internalID: -8855149394409294224
+      spriteID: eb18308f373b50ed0800000000000000
+      internalID: -2448353511742406210
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_23
+      name: t80bv_23
       rect:
         serializedVersion: 2
-        x: 1341
-        y: 59
-        width: 46
-        height: 42
+        x: 1386
+        y: 775
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -810,20 +810,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d1ecb5a480250f9e0800000000000000
-      internalID: -1589680472901038563
+      spriteID: 75759cd1984459070800000000000000
+      internalID: 8112465659478759255
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_24
+      name: t80bv_24
       rect:
         serializedVersion: 2
-        x: 1399
-        y: 58
-        width: 45
-        height: 43
+        x: 0
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -832,20 +832,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bba142dd38e958440800000000000000
-      internalID: 4937526855669652155
+      spriteID: a5ebddb5a3ab29b60800000000000000
+      internalID: 7751462668470173274
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_25
+      name: t80bv_25
       rect:
         serializedVersion: 2
-        x: 1457
-        y: 58
-        width: 44
-        height: 43
+        x: 198
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -854,20 +854,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9d9bb16e6f1d440b0800000000000000
-      internalID: -5745236366265173543
+      spriteID: 7703138734ac2edc0800000000000000
+      internalID: -3611101560069607305
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_26
+      name: t80bv_26
       rect:
         serializedVersion: 2
-        x: 1516
-        y: 58
-        width: 42
-        height: 43
+        x: 396
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -876,20 +876,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4681c2f04fc945b50800000000000000
-      internalID: 6581057527535638628
+      spriteID: 910a7135943090c80800000000000000
+      internalID: -8356144020147691495
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_27
+      name: t80bv_27
       rect:
         serializedVersion: 2
-        x: 1574
-        y: 58
-        width: 41
-        height: 43
+        x: 594
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -898,20 +898,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 43cf0f588d40ef0e0800000000000000
-      internalID: -2234343037122577356
+      spriteID: a80138b35edf9d7e0800000000000000
+      internalID: -1740080620014202742
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_28
+      name: t80bv_28
       rect:
         serializedVersion: 2
-        x: 1633
-        y: 57
-        width: 39
-        height: 44
+        x: 792
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -920,20 +920,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b6b90258fd263c6b0800000000000000
-      internalID: -5277265626197353621
+      spriteID: 11ef402602d5ad820800000000000000
+      internalID: 2943767700104871441
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_29
+      name: t80bv_29
       rect:
         serializedVersion: 2
-        x: 1692
-        y: 57
-        width: 36
-        height: 43
+        x: 990
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -942,20 +942,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b833ada3a2fba84b0800000000000000
-      internalID: -5437323411999542389
+      spriteID: cdb89c9c9293a1c50800000000000000
+      internalID: 6636679852525718492
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_30
+      name: t80bv_30
       rect:
         serializedVersion: 2
-        x: 1751
-        y: 57
-        width: 33
-        height: 43
+        x: 1188
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -964,20 +964,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 53447705ea7554e00800000000000000
-      internalID: 1028324496109945909
+      spriteID: 9d5112fdde6308750800000000000000
+      internalID: 6305099873597330905
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_31
+      name: t80bv_31
       rect:
         serializedVersion: 2
-        x: 1810
-        y: 57
-        width: 31
-        height: 43
+        x: 1386
+        y: 620
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -986,20 +986,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8f8369aaf48319000800000000000000
-      internalID: 40875786438588664
+      spriteID: 05e0ca72c8f685ef0800000000000000
+      internalID: -119222742373626288
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_32
+      name: t80bv_32
       rect:
         serializedVersion: 2
-        x: 1869
-        y: 58
-        width: 28
-        height: 42
+        x: 0
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1008,20 +1008,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 10fc2c064003b0720800000000000000
-      internalID: 2813395187584388865
+      spriteID: cdc591514fe7883d0800000000000000
+      internalID: -3204171548083004196
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_33
+      name: t80bv_33
       rect:
         serializedVersion: 2
-        x: 1925
-        y: 57
-        width: 31
-        height: 43
+        x: 198
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1030,20 +1030,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c583cb41ae9611dd0800000000000000
-      internalID: -2517114262632253348
+      spriteID: 97b5143de95a70ab0800000000000000
+      internalID: -5041879156250289287
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_34
+      name: t80bv_34
       rect:
         serializedVersion: 2
-        x: 1982
-        y: 57
-        width: 33
-        height: 43
+        x: 396
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1052,20 +1052,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 44054a34934fd44d0800000000000000
-      internalID: -3148592037676953532
+      spriteID: bc79b911905d1b740800000000000000
+      internalID: 5166144482497501131
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_35
+      name: t80bv_35
       rect:
         serializedVersion: 2
-        x: 2038
-        y: 57
-        width: 36
-        height: 43
+        x: 594
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1074,20 +1074,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 02db083b9aa03c960800000000000000
-      internalID: 7620946718418320672
+      spriteID: 0cbadb63659013fb0800000000000000
+      internalID: -4669941072716256320
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_36
+      name: t80bv_36
       rect:
         serializedVersion: 2
-        x: 2094
-        y: 57
-        width: 39
-        height: 44
+        x: 792
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1096,20 +1096,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0985432bf44bc8400800000000000000
-      internalID: 327835127276394640
+      spriteID: a31f9badc7b833c50800000000000000
+      internalID: 6643807243663438138
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_37
+      name: t80bv_37
       rect:
         serializedVersion: 2
-        x: 2151
-        y: 58
-        width: 41
-        height: 43
+        x: 990
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1118,20 +1118,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a292e1dc68e4469e0800000000000000
-      internalID: -1629090824327386838
+      spriteID: 2c456cb30c5f22d80800000000000000
+      internalID: -8276782959168170814
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_38
+      name: t80bv_38
       rect:
         serializedVersion: 2
-        x: 2208
-        y: 58
-        width: 42
-        height: 43
+        x: 1188
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1140,20 +1140,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a83b26f34f329a1e0800000000000000
-      internalID: -2186176612169239670
+      spriteID: 5e4b814cb44cd3eb0800000000000000
+      internalID: -4738415403232348955
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_39
+      name: t80bv_39
       rect:
         serializedVersion: 2
-        x: 2265
-        y: 58
-        width: 44
-        height: 43
+        x: 1386
+        y: 465
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1162,20 +1162,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 29881f5d92fe09240800000000000000
-      internalID: 4796596566111651986
+      spriteID: 6f313c75470e0d9a0800000000000000
+      internalID: -6210217095850683402
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_40
+      name: t80bv_40
       rect:
         serializedVersion: 2
-        x: 2322
-        y: 58
-        width: 45
-        height: 43
+        x: 0
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1184,20 +1184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 08d268f7238d8d180800000000000000
-      internalID: -9090278136447881856
+      spriteID: 4a10362526266d420800000000000000
+      internalID: 2654417204810023332
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_41
+      name: t80bv_41
       rect:
         serializedVersion: 2
-        x: 2379
-        y: 59
-        width: 46
-        height: 42
+        x: 198
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1206,20 +1206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 436ad77ea419b8cb0800000000000000
-      internalID: -4860631621918939596
+      spriteID: 90f5709d9ab1f5a80800000000000000
+      internalID: -8476025557383422199
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_42
+      name: t80bv_42
       rect:
         serializedVersion: 2
-        x: 2437
-        y: 59
-        width: 46
-        height: 41
+        x: 396
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1228,20 +1228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 638e75c95801ed930800000000000000
-      internalID: 4169788471031359542
+      spriteID: 14d8685803402cc00800000000000000
+      internalID: 919301880382131521
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_43
+      name: t80bv_43
       rect:
         serializedVersion: 2
-        x: 2495
-        y: 59
-        width: 46
-        height: 41
+        x: 594
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1250,20 +1250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e7ae61bd0ff3297c0800000000000000
-      internalID: -4066117209861723522
+      spriteID: 395e25a8001dd7440800000000000000
+      internalID: 4935330566918825363
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_44
+      name: t80bv_44
       rect:
         serializedVersion: 2
-        x: 2553
-        y: 60
-        width: 45
-        height: 40
+        x: 792
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1272,20 +1272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 693bce58f1f1009e0800000000000000
-      internalID: -1657290442621013098
+      spriteID: 78cc5409448f3d930800000000000000
+      internalID: 4166947053609798791
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_45
+      name: t80bv_45
       rect:
         serializedVersion: 2
-        x: 2611
-        y: 61
-        width: 45
-        height: 39
+        x: 990
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1294,20 +1294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a019cf0e444109fa0800000000000000
-      internalID: -5796110434360848118
+      spriteID: 9f2c628adff1bdd90800000000000000
+      internalID: -7072023615546932487
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_46
+      name: t80bv_46
       rect:
         serializedVersion: 2
-        x: 2669
-        y: 61
-        width: 44
-        height: 38
+        x: 1188
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1316,20 +1316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 39545cc202be44d30800000000000000
-      internalID: 4414912058152535443
+      spriteID: 8f9b0b93b2b455f80800000000000000
+      internalID: -8118500104241890824
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_47
+      name: t80bv_47
       rect:
         serializedVersion: 2
-        x: 2727
-        y: 62
-        width: 43
-        height: 37
+        x: 1386
+        y: 310
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1338,20 +1338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3dcdbf2c1e16e68b0800000000000000
-      internalID: -5157076901025817389
+      spriteID: 707eb060fe4fd4000800000000000000
+      internalID: 21942880642524935
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_48
+      name: t80bv_48
       rect:
         serializedVersion: 2
-        x: 2786
-        y: 63
-        width: 41
-        height: 35
+        x: 0
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1360,20 +1360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1f5ecf0bb64878360800000000000000
-      internalID: 7171846529676535281
+      spriteID: 2e03399cb9ffab470800000000000000
+      internalID: 8411316298634703074
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_49
+      name: t80bv_49
       rect:
         serializedVersion: 2
-        x: 2843
-        y: 63
-        width: 43
-        height: 35
+        x: 198
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1382,20 +1382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 666d64570a8b24cd0800000000000000
-      internalID: -2575293037600647578
+      spriteID: 1a50afdc807252510800000000000000
+      internalID: 1523666967703717281
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_50
+      name: t80bv_50
       rect:
         serializedVersion: 2
-        x: 2901
-        y: 64
-        width: 44
-        height: 34
+        x: 396
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1404,20 +1404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a07e9bb9f5a687b40800000000000000
-      internalID: 5438213508916963082
+      spriteID: 543afaf57612a92b0800000000000000
+      internalID: -5577108460674243771
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_51
+      name: t80bv_51
       rect:
         serializedVersion: 2
-        x: 2959
-        y: 64
-        width: 45
-        height: 33
+        x: 594
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1426,20 +1426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 283388abcec627020800000000000000
-      internalID: 2338050920556278658
+      spriteID: f50bf9889c4049690800000000000000
+      internalID: -7596441407840079777
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_52
+      name: t80bv_52
       rect:
         serializedVersion: 2
-        x: 3017
-        y: 64
-        width: 45
-        height: 33
+        x: 792
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1448,20 +1448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ba35c7d2b0c08af80800000000000000
-      internalID: -8095207088051170389
+      spriteID: 49d489d107460e450800000000000000
+      internalID: 6115998726664768916
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_53
+      name: t80bv_53
       rect:
         serializedVersion: 2
-        x: 3075
-        y: 64
-        width: 46
-        height: 32
+        x: 990
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1470,20 +1470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ebb093203515941d0800000000000000
-      internalID: -3366069829521306690
+      spriteID: bb8e3e90760b829f0800000000000000
+      internalID: -492950202603018053
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_54
+      name: t80bv_54
       rect:
         serializedVersion: 2
-        x: 3133
-        y: 65
-        width: 46
-        height: 31
+        x: 1188
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1492,20 +1492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 48a9389008be0c050800000000000000
-      internalID: 5818909653710641796
+      spriteID: 8dabe2272411bb510800000000000000
+      internalID: 1565864272522558168
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_55
+      name: t80bv_55
       rect:
         serializedVersion: 2
-        x: 3191
-        y: 65
-        width: 46
-        height: 31
+        x: 1386
+        y: 155
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1514,20 +1514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 049094aef2ac93340800000000000000
-      internalID: 4844125181356607808
+      spriteID: a8bba3b74378ff990800000000000000
+      internalID: -7350007407369864310
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_56
+      name: t80bv_56
       rect:
         serializedVersion: 2
-        x: 3250
-        y: 65
-        width: 45
-        height: 30
+        x: 0
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1536,20 +1536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d038878be549fcfa0800000000000000
-      internalID: -5778236662350314739
+      spriteID: f46ab3a6275283c20800000000000000
+      internalID: 3186337909703419471
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_57
+      name: t80bv_57
       rect:
         serializedVersion: 2
-        x: 3309
-        y: 66
-        width: 44
-        height: 29
+        x: 198
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1558,20 +1558,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bf24c27eca9882df0800000000000000
-      internalID: -204762407339539717
+      spriteID: 9fd64253136ac1fc0800000000000000
+      internalID: -3522758078235382279
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_58
+      name: t80bv_58
       rect:
         serializedVersion: 2
-        x: 3368
-        y: 66
-        width: 42
-        height: 29
+        x: 396
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1580,20 +1580,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b31c0010943f88f40800000000000000
-      internalID: 5731098020703945019
+      spriteID: 1cf2c559503652d70800000000000000
+      internalID: 9017722704511119297
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_59
+      name: t80bv_59
       rect:
         serializedVersion: 2
-        x: 3427
-        y: 66
-        width: 41
-        height: 29
+        x: 594
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1602,20 +1602,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0b508f85192b90800800000000000000
-      internalID: 579190364426470832
+      spriteID: 9d72d075424cd8740800000000000000
+      internalID: 5155992808767432665
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_60
+      name: t80bv_60
       rect:
         serializedVersion: 2
-        x: 3486
-        y: 67
-        width: 39
-        height: 28
+        x: 792
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1624,20 +1624,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 21bbd9440546c8240800000000000000
-      internalID: 4795317999154084626
+      spriteID: 098b8ccce4d36f920800000000000000
+      internalID: 3023671608478316688
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_61
+      name: t80bv_61
       rect:
         serializedVersion: 2
-        x: 3546
-        y: 67
-        width: 36
-        height: 28
+        x: 990
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1646,20 +1646,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f1b98cac2a65f77b0800000000000000
-      internalID: -5224361785539650785
+      spriteID: 04920cb59100d9480800000000000000
+      internalID: -8890949980445988544
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_62
+      name: t80bv_62
       rect:
         serializedVersion: 2
-        x: 3606
-        y: 67
-        width: 33
-        height: 29
+        x: 1188
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1668,20 +1668,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8a688f7646ff83780800000000000000
-      internalID: -8702925473187330392
+      spriteID: bb2a236830dc231d0800000000000000
+      internalID: -3372407755927018821
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rocket_tank_turret_60_spaced_63
+      name: t80bv_63
       rect:
         serializedVersion: 2
-        x: 3665
-        y: 67
-        width: 31
-        height: 28
+        x: 1386
+        y: 0
+        width: 198
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1690,8 +1690,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 15369577351486f00800000000000000
-      internalID: 1110209134887265105
+      spriteID: 4b79d1e28fde8a620800000000000000
+      internalID: 2785738019710015412
       vertices: []
       indices: 
       edges: []
@@ -1700,7 +1700,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 52a1fe0ef69c3a141a214ca132ac77dc
     internalID: 0
     vertices: []
     indices: 
@@ -1710,70 +1710,70 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      rocket_tank_turret_60_spaced_0: 6704230752269971416
-      rocket_tank_turret_60_spaced_1: -9184904813382098081
-      rocket_tank_turret_60_spaced_10: 5301456365430422814
-      rocket_tank_turret_60_spaced_11: 6342688200341093702
-      rocket_tank_turret_60_spaced_12: 6720378564594517347
-      rocket_tank_turret_60_spaced_13: 3388845417554319135
-      rocket_tank_turret_60_spaced_14: 8785120604520710036
-      rocket_tank_turret_60_spaced_15: -3747271436840377754
-      rocket_tank_turret_60_spaced_16: -5769052481160754607
-      rocket_tank_turret_60_spaced_17: -4181631017971688616
-      rocket_tank_turret_60_spaced_18: 2615120629509193680
-      rocket_tank_turret_60_spaced_19: 4900195310184178512
-      rocket_tank_turret_60_spaced_2: 7120383118187601296
-      rocket_tank_turret_60_spaced_20: -4656063102048427974
-      rocket_tank_turret_60_spaced_21: -6033221809264794793
-      rocket_tank_turret_60_spaced_22: -8855149394409294224
-      rocket_tank_turret_60_spaced_23: -1589680472901038563
-      rocket_tank_turret_60_spaced_24: 4937526855669652155
-      rocket_tank_turret_60_spaced_25: -5745236366265173543
-      rocket_tank_turret_60_spaced_26: 6581057527535638628
-      rocket_tank_turret_60_spaced_27: -2234343037122577356
-      rocket_tank_turret_60_spaced_28: -5277265626197353621
-      rocket_tank_turret_60_spaced_29: -5437323411999542389
-      rocket_tank_turret_60_spaced_3: 6808873928847051093
-      rocket_tank_turret_60_spaced_30: 1028324496109945909
-      rocket_tank_turret_60_spaced_31: 40875786438588664
-      rocket_tank_turret_60_spaced_32: 2813395187584388865
-      rocket_tank_turret_60_spaced_33: -2517114262632253348
-      rocket_tank_turret_60_spaced_34: -3148592037676953532
-      rocket_tank_turret_60_spaced_35: 7620946718418320672
-      rocket_tank_turret_60_spaced_36: 327835127276394640
-      rocket_tank_turret_60_spaced_37: -1629090824327386838
-      rocket_tank_turret_60_spaced_38: -2186176612169239670
-      rocket_tank_turret_60_spaced_39: 4796596566111651986
-      rocket_tank_turret_60_spaced_4: -5036726244533584149
-      rocket_tank_turret_60_spaced_40: -9090278136447881856
-      rocket_tank_turret_60_spaced_41: -4860631621918939596
-      rocket_tank_turret_60_spaced_42: 4169788471031359542
-      rocket_tank_turret_60_spaced_43: -4066117209861723522
-      rocket_tank_turret_60_spaced_44: -1657290442621013098
-      rocket_tank_turret_60_spaced_45: -5796110434360848118
-      rocket_tank_turret_60_spaced_46: 4414912058152535443
-      rocket_tank_turret_60_spaced_47: -5157076901025817389
-      rocket_tank_turret_60_spaced_48: 7171846529676535281
-      rocket_tank_turret_60_spaced_49: -2575293037600647578
-      rocket_tank_turret_60_spaced_5: -1382131781261162935
-      rocket_tank_turret_60_spaced_50: 5438213508916963082
-      rocket_tank_turret_60_spaced_51: 2338050920556278658
-      rocket_tank_turret_60_spaced_52: -8095207088051170389
-      rocket_tank_turret_60_spaced_53: -3366069829521306690
-      rocket_tank_turret_60_spaced_54: 5818909653710641796
-      rocket_tank_turret_60_spaced_55: 4844125181356607808
-      rocket_tank_turret_60_spaced_56: -5778236662350314739
-      rocket_tank_turret_60_spaced_57: -204762407339539717
-      rocket_tank_turret_60_spaced_58: 5731098020703945019
-      rocket_tank_turret_60_spaced_59: 579190364426470832
-      rocket_tank_turret_60_spaced_6: 3276231924184808132
-      rocket_tank_turret_60_spaced_60: 4795317999154084626
-      rocket_tank_turret_60_spaced_61: -5224361785539650785
-      rocket_tank_turret_60_spaced_62: -8702925473187330392
-      rocket_tank_turret_60_spaced_63: 1110209134887265105
-      rocket_tank_turret_60_spaced_7: -804758346586498976
-      rocket_tank_turret_60_spaced_8: 6054756105748005364
-      rocket_tank_turret_60_spaced_9: 9017998986294180234
+      t80bv_0: -2446727682638340323
+      t80bv_1: -2223957940951627840
+      t80bv_10: 6546119205209412132
+      t80bv_11: -995120376386759253
+      t80bv_12: 2541990107991692017
+      t80bv_13: 3060555389384936706
+      t80bv_14: 3892210335675964633
+      t80bv_15: 3799937023324386208
+      t80bv_16: 2470874482337760512
+      t80bv_17: 180621288776261476
+      t80bv_18: -1195569956014816102
+      t80bv_19: -5371661514394623903
+      t80bv_2: 2840262347972227079
+      t80bv_20: -6649948319891840958
+      t80bv_21: 4053570354150098885
+      t80bv_22: -2448353511742406210
+      t80bv_23: 8112465659478759255
+      t80bv_24: 7751462668470173274
+      t80bv_25: -3611101560069607305
+      t80bv_26: -8356144020147691495
+      t80bv_27: -1740080620014202742
+      t80bv_28: 2943767700104871441
+      t80bv_29: 6636679852525718492
+      t80bv_3: 6780435730684366152
+      t80bv_30: 6305099873597330905
+      t80bv_31: -119222742373626288
+      t80bv_32: -3204171548083004196
+      t80bv_33: -5041879156250289287
+      t80bv_34: 5166144482497501131
+      t80bv_35: -4669941072716256320
+      t80bv_36: 6643807243663438138
+      t80bv_37: -8276782959168170814
+      t80bv_38: -4738415403232348955
+      t80bv_39: -6210217095850683402
+      t80bv_4: 8365861095242508389
+      t80bv_40: 2654417204810023332
+      t80bv_41: -8476025557383422199
+      t80bv_42: 919301880382131521
+      t80bv_43: 4935330566918825363
+      t80bv_44: 4166947053609798791
+      t80bv_45: -7072023615546932487
+      t80bv_46: -8118500104241890824
+      t80bv_47: 21942880642524935
+      t80bv_48: 8411316298634703074
+      t80bv_49: 1523666967703717281
+      t80bv_5: 6532282386720748306
+      t80bv_50: -5577108460674243771
+      t80bv_51: -7596441407840079777
+      t80bv_52: 6115998726664768916
+      t80bv_53: -492950202603018053
+      t80bv_54: 1565864272522558168
+      t80bv_55: -7350007407369864310
+      t80bv_56: 3186337909703419471
+      t80bv_57: -3522758078235382279
+      t80bv_58: 9017722704511119297
+      t80bv_59: 5155992808767432665
+      t80bv_6: 3361837253567698333
+      t80bv_60: 3023671608478316688
+      t80bv_61: -8890949980445988544
+      t80bv_62: -3372407755927018821
+      t80bv_63: 2785738019710015412
+      t80bv_7: -8409957532785138252
+      t80bv_8: -5879795600990397512
+      t80bv_9: -4548223498137731584
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

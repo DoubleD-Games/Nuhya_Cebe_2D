@@ -1,103 +1,103 @@
 fileFormatVersion: 2
-guid: f7572fb168687da4fbbb38419ba52671
+guid: a7b40d0005fecff41b50926640c6aece
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3365008233604186413
-    second: tank_turret_60_spaced_0
+      213: 9163097032251583935
+    second: t80bv_t_0
   - first:
-      213: -1897808668896445475
-    second: tank_turret_60_spaced_1
+      213: -6467538654415097695
+    second: t80bv_t_1
   - first:
-      213: 8542373280441572787
-    second: tank_turret_60_spaced_2
+      213: -8461722224744612358
+    second: t80bv_t_2
   - first:
-      213: -4317525392757974359
-    second: tank_turret_60_spaced_3
+      213: 7518020650929961701
+    second: t80bv_t_3
   - first:
-      213: 6360624393630948115
-    second: tank_turret_60_spaced_4
+      213: -8961715924219961026
+    second: t80bv_t_4
   - first:
-      213: 8849802819073302954
-    second: tank_turret_60_spaced_5
+      213: -1381508832567768101
+    second: t80bv_t_5
   - first:
-      213: -2098564766013327958
-    second: tank_turret_60_spaced_6
+      213: -4820750738989267360
+    second: t80bv_t_6
   - first:
-      213: -2755394127143305188
-    second: tank_turret_60_spaced_7
+      213: 5180479104907496306
+    second: t80bv_t_7
   - first:
-      213: 6223292466050331860
-    second: tank_turret_60_spaced_8
+      213: 6516196059781452928
+    second: t80bv_t_8
   - first:
-      213: 7295145287633389278
-    second: tank_turret_60_spaced_9
+      213: -6436965703761519618
+    second: t80bv_t_9
   - first:
-      213: 4905952393025651247
-    second: tank_turret_60_spaced_10
+      213: -8644175481335500710
+    second: t80bv_t_10
   - first:
-      213: -7081933508761223220
-    second: tank_turret_60_spaced_11
+      213: 1398250109937512441
+    second: t80bv_t_11
   - first:
-      213: -1732121013040865291
-    second: tank_turret_60_spaced_12
+      213: -9134275742360520125
+    second: t80bv_t_12
   - first:
-      213: -4591120666314226450
-    second: tank_turret_60_spaced_13
+      213: -4856121535821399396
+    second: t80bv_t_13
   - first:
-      213: 7489438615525543617
-    second: tank_turret_60_spaced_14
+      213: -1317162087004281362
+    second: t80bv_t_14
   - first:
-      213: 7734954148518857056
-    second: tank_turret_60_spaced_15
+      213: 8658264738154516035
+    second: t80bv_t_15
   - first:
-      213: -209304240985154103
-    second: tank_turret_60_spaced_16
+      213: 2473360093386050958
+    second: t80bv_t_16
   - first:
-      213: 2420403012363122433
-    second: tank_turret_60_spaced_17
+      213: -7790978710512937872
+    second: t80bv_t_17
   - first:
-      213: 1386566077716642720
-    second: tank_turret_60_spaced_18
+      213: 6640320506403090923
+    second: t80bv_t_18
   - first:
-      213: 5782814006533406159
-    second: tank_turret_60_spaced_19
+      213: 8039972923517902515
+    second: t80bv_t_19
   - first:
-      213: 5305316499173344794
-    second: tank_turret_60_spaced_20
+      213: -2601644791771559733
+    second: t80bv_t_20
   - first:
-      213: 5780059713216287131
-    second: tank_turret_60_spaced_21
+      213: 3329210675762670341
+    second: t80bv_t_21
   - first:
-      213: 621573032005697171
-    second: tank_turret_60_spaced_22
+      213: 1456605974499030294
+    second: t80bv_t_22
   - first:
-      213: 626428798751358259
-    second: tank_turret_60_spaced_23
+      213: 5532912641404408000
+    second: t80bv_t_23
   - first:
-      213: -5067486161081828976
-    second: tank_turret_60_spaced_24
+      213: -4392096062175464532
+    second: t80bv_t_24
   - first:
-      213: 4340409181677231660
-    second: tank_turret_60_spaced_25
+      213: 4546449832443528063
+    second: t80bv_t_25
   - first:
-      213: -6249099642436506245
-    second: tank_turret_60_spaced_26
+      213: 85212832343350803
+    second: t80bv_t_26
   - first:
-      213: -6079998575838540245
-    second: tank_turret_60_spaced_27
+      213: -5092978340162867525
+    second: t80bv_t_27
   - first:
-      213: -4875919683679933475
-    second: tank_turret_60_spaced_28
+      213: 2100644546722413992
+    second: t80bv_t_28
   - first:
-      213: 8593321502447281003
-    second: tank_turret_60_spaced_29
+      213: 9146126945586908265
+    second: t80bv_t_29
   - first:
-      213: 7233385977538630712
-    second: tank_turret_60_spaced_30
+      213: 6708371042113231537
+    second: t80bv_t_30
   - first:
-      213: 2126790074799972226
-    second: tank_turret_60_spaced_31
+      213: -3787367657714838994
+    second: t80bv_t_31
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -193,13 +193,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: tank_turret_60_spaced_0
+      name: t80bv_t_0
       rect:
         serializedVersion: 2
-        x: 20
-        y: 25
-        width: 23
-        height: 23
+        x: 0
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -208,20 +208,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d210e3ee829e2be20800000000000000
-      internalID: 3365008233604186413
+      spriteID: fbdaac1e33cd92f70800000000000000
+      internalID: 9163097032251583935
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_1
+      name: t80bv_t_1
       rect:
         serializedVersion: 2
-        x: 68
-        y: 25
-        width: 23
-        height: 23
+        x: 250
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -230,20 +230,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ddb35c61211a9a5e0800000000000000
-      internalID: -1897808668896445475
+      spriteID: 1a0fa7c3cdfae36a0800000000000000
+      internalID: -6467538654415097695
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_2
+      name: t80bv_t_2
       rect:
         serializedVersion: 2
-        x: 115
-        y: 24
-        width: 24
-        height: 23
+        x: 500
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -252,20 +252,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3bd12873d3b9c8670800000000000000
-      internalID: 8542373280441572787
+      spriteID: afdb11ef77ce19a80800000000000000
+      internalID: -8461722224744612358
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_3
+      name: t80bv_t_3
       rect:
         serializedVersion: 2
-        x: 163
-        y: 23
-        width: 22
-        height: 24
+        x: 750
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -274,20 +274,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9aa9eefc7811514c0800000000000000
-      internalID: -4317525392757974359
+      spriteID: 5ea3bb823ff555860800000000000000
+      internalID: 7518020650929961701
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_4
+      name: t80bv_t_4
       rect:
         serializedVersion: 2
-        x: 210
-        y: 23
-        width: 21
-        height: 23
+        x: 1000
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -296,20 +296,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 31b9e0c9f2a754850800000000000000
-      internalID: 6360624393630948115
+      spriteID: e3168ee19d691a380800000000000000
+      internalID: -8961715924219961026
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_5
+      name: t80bv_t_5
       rect:
         serializedVersion: 2
-        x: 257
-        y: 23
-        width: 20
-        height: 23
+        x: 1250
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -318,20 +318,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: aa16d1396c0d0da70800000000000000
-      internalID: 8849802819073302954
+      spriteID: bdbcbbc4905e3dce0800000000000000
+      internalID: -1381508832567768101
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_6
+      name: t80bv_t_6
       rect:
         serializedVersion: 2
-        x: 304
-        y: 22
-        width: 19
-        height: 23
+        x: 1500
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -340,20 +340,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: aa5ff97c67660e2e0800000000000000
-      internalID: -2098564766013327958
+      spriteID: 066c7db8eb0491db0800000000000000
+      internalID: -4820750738989267360
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_7
+      name: t80bv_t_7
       rect:
         serializedVersion: 2
-        x: 351
-        y: 22
-        width: 19
-        height: 23
+        x: 1750
+        y: 558
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -362,20 +362,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c100d6bd3afd2c9d0800000000000000
-      internalID: -2755394127143305188
+      spriteID: 27b485e6c42c4e740800000000000000
+      internalID: 5180479104907496306
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_8
+      name: t80bv_t_8
       rect:
         serializedVersion: 2
-        x: 398
-        y: 22
-        width: 18
-        height: 23
+        x: 0
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -384,20 +384,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4d47b4486839d5650800000000000000
-      internalID: 6223292466050331860
+      spriteID: 084d216cacd2e6a50800000000000000
+      internalID: 6516196059781452928
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_9
+      name: t80bv_t_9
       rect:
         serializedVersion: 2
-        x: 444
-        y: 22
-        width: 19
-        height: 23
+        x: 250
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -406,20 +406,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ed6c04edcff8d3560800000000000000
-      internalID: 7295145287633389278
+      spriteID: efb1ce30ccd4ba6a0800000000000000
+      internalID: -6436965703761519618
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_10
+      name: t80bv_t_10
       rect:
         serializedVersion: 2
-        x: 491
-        y: 22
-        width: 19
-        height: 23
+        x: 500
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -428,20 +428,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f22854765b1751440800000000000000
-      internalID: 4905952393025651247
+      spriteID: a503bd2d238b90880800000000000000
+      internalID: -8644175481335500710
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_11
+      name: t80bv_t_11
       rect:
         serializedVersion: 2
-        x: 537
-        y: 22
-        width: 20
-        height: 23
+        x: 750
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -450,20 +450,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ccff957defae7bd90800000000000000
-      internalID: -7081933508761223220
+      spriteID: 9ffe9f51115976310800000000000000
+      internalID: 1398250109937512441
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_12
+      name: t80bv_t_12
       rect:
         serializedVersion: 2
-        x: 582
-        y: 22
-        width: 21
-        height: 24
+        x: 1000
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -472,20 +472,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5ff95b5ad1546f7e0800000000000000
-      internalID: -1732121013040865291
+      spriteID: 34a32289b988c3180800000000000000
+      internalID: -9134275742360520125
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_13
+      name: t80bv_t_13
       rect:
         serializedVersion: 2
-        x: 628
-        y: 23
-        width: 22
-        height: 23
+        x: 1250
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -494,20 +494,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ee4c26b24101940c0800000000000000
-      internalID: -4591120666314226450
+      spriteID: c9abd3721379b9cb0800000000000000
+      internalID: -4856121535821399396
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_14
+      name: t80bv_t_14
       rect:
         serializedVersion: 2
-        x: 674
-        y: 23
-        width: 23
-        height: 23
+        x: 1500
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -516,20 +516,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1ce4e757db4dfe760800000000000000
-      internalID: 7489438615525543617
+      spriteID: ee56f7c7f0088bde0800000000000000
+      internalID: -1317162087004281362
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_15
+      name: t80bv_t_15
       rect:
         serializedVersion: 2
-        x: 721
-        y: 24
-        width: 24
-        height: 23
+        x: 1750
+        y: 372
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -538,20 +538,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 069866801d3185b60800000000000000
-      internalID: 7734954148518857056
+      spriteID: 34e8df8e7e5582870800000000000000
+      internalID: 8658264738154516035
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_16
+      name: t80bv_t_16
       rect:
         serializedVersion: 2
-        x: 769
-        y: 24
-        width: 23
-        height: 23
+        x: 0
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -560,20 +560,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9cdd81ad6e6681df0800000000000000
-      internalID: -209304240985154103
+      spriteID: e8d07e786e3235220800000000000000
+      internalID: 2473360093386050958
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_17
+      name: t80bv_t_17
       rect:
         serializedVersion: 2
-        x: 817
-        y: 25
-        width: 23
-        height: 23
+        x: 250
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -582,20 +582,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 107703547bff69120800000000000000
-      internalID: 2420403012363122433
+      spriteID: 074de332422e0e390800000000000000
+      internalID: -7790978710512937872
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_18
+      name: t80bv_t_18
       rect:
         serializedVersion: 2
-        x: 865
-        y: 26
-        width: 24
-        height: 23
+        x: 500
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -604,20 +604,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0ab38e750821e3310800000000000000
-      internalID: 1386566077716642720
+      spriteID: be1f5e29158272c50800000000000000
+      internalID: 6640320506403090923
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_19
+      name: t80bv_t_19
       rect:
         serializedVersion: 2
-        x: 915
-        y: 26
-        width: 22
-        height: 23
+        x: 750
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -626,20 +626,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fcdb39543bea04050800000000000000
-      internalID: 5782814006533406159
+      spriteID: 3be1b0eb6c8b39f60800000000000000
+      internalID: 8039972923517902515
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_20
+      name: t80bv_t_20
       rect:
         serializedVersion: 2
-        x: 965
-        y: 27
-        width: 21
-        height: 23
+        x: 1000
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -648,20 +648,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a160f3a4f3540a940800000000000000
-      internalID: 5305316499173344794
+      spriteID: bc806b298d915ebd0800000000000000
+      internalID: -2601644791771559733
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_21
+      name: t80bv_t_21
       rect:
         serializedVersion: 2
-        x: 1015
-        y: 27
-        width: 20
-        height: 24
+        x: 1250
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -670,20 +670,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b919dc26fa5e63050800000000000000
-      internalID: 5780059713216287131
+      spriteID: 50ba54f787bb33e20800000000000000
+      internalID: 3329210675762670341
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_22
+      name: t80bv_t_22
       rect:
         serializedVersion: 2
-        x: 1065
-        y: 28
-        width: 19
-        height: 23
+        x: 1500
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -692,20 +692,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 39e79ae116540a800800000000000000
-      internalID: 621573032005697171
+      spriteID: 615f9b79a67e63410800000000000000
+      internalID: 1456605974499030294
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_23
+      name: t80bv_t_23
       rect:
         serializedVersion: 2
-        x: 1114
-        y: 28
-        width: 19
-        height: 23
+        x: 1750
+        y: 186
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -714,20 +714,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 33d36aa6ca581b800800000000000000
-      internalID: 626428798751358259
+      spriteID: 0c09d249bbad8cc40800000000000000
+      internalID: 5532912641404408000
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_24
+      name: t80bv_t_24
       rect:
         serializedVersion: 2
-        x: 1164
-        y: 28
-        width: 18
-        height: 23
+        x: 0
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -736,20 +736,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 09972886f2caca9b0800000000000000
-      internalID: -5067486161081828976
+      spriteID: ca3b3aad6e32c03c0800000000000000
+      internalID: -4392096062175464532
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_25
+      name: t80bv_t_25
       rect:
         serializedVersion: 2
-        x: 1213
-        y: 28
-        width: 19
-        height: 23
+        x: 250
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -758,20 +758,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c2e17bd772b3c3c30800000000000000
-      internalID: 4340409181677231660
+      spriteID: f734ee3d80c381f30800000000000000
+      internalID: 4546449832443528063
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_26
+      name: t80bv_t_26
       rect:
         serializedVersion: 2
-        x: 1262
-        y: 28
-        width: 19
-        height: 23
+        x: 500
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -780,20 +780,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b7d2d8efbfcb649a0800000000000000
-      internalID: -6249099642436506245
+      spriteID: 31e512a9e9cbe2100800000000000000
+      internalID: 85212832343350803
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_27
+      name: t80bv_t_27
       rect:
         serializedVersion: 2
-        x: 1311
-        y: 28
-        width: 20
-        height: 23
+        x: 750
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -802,20 +802,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b2e434c22818f9ba0800000000000000
-      internalID: -6079998575838540245
+      spriteID: bbe65d1fe2b1259b0800000000000000
+      internalID: -5092978340162867525
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_28
+      name: t80bv_t_28
       rect:
         serializedVersion: 2
-        x: 1361
-        y: 28
-        width: 21
-        height: 23
+        x: 1000
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -824,20 +824,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ddb2ce4a1e0455cb0800000000000000
-      internalID: -4875919683679933475
+      spriteID: 8ad30c6e51df62d10800000000000000
+      internalID: 2100644546722413992
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_29
+      name: t80bv_t_29
       rect:
         serializedVersion: 2
-        x: 1410
-        y: 27
-        width: 22
-        height: 23
+        x: 1250
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -846,20 +846,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b63a81a806c914770800000000000000
-      internalID: 8593321502447281003
+      spriteID: 96c065eaff19dee70800000000000000
+      internalID: 9146126945586908265
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_30
+      name: t80bv_t_30
       rect:
         serializedVersion: 2
-        x: 1459
-        y: 26
-        width: 23
-        height: 24
+        x: 1500
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -868,20 +868,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8345b72f836226460800000000000000
-      internalID: 7233385977538630712
+      spriteID: 1ba1daa9bebe81d50800000000000000
+      internalID: 6708371042113231537
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tank_turret_60_spaced_31
+      name: t80bv_t_31
       rect:
         serializedVersion: 2
-        x: 1507
-        y: 26
-        width: 24
-        height: 23
+        x: 1750
+        y: 0
+        width: 250
+        height: 186
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -890,8 +890,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 28f57480e40e38d10800000000000000
-      internalID: 2126790074799972226
+      spriteID: e229a108e21907bc0800000000000000
+      internalID: -3787367657714838994
       vertices: []
       indices: 
       edges: []
@@ -900,7 +900,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 55d65dfb4b5490d48a76eb010828acb3
     internalID: 0
     vertices: []
     indices: 
@@ -910,38 +910,38 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      tank_turret_60_spaced_0: 3365008233604186413
-      tank_turret_60_spaced_1: -1897808668896445475
-      tank_turret_60_spaced_10: 4905952393025651247
-      tank_turret_60_spaced_11: -7081933508761223220
-      tank_turret_60_spaced_12: -1732121013040865291
-      tank_turret_60_spaced_13: -4591120666314226450
-      tank_turret_60_spaced_14: 7489438615525543617
-      tank_turret_60_spaced_15: 7734954148518857056
-      tank_turret_60_spaced_16: -209304240985154103
-      tank_turret_60_spaced_17: 2420403012363122433
-      tank_turret_60_spaced_18: 1386566077716642720
-      tank_turret_60_spaced_19: 5782814006533406159
-      tank_turret_60_spaced_2: 8542373280441572787
-      tank_turret_60_spaced_20: 5305316499173344794
-      tank_turret_60_spaced_21: 5780059713216287131
-      tank_turret_60_spaced_22: 621573032005697171
-      tank_turret_60_spaced_23: 626428798751358259
-      tank_turret_60_spaced_24: -5067486161081828976
-      tank_turret_60_spaced_25: 4340409181677231660
-      tank_turret_60_spaced_26: -6249099642436506245
-      tank_turret_60_spaced_27: -6079998575838540245
-      tank_turret_60_spaced_28: -4875919683679933475
-      tank_turret_60_spaced_29: 8593321502447281003
-      tank_turret_60_spaced_3: -4317525392757974359
-      tank_turret_60_spaced_30: 7233385977538630712
-      tank_turret_60_spaced_31: 2126790074799972226
-      tank_turret_60_spaced_4: 6360624393630948115
-      tank_turret_60_spaced_5: 8849802819073302954
-      tank_turret_60_spaced_6: -2098564766013327958
-      tank_turret_60_spaced_7: -2755394127143305188
-      tank_turret_60_spaced_8: 6223292466050331860
-      tank_turret_60_spaced_9: 7295145287633389278
+      t80bv_t_0: 9163097032251583935
+      t80bv_t_1: -6467538654415097695
+      t80bv_t_10: -8644175481335500710
+      t80bv_t_11: 1398250109937512441
+      t80bv_t_12: -9134275742360520125
+      t80bv_t_13: -4856121535821399396
+      t80bv_t_14: -1317162087004281362
+      t80bv_t_15: 8658264738154516035
+      t80bv_t_16: 2473360093386050958
+      t80bv_t_17: -7790978710512937872
+      t80bv_t_18: 6640320506403090923
+      t80bv_t_19: 8039972923517902515
+      t80bv_t_2: -8461722224744612358
+      t80bv_t_20: -2601644791771559733
+      t80bv_t_21: 3329210675762670341
+      t80bv_t_22: 1456605974499030294
+      t80bv_t_23: 5532912641404408000
+      t80bv_t_24: -4392096062175464532
+      t80bv_t_25: 4546449832443528063
+      t80bv_t_26: 85212832343350803
+      t80bv_t_27: -5092978340162867525
+      t80bv_t_28: 2100644546722413992
+      t80bv_t_29: 9146126945586908265
+      t80bv_t_3: 7518020650929961701
+      t80bv_t_30: 6708371042113231537
+      t80bv_t_31: -3787367657714838994
+      t80bv_t_4: -8961715924219961026
+      t80bv_t_5: -1381508832567768101
+      t80bv_t_6: -4820750738989267360
+      t80bv_t_7: 5180479104907496306
+      t80bv_t_8: 6516196059781452928
+      t80bv_t_9: -6436965703761519618
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
