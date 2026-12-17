@@ -160,24 +160,6 @@ namespace ModernWarfareRTS.Presentation.Units
                 UnitMovementState movement = _entityManager.GetComponentData<UnitMovementState>(entity);
                 UnitTurretState turret = _entityManager.GetComponentData<UnitTurretState>(entity);
 
-                // Передаём в ECS индивидуальное положение башни из профиля этой модели.
-                UnitTurretConfiguration turretConfiguration =
-                    _entityManager.GetComponentData<UnitTurretConfiguration>(entity);
-
-                float2 profileMountOffset = new float2(
-                    profile.TurretMountOffset.x,
-                    profile.TurretMountOffset.y
-                );
-
-                if (math.distancesq(
-                        turretConfiguration.MountOffset,
-                        profileMountOffset
-                    ) > 0.000001f)
-                {
-                    turretConfiguration.MountOffset = profileMountOffset;
-                    _entityManager.SetComponentData(entity, turretConfiguration);
-                }
-
                 Vector2 bodyHeading = ToDirection(movement.Heading);
                 Vector2 turretHeading = ToDirection(turret.Heading);
 
@@ -234,9 +216,31 @@ namespace ModernWarfareRTS.Presentation.Units
                     position.Value.y + profile.BodyPivotOffset.y + bodySpriteCenter.y
                 );
 
-                // Точка крепления задаётся относительно визуального центра корпуса и поворачивается вместе с выбранным кадром корпуса.
-                Vector2 mountOffset = RotateLocalOffset(profile.TurretMountOffset, bodyFrameHeading);
+                // Обе точки используют один и тот же кадр корпуса и одну систему координат.
+                // Это синхронизирует визуальное крепление с точкой, от которой ECS наводит башню.
+                Vector2 profileMountOffset = profile.TurretMountOffset;
+                Vector2 mountOffset = RotateLocalOffset(profileMountOffset, bodyFrameHeading);
                 Vector2 mountPoint2D = bodyCenter + mountOffset;
+
+                UnitTurretConfiguration turretConfiguration =
+                    _entityManager.GetComponentData<UnitTurretConfiguration>(entity);
+
+                float2 mountOffsetEcs = new float2(profileMountOffset.x, profileMountOffset.y);
+                float2 visualCenterOffsetEcs = new float2(
+                    profile.BodyPivotOffset.x + bodySpriteCenter.x,
+                    profile.BodyPivotOffset.y + bodySpriteCenter.y
+                );
+                float2 mountHeadingEcs = new float2(bodyFrameHeading.x, bodyFrameHeading.y);
+
+                if (math.distancesq(turretConfiguration.MountOffset, mountOffsetEcs) > 0.000001f ||
+                    math.distancesq(turretConfiguration.VisualCenterOffset, visualCenterOffsetEcs) > 0.000001f ||
+                    math.distancesq(turretConfiguration.MountHeading, mountHeadingEcs) > 0.000001f)
+                {
+                    turretConfiguration.MountOffset = mountOffsetEcs;
+                    turretConfiguration.VisualCenterOffset = visualCenterOffsetEcs;
+                    turretConfiguration.MountHeading = mountHeadingEcs;
+                    _entityManager.SetComponentData(entity, turretConfiguration);
+                }
 
                 // PivotOffset задаётся относительно центра изображения башни.
                 // Чтобы точка Pivot совпала с MountOffset, центр изображения смещается в обратную сторону.
