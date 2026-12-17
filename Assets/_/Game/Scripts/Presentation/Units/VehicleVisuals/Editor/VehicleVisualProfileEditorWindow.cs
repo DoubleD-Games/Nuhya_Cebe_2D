@@ -5,7 +5,8 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
 {
     /// <summary>
     /// Редактор точек соединения башни с корпусом.
-    /// В Scene View спрайт показывается в мировом начале координат.
+    /// Для предпросмотра используются настоящие SpriteRenderer,
+    /// поэтому Unity сама учитывает размеры, PPU и Sprite Pivot.
     /// </summary>
     public sealed class VehicleVisualProfileEditorWindow : EditorWindow
     {
@@ -22,7 +23,11 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
         private int _selectedBodyPoint;
         private bool _showAllBodyPoints = true;
         private bool _showScenePreview = true;
-        private bool _sceneCallbackRegistered;
+
+        private GameObject _bodyPreviewObject;
+        private GameObject _turretPreviewObject;
+        private SpriteRenderer _bodyPreviewRenderer;
+        private SpriteRenderer _turretPreviewRenderer;
 
         [MenuItem("Tools/Modern Warfare RTS/Редактор точек крепления башни")]
         private static void OpenWindow()
@@ -31,18 +36,20 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 GetWindow<VehicleVisualProfileEditorWindow>();
 
             window.titleContent = new GUIContent("Точки крепления");
-            window.minSize = new Vector2(360f, 260f);
+            window.minSize = new Vector2(380f, 320f);
             window.Show();
         }
 
         private void OnEnable()
         {
-            RegisterSceneCallback();
+            CreatePreviewObjects();
+            SceneView.duringSceneGui += OnSceneGUI;
         }
 
         private void OnDisable()
         {
-            UnregisterSceneCallback();
+            SceneView.duringSceneGui -= OnSceneGUI;
+            DestroyPreviewObjects();
         }
 
         private void OnGUI()
@@ -53,8 +60,8 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             );
 
             EditorGUILayout.HelpBox(
-                "Точки задаются в локальных единицах относительно геометрического центра изображения. " +
-                "Индекс точки корпуса соответствует индексу кадра корпуса.",
+                "Все точки крепления задаются относительно геометрического центра изображения. " +
+                "Геометрический центр вычисляется с учётом фактического Sprite Pivot.",
                 MessageType.Info
             );
 
@@ -129,8 +136,8 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 EditorGUILayout.EndHorizontal();
 
                 EditorGUILayout.LabelField(
-                    "Угол кадра при равномерных 32 направлениях",
-                    (360f * _frameIndex / frameCount).ToString("F2") + "° от первого кадра"
+                    "Номер кадра",
+                    (_frameIndex + 1) + " из " + frameCount
                 );
             }
             else
@@ -188,8 +195,8 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.HelpBox(
-                "Открой Scene View. Предпросмотр размещается в мировом начале координат (0, 0, 0). " +
-                "Перетаскивай маркеры непосредственно в Scene View.",
+                "Предпросмотр находится в начале координат Scene View. " +
+                "Перетаскивай жёлтый маркер для изменения выбранной точки.",
                 MessageType.None
             );
 
@@ -245,12 +252,24 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             EditorGUI.BeginChangeCheck();
 
             Vector2 newValue = EditorGUILayout.Vector2Field(
-                "Точка крепления башни",
+                "Точка крепления башни (кадр 0)",
                 _profile.TurretMountOffset
             );
 
             if (EditorGUI.EndChangeCheck())
                 SetTurretPoint(newValue);
+
+            Vector2 rotated = UnitDirectionalSpriteSelector.RotateOffsetForFrame(
+                _profile.TurretMountOffset,
+                _frameIndex,
+                turretCount,
+                _profile.TurretFramesClockwise
+            );
+
+            EditorGUILayout.LabelField(
+                "Положение точки в выбранном кадре",
+                rotated.ToString("F3")
+            );
 
             EditorGUILayout.LabelField(
                 "Кадров башни",
@@ -263,11 +282,22 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             if (bodyCount == 0 || turretCount == 0)
                 return;
 
+            int turretFrameIndex = GetCorrespondingFrameIndex(
+                _frameIndex,
+                bodyCount,
+                turretCount
+            );
+
             Vector2 bodyPoint =
                 _profile.GetBodyTurretMountOffset(_frameIndex);
 
-            Vector2 turretPoint = _profile.TurretMountOffset;
-            Vector2 difference = bodyPoint - turretPoint;
+            Vector2 turretPoint =
+                UnitDirectionalSpriteSelector.RotateOffsetForFrame(
+                    _profile.TurretMountOffset,
+                    turretFrameIndex,
+                    turretCount,
+                    _profile.TurretFramesClockwise
+                );
 
             EditorGUILayout.LabelField(
                 "Точка корпуса",
@@ -275,18 +305,18 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             );
 
             EditorGUILayout.LabelField(
-                "Точка башни",
+                "Точка башни в выбранном направлении",
                 turretPoint.ToString("F3")
             );
 
             EditorGUILayout.LabelField(
-                "Смещение центра башни",
-                difference.ToString("F3")
+                "Смещение геометрического центра башни",
+                (bodyPoint - turretPoint).ToString("F3")
             );
 
             EditorGUILayout.HelpBox(
-                "В этом режиме обе точки показываются вместе. " +
-                "Центр башни смещается на разницу между точками, чтобы соединить их.",
+                "Башня автоматически смещается так, чтобы её точка крепления совпала с точкой корпуса. " +
+                "Поворот локальной точки башни учитывает номер кадра и направление последовательности.",
                 MessageType.Info
             );
         }
@@ -313,75 +343,200 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             SceneView.RepaintAll();
         }
 
-        private void RegisterSceneCallback()
+        private void CreatePreviewObjects()
         {
-            if (_sceneCallbackRegistered)
-                return;
+            if (_bodyPreviewObject == null)
+            {
+                _bodyPreviewObject = new GameObject("Предпросмотр корпуса")
+                {
+                    hideFlags = HideFlags.HideAndDontSave
+                };
 
-            SceneView.duringSceneGui += OnSceneGUI;
-            _sceneCallbackRegistered = true;
+                _bodyPreviewRenderer =
+                    _bodyPreviewObject.AddComponent<SpriteRenderer>();
+
+                _bodyPreviewRenderer.sortingOrder = 32760;
+            }
+
+            if (_turretPreviewObject == null)
+            {
+                _turretPreviewObject = new GameObject("Предпросмотр башни")
+                {
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+
+                _turretPreviewRenderer =
+                    _turretPreviewObject.AddComponent<SpriteRenderer>();
+
+                _turretPreviewRenderer.sortingOrder = 32761;
+            }
         }
 
-        private void UnregisterSceneCallback()
+        private void DestroyPreviewObjects()
         {
-            if (!_sceneCallbackRegistered)
-                return;
+            if (_bodyPreviewObject != null)
+                DestroyImmediate(_bodyPreviewObject);
 
-            SceneView.duringSceneGui -= OnSceneGUI;
-            _sceneCallbackRegistered = false;
+            if (_turretPreviewObject != null)
+                DestroyImmediate(_turretPreviewObject);
+
+            _bodyPreviewObject = null;
+            _turretPreviewObject = null;
+            _bodyPreviewRenderer = null;
+            _turretPreviewRenderer = null;
         }
 
         private void OnSceneGUI(SceneView sceneView)
         {
             if (!_showScenePreview || _profile == null)
+            {
+                SetPreviewEnabled(false);
                 return;
+            }
+
+            CreatePreviewObjects();
 
             Sprite bodySprite = GetFrame(
                 _profile.BodyFrames,
-                _frameIndex
+                _editMode == EditMode.TurretMountPoint ? 0 : _frameIndex
             );
 
             Sprite turretSprite = GetFrame(
                 _profile.TurretFrames,
-                _frameIndex
+                _editMode == EditMode.BodyMountPoints ? 0 : _frameIndex
             );
 
             if (_editMode == EditMode.BodyMountPoints)
             {
                 if (bodySprite == null)
+                {
+                    SetPreviewEnabled(false);
                     return;
+                }
 
-                DrawSpritePreview(bodySprite, Vector2.zero, new Color(1f, 1f, 1f, 0.85f));
+                SetSpritePreview(
+                    _bodyPreviewRenderer,
+                    bodySprite,
+                    -bodySprite.bounds.center
+                );
+
+                SetRendererEnabled(_bodyPreviewRenderer, true);
+                SetRendererEnabled(_turretPreviewRenderer, false);
+
+                DrawImageCenterAndPivot(
+                    bodySprite,
+                    _bodyPreviewObject.transform.position,
+                    "Центр корпуса"
+                );
+
                 DrawBodyMountHandles();
             }
             else if (_editMode == EditMode.TurretMountPoint)
             {
                 if (turretSprite == null)
+                {
+                    SetPreviewEnabled(false);
                     return;
+                }
 
-                DrawSpritePreview(turretSprite, Vector2.zero, new Color(1f, 1f, 1f, 0.85f));
-                DrawTurretMountHandle(Vector2.zero);
+                SetSpritePreview(
+                    _turretPreviewRenderer,
+                    turretSprite,
+                    -turretSprite.bounds.center
+                );
+
+                SetRendererEnabled(_bodyPreviewRenderer, false);
+                SetRendererEnabled(_turretPreviewRenderer, true);
+
+                DrawImageCenterAndPivot(
+                    turretSprite,
+                    _turretPreviewObject.transform.position,
+                    "Центр башни"
+                );
+
+                DrawTurretMountHandle();
             }
             else
             {
                 if (bodySprite == null || turretSprite == null)
+                {
+                    SetPreviewEnabled(false);
                     return;
+                }
+
+                int bodyCount = _profile.BodyFrames.Length;
+                int turretCount = _profile.TurretFrames.Length;
+                int turretFrameIndex = GetCorrespondingFrameIndex(
+                    _frameIndex,
+                    bodyCount,
+                    turretCount
+                );
+
+                turretSprite = _profile.TurretFrames[turretFrameIndex];
 
                 Vector2 bodyMount =
                     _profile.GetBodyTurretMountOffset(_frameIndex);
 
-                Vector2 turretMount = _profile.TurretMountOffset;
-                Vector2 turretCenterOffset = bodyMount - turretMount;
+                Vector2 rotatedTurretMount =
+                    UnitDirectionalSpriteSelector.RotateOffsetForFrame(
+                        _profile.TurretMountOffset,
+                        turretFrameIndex,
+                        turretCount,
+                        _profile.TurretFramesClockwise
+                    );
 
-                DrawSpritePreview(bodySprite, Vector2.zero, new Color(0.35f, 0.75f, 1f, 0.8f));
-                DrawSpritePreview(turretSprite, turretCenterOffset, new Color(1f, 1f, 1f, 0.8f));
+                Vector2 turretCenter = bodyMount - rotatedTurretMount;
 
-                Vector3 joint = new Vector3(bodyMount.x, bodyMount.y, 0f);
+                SetSpritePreview(
+                    _bodyPreviewRenderer,
+                    bodySprite,
+                    -bodySprite.bounds.center
+                );
+
+                SetSpritePreview(
+                    _turretPreviewRenderer,
+                    turretSprite,
+                    turretCenter - turretSprite.bounds.center
+                );
+
+                SetRendererEnabled(_bodyPreviewRenderer, true);
+                SetRendererEnabled(_turretPreviewRenderer, true);
+
+                DrawImageCenterAndPivot(
+                    bodySprite,
+                    _bodyPreviewObject.transform.position,
+                    "Центр корпуса"
+                );
+
+                DrawImageCenterAndPivot(
+                    turretSprite,
+                    _turretPreviewObject.transform.position,
+                    "Центр башни"
+                );
+
+                Vector3 joint = new Vector3(bodyMount.x, bodyMount.y, -0.05f);
+
                 Handles.color = Color.green;
                 Handles.DrawWireDisc(joint, Vector3.forward, 0.12f);
-                Handles.Label(joint + Vector3.up * 0.18f, "Соединение");
+                Handles.Label(joint + Vector3.up * 0.18f, "Совмещённые точки");
+                Handles.DrawLine(
+                    new Vector3(turretCenter.x, turretCenter.y, -0.05f),
+                    joint
+                );
+
+                float error = Vector2.Distance(
+                    bodyMount,
+                    turretCenter + rotatedTurretMount
+                );
+
+                Handles.color = error <= 0.0001f ? Color.green : Color.red;
+                Handles.Label(
+                    joint + Vector3.down * 0.2f,
+                    "Ошибка соединения: " + error.ToString("F5")
+                );
             }
 
+            sceneView.Repaint();
         }
 
         private void DrawBodyMountHandles()
@@ -395,15 +550,18 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             {
                 Handles.color = new Color(0.2f, 0.65f, 1f, 0.75f);
 
-                for (int i = 0; i < points.Length; i++)
+                for (int i = 0; i < points.Length - 1; i++)
                 {
-                    Vector2 next = points[(i + 1) % points.Length];
-
                     Handles.DrawLine(
-                        new Vector3(points[i].x, points[i].y, 0f),
-                        new Vector3(next.x, next.y, 0f)
+                        ToWorld(points[i]),
+                        ToWorld(points[i + 1])
                     );
                 }
+
+                Handles.DrawLine(
+                    ToWorld(points[points.Length - 1]),
+                    ToWorld(points[0])
+                );
             }
 
             for (int i = 0; i < points.Length; i++)
@@ -413,12 +571,7 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
                 if (!_showAllBodyPoints && !selected)
                     continue;
 
-                Vector3 position = new Vector3(
-                    points[i].x,
-                    points[i].y,
-                    0f
-                );
-
+                Vector3 position = ToWorld(points[i]);
                 Handles.color = selected
                     ? Color.yellow
                     : new Color(0.2f, 0.65f, 1f, 1f);
@@ -463,14 +616,19 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             }
         }
 
-        private void DrawTurretMountHandle(Vector2 centerOffset)
+        private void DrawTurretMountHandle()
         {
-            Vector2 mount = _profile.TurretMountOffset;
-            Vector3 position = new Vector3(
-                centerOffset.x + mount.x,
-                centerOffset.y + mount.y,
-                0f
-            );
+            int turretCount = _profile.TurretFrames.Length;
+
+            Vector2 displayedPoint =
+                UnitDirectionalSpriteSelector.RotateOffsetForFrame(
+                    _profile.TurretMountOffset,
+                    _frameIndex,
+                    turretCount,
+                    _profile.TurretFramesClockwise
+                );
+
+            Vector3 position = ToWorld(displayedPoint);
 
             Handles.color = Color.yellow;
             float size = HandleUtility.GetHandleSize(position) * 0.1f;
@@ -486,10 +644,15 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
 
             if (EditorGUI.EndChangeCheck())
             {
-                SetTurretPoint(new Vector2(
-                    moved.x - centerOffset.x,
-                    moved.y - centerOffset.y
-                ));
+                Vector2 movedPoint = new Vector2(moved.x, moved.y);
+                Vector2 basePoint = UnitDirectionalSpriteSelector.RotateOffsetForFrame(
+                    movedPoint,
+                    turretCount - (_frameIndex % turretCount),
+                    turretCount,
+                    _profile.TurretFramesClockwise
+                );
+
+                SetTurretPoint(basePoint);
             }
 
             Handles.Label(
@@ -498,91 +661,87 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             );
         }
 
+        private void DrawImageCenterAndPivot(
+            Sprite sprite,
+            Vector3 pivotWorld,
+            string label)
+        {
+            Vector3 center = pivotWorld + (Vector3)sprite.bounds.center;
+
+            Handles.color = Color.white;
+            Handles.DrawLine(
+                center + Vector3.left * 0.12f,
+                center + Vector3.right * 0.12f
+            );
+            Handles.DrawLine(
+                center + Vector3.down * 0.12f,
+                center + Vector3.up * 0.12f
+            );
+
+            Handles.color = new Color(1f, 0.5f, 0.2f, 1f);
+            Handles.DrawWireDisc(pivotWorld, Vector3.forward, 0.07f);
+            Handles.DrawLine(pivotWorld, center);
+            Handles.Label(center + Vector3.up * 0.18f, label);
+            Handles.Label(
+                pivotWorld + Vector3.down * 0.15f,
+                "Sprite Pivot"
+            );
+        }
+
+        private void SetSpritePreview(
+            SpriteRenderer renderer,
+            Sprite sprite,
+            Vector2 pivotPosition)
+        {
+            renderer.sprite = sprite;
+            renderer.transform.position = new Vector3(
+                pivotPosition.x,
+                pivotPosition.y,
+                -0.04f
+            );
+            renderer.transform.rotation = Quaternion.identity;
+            renderer.transform.localScale = Vector3.one;
+        }
+
+        private void SetPreviewEnabled(bool value)
+        {
+            SetRendererEnabled(_bodyPreviewRenderer, value);
+            SetRendererEnabled(_turretPreviewRenderer, value);
+        }
+
+        private static void SetRendererEnabled(
+            SpriteRenderer renderer,
+            bool value)
+        {
+            if (renderer != null)
+                renderer.enabled = value;
+        }
+
+        private static Vector3 ToWorld(Vector2 point)
+        {
+            return new Vector3(point.x, point.y, -0.05f);
+        }
+
+        private static int GetCorrespondingFrameIndex(
+            int sourceIndex,
+            int sourceCount,
+            int targetCount)
+        {
+            if (sourceCount <= 1 || targetCount <= 1)
+                return 0;
+
+            float normalized = (float)sourceIndex / sourceCount;
+            int index = Mathf.RoundToInt(normalized * targetCount);
+
+            return Mathf.Clamp(index, 0, targetCount - 1);
+        }
+
         private static Sprite GetFrame(Sprite[] frames, int index)
         {
             if (frames == null || frames.Length == 0)
                 return null;
 
             return frames[Mathf.Clamp(index, 0, frames.Length - 1)];
-        }
-
-        private static void DrawSpritePreview(
-            Sprite sprite,
-            Vector2 centerOffset,
-            Color tint)
-        {
-            if (sprite == null || sprite.texture == null)
-                return;
-
-            Vector3 centerWorld = new Vector3(
-                centerOffset.x,
-                centerOffset.y,
-                0f
-            );
-
-            Vector2 centerGui = HandleUtility.WorldToGUIPoint(centerWorld);
-            Vector2 rightGui = HandleUtility.WorldToGUIPoint(
-                centerWorld + Vector3.right
-            );
-            Vector2 upGui = HandleUtility.WorldToGUIPoint(
-                centerWorld + Vector3.up
-            );
-
-            float pixelsPerWorldX = Vector2.Distance(centerGui, rightGui);
-            float pixelsPerWorldY = Vector2.Distance(centerGui, upGui);
-
-            if (pixelsPerWorldX <= 0.001f || pixelsPerWorldY <= 0.001f)
-                return;
-
-            // Используем единый масштаб по обеим осям, чтобы не искажать пропорции спрайта.
-            // Геометрическое среднее устойчиво работает при небольшом наклоне Scene View.
-            float pixelsPerWorld = Mathf.Sqrt(pixelsPerWorldX * pixelsPerWorldY);
-            float ppu = Mathf.Max(0.0001f, sprite.pixelsPerUnit);
-
-            float width = sprite.rect.width / ppu * pixelsPerWorld;
-            float height = sprite.rect.height / ppu * pixelsPerWorld;
-
-            Rect drawRect = new Rect(
-                centerGui.x - width * 0.5f,
-                centerGui.y - height * 0.5f,
-                width,
-                height
-            );
-
-            Rect textureRect;
-
-            try
-            {
-                textureRect = sprite.textureRect;
-            }
-            catch
-            {
-                textureRect = sprite.rect;
-            }
-
-            Texture texture = sprite.texture;
-
-            Rect uvRect = new Rect(
-                textureRect.x / texture.width,
-                textureRect.y / texture.height,
-                textureRect.width / texture.width,
-                textureRect.height / texture.height
-            );
-
-            if (Event.current.type != EventType.Repaint)
-                return;
-
-            Color previousColor = GUI.color;
-            Handles.BeginGUI();
-            GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(
-                drawRect,
-                texture,
-                uvRect,
-                true
-            );
-            GUI.color = previousColor;
-            Handles.EndGUI();
         }
     }
 }
