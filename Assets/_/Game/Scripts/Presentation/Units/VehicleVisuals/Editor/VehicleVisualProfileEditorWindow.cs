@@ -610,7 +610,9 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
 
                 Handles.Label(
                     position + Vector3.up * size,
-                    i.ToString()
+                    i + " (" +
+                    points[i].x.ToString("F2") + ", " +
+                    points[i].y.ToString("F2") + ")"
                 );
             }
         }
