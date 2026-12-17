@@ -225,7 +225,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 Vector2 turretGeometricCenterWorld =
                     bodyMountWorld - turretMountOffsetForFrame * visualScale;
 
-                // Sprite.bounds.center переводит геометрический центр в фактический Sprite Pivot.
+                // Смещение центра прямоугольника переводит геометрический центр в фактический Sprite Pivot.
                 Vector2 turretSpritePivotWorld =
                     turretGeometricCenterWorld -
                     UnitDirectionalSpriteSelector.GetSpriteRectCenterOffset(turretSprite) * visualScale;
