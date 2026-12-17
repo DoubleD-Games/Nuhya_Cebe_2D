@@ -534,10 +534,13 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             if (pixelsPerWorldX <= 0.001f || pixelsPerWorldY <= 0.001f)
                 return;
 
+            // Используем единый масштаб по обеим осям, чтобы не искажать пропорции спрайта.
+            // Геометрическое среднее устойчиво работает при небольшом наклоне Scene View.
+            float pixelsPerWorld = Mathf.Sqrt(pixelsPerWorldX * pixelsPerWorldY);
             float ppu = Mathf.Max(0.0001f, sprite.pixelsPerUnit);
 
-            float width = sprite.rect.width / ppu * pixelsPerWorldX;
-            float height = sprite.rect.height / ppu * pixelsPerWorldY;
+            float width = sprite.rect.width / ppu * pixelsPerWorld;
+            float height = sprite.rect.height / ppu * pixelsPerWorld;
 
             Rect drawRect = new Rect(
                 centerGui.x - width * 0.5f,
