@@ -56,9 +56,21 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
 
                 if (bodySprite != null && turretSprite != null)
                 {
-                    float width = bodySprite.bounds.size.x + turretSprite.bounds.size.x + PREVIEW_GAP;
-                    float height = Mathf.Max(bodySprite.bounds.size.y, turretSprite.bounds.size.y);
-                    Vector3 center = new Vector3(width * 0.5f, 0f, PREVIEW_Z);
+                    float turretOriginX =
+                        bodySprite.bounds.max.x - turretSprite.bounds.min.x + PREVIEW_GAP;
+
+                    float minX = bodySprite.bounds.min.x;
+                    float maxX = turretOriginX + turretSprite.bounds.max.x;
+                    float minY = Mathf.Min(bodySprite.bounds.min.y, turretSprite.bounds.min.y);
+                    float maxY = Mathf.Max(bodySprite.bounds.max.y, turretSprite.bounds.max.y);
+
+                    float width = maxX - minX;
+                    float height = maxY - minY;
+                    Vector3 center = new Vector3(
+                        (minX + maxX) * 0.5f,
+                        (minY + maxY) * 0.5f,
+                        PREVIEW_Z
+                    );
 
                     SceneView sceneView = SceneView.lastActiveSceneView;
                     if (sceneView != null)
@@ -87,8 +99,8 @@ namespace ModernWarfareRTS.Presentation.Units.Editor
             if (bodySprite != null && turretSprite != null)
             {
                 turretOrigin.x = bodyOrigin.x +
-                    bodySprite.bounds.size.x * 0.5f +
-                    turretSprite.bounds.size.x * 0.5f +
+                    bodySprite.bounds.max.x -
+                    turretSprite.bounds.min.x +
                     PREVIEW_GAP;
             }
             else if (bodySprite != null)
