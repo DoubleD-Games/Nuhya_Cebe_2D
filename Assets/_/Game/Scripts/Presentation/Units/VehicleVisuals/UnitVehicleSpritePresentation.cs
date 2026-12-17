@@ -188,13 +188,13 @@ namespace ModernWarfareRTS.Presentation.Units
                     Vector3.one * visualScale
                 );
 
-                if (AddInstance(
+                if (!AddInstance(
                     _bodyInstancesBySprite,
                     bodySprite,
                     bodyMatrix))
-                {
-                    _diagnosticBodyCount++;
-                }
+                    continue;
+
+                _diagnosticBodyCount++;
 
                 if (!profile.HasTurret)
                     continue;
