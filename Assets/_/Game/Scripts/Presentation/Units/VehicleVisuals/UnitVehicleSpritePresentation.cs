@@ -10,7 +10,7 @@ using ModernWarfareRTS.Simulation.Units;
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Отображает корпуса техники направленными спрайтами через GPU Instancing.
+    /// Отображает корпуса и башни техники направленными спрайтами через GPU Instancing.
     /// Профили назначаются по временной таблице тактических ролей.
     /// </summary>
     public sealed class UnitVehicleSpritePresentation : MonoBehaviour
@@ -28,7 +28,10 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField, Min(0.01f)] private float visualScale = 1f;
         [SerializeField] private bool showDebugMessages = true;
 
-        private readonly Dictionary<Sprite, List<Matrix4x4>> _instancesBySprite =
+        private readonly Dictionary<Sprite, List<Matrix4x4>> _bodyInstancesBySprite =
+            new Dictionary<Sprite, List<Matrix4x4>>();
+
+        private readonly Dictionary<Sprite, List<Matrix4x4>> _turretInstancesBySprite =
             new Dictionary<Sprite, List<Matrix4x4>>();
 
         private readonly Dictionary<Sprite, Mesh> _meshesBySprite =
@@ -48,7 +51,8 @@ namespace ModernWarfareRTS.Presentation.Units
         private float _nextDiagnosticTime;
         private int _diagnosticEntityCount;
         private int _diagnosticProfileCount;
-        private int _diagnosticSpriteCount;
+        private int _diagnosticBodyCount;
+        private int _diagnosticTurretCount;
         private int _diagnosticDrawCalls;
         private int _diagnosticMeshFailures;
         private int _diagnosticMaterialFailures;
@@ -60,7 +64,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
             if (_world == null || !_world.IsCreated)
             {
-                UnityEngine.Debug.LogError("Не найден активный ECS World для визуализации корпусов техники.");
+                UnityEngine.Debug.LogError("Не найден активный ECS World для визуализации техники.");
                 enabled = false;
                 return;
             }
@@ -76,7 +80,7 @@ namespace ModernWarfareRTS.Presentation.Units
             _queryCreated = true;
 
             if (showDebugMessages)
-                UnityEngine.Debug.Log("Система направленной визуализации корпусов техники запущена.");
+                UnityEngine.Debug.Log("Система визуализации корпусов и башен техники запущена.");
         }
 
         private void LateUpdate()
@@ -102,12 +106,13 @@ namespace ModernWarfareRTS.Presentation.Units
 
         private void CollectInstances()
         {
-            foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
-                matrices.Clear();
+            ClearInstanceLists(_bodyInstancesBySprite);
+            ClearInstanceLists(_turretInstancesBySprite);
 
             _diagnosticEntityCount = 0;
             _diagnosticProfileCount = 0;
-            _diagnosticSpriteCount = 0;
+            _diagnosticBodyCount = 0;
+            _diagnosticTurretCount = 0;
 
             using NativeArray<Entity> entities =
                 _unitQuery.ToEntityArray(Allocator.Temp);
@@ -147,62 +152,151 @@ namespace ModernWarfareRTS.Presentation.Units
                 else
                     heading.Normalize();
 
-                // Спрайт корпуса ориентируется по фактическому курсу из ECS-симуляции.
-                Sprite sprite = UnitDirectionalSpriteSelector.GetSprite(
-                    profile.BodyFrames,
+                UnitPosition position =
+                    _entityManager.GetComponentData<UnitPosition>(entity);
+
+                int bodyFrameIndex = UnitDirectionalSpriteSelector.GetFrameIndex(
                     heading,
+                    profile.BodyFrames.Length,
                     profile.BodyFrameZeroAngle,
                     profile.BodyFramesClockwise
                 );
 
-                if (sprite == null)
+                Sprite bodySprite = profile.BodyFrames[bodyFrameIndex];
+
+                if (bodySprite == null)
                     continue;
 
-                _diagnosticSpriteCount++;
-
-                if (!_instancesBySprite.TryGetValue(sprite, out List<Matrix4x4> matrices))
-                {
-                    matrices = new List<Matrix4x4>(64);
-                    _instancesBySprite.Add(sprite, matrices);
-                }
-
-                if (matrices.Count >= MAX_INSTANCES_PER_FRAME)
-                {
-                    if (!_capacityWarningShown)
-                    {
-                        _capacityWarningShown = true;
-                        UnityEngine.Debug.LogWarning(
-                            "Достигнут лимит экземпляров одного кадра спрайта. " +
-                            "Часть техники не будет отображена."
-                        );
-                    }
-
-                    continue;
-                }
-
-                UnitPosition position =
-                    _entityManager.GetComponentData<UnitPosition>(entity);
-
-                Vector2 pivotOffset = profile.BodyPivotOffset;
-
-                Vector3 worldPosition = new Vector3(
-                    position.Value.x + pivotOffset.x,
-                    position.Value.y + pivotOffset.y,
-                    DRAW_Z
+                Vector2 bodySpritePivotWorld = new Vector2(
+                    position.Value.x + profile.BodyPivotOffset.x,
+                    position.Value.y + profile.BodyPivotOffset.y
                 );
 
-                matrices.Add(Matrix4x4.TRS(
-                    worldPosition,
+                Vector2 bodyGeometricCenterWorld =
+                    bodySpritePivotWorld +
+                    (Vector2)bodySprite.bounds.center * visualScale;
+
+                Matrix4x4 bodyMatrix = Matrix4x4.TRS(
+                    new Vector3(
+                        bodySpritePivotWorld.x,
+                        bodySpritePivotWorld.y,
+                        DRAW_Z
+                    ),
                     Quaternion.identity,
                     Vector3.one * visualScale
-                ));
+                );
+
+                if (AddInstance(
+                    _bodyInstancesBySprite,
+                    bodySprite,
+                    bodyMatrix))
+                {
+                    _diagnosticBodyCount++;
+                }
+
+                if (!profile.HasTurret)
+                    continue;
+
+                int turretFrameIndex = UnitDirectionalSpriteSelector.GetFrameIndex(
+                    heading,
+                    profile.TurretFrames.Length,
+                    profile.TurretFrameZeroAngle,
+                    profile.TurretFramesClockwise
+                );
+
+                Sprite turretSprite = profile.TurretFrames[turretFrameIndex];
+
+                if (turretSprite == null)
+                    continue;
+
+                Vector2 bodyMountWorld =
+                    bodyGeometricCenterWorld +
+                    profile.GetBodyTurretMountOffset(bodyFrameIndex) * visualScale;
+
+                Vector2 turretMountOffsetForFrame =
+                    UnitDirectionalSpriteSelector.RotateOffsetForFrame(
+                        profile.TurretMountOffset,
+                        turretFrameIndex,
+                        profile.TurretFrames.Length,
+                        profile.TurretFramesClockwise
+                    );
+
+                // Геометрический центр башни вычисляется из условия точного совпадения точек крепления.
+                Vector2 turretGeometricCenterWorld =
+                    bodyMountWorld - turretMountOffsetForFrame * visualScale;
+
+                // Sprite.bounds.center переводит геометрический центр в фактический Sprite Pivot.
+                Vector2 turretSpritePivotWorld =
+                    turretGeometricCenterWorld -
+                    (Vector2)turretSprite.bounds.center * visualScale;
+
+                Matrix4x4 turretMatrix = Matrix4x4.TRS(
+                    new Vector3(
+                        turretSpritePivotWorld.x,
+                        turretSpritePivotWorld.y,
+                        DRAW_Z
+                    ),
+                    Quaternion.identity,
+                    Vector3.one * visualScale
+                );
+
+                if (AddInstance(
+                    _turretInstancesBySprite,
+                    turretSprite,
+                    turretMatrix))
+                {
+                    _diagnosticTurretCount++;
+                }
+            }
+        }
+
+        private static void ClearInstanceLists(
+            Dictionary<Sprite, List<Matrix4x4>> instances)
+        {
+            foreach (List<Matrix4x4> matrices in instances.Values)
+                matrices.Clear();
+        }
+
+        private bool AddInstance(
+            Dictionary<Sprite, List<Matrix4x4>> instances,
+            Sprite sprite,
+            Matrix4x4 matrix)
+        {
+            if (!instances.TryGetValue(sprite, out List<Matrix4x4> matrices))
+            {
+                matrices = new List<Matrix4x4>(64);
+                instances.Add(sprite, matrices);
             }
 
+            if (matrices.Count >= MAX_INSTANCES_PER_FRAME)
+            {
+                if (!_capacityWarningShown)
+                {
+                    _capacityWarningShown = true;
+                    UnityEngine.Debug.LogWarning(
+                        "Достигнут лимит экземпляров одного кадра спрайта. " +
+                        "Часть техники не будет отображена."
+                    );
+                }
+
+                return false;
+            }
+
+            matrices.Add(matrix);
+            return true;
         }
 
         private void DrawInstances()
         {
-            foreach (KeyValuePair<Sprite, List<Matrix4x4>> pair in _instancesBySprite)
+            // Сначала отправляем корпуса, затем башни, чтобы башня рисовалась поверх своего корпуса.
+            DrawInstanceCollection(_bodyInstancesBySprite);
+            DrawInstanceCollection(_turretInstancesBySprite);
+        }
+
+        private void DrawInstanceCollection(
+            Dictionary<Sprite, List<Matrix4x4>> instances)
+        {
+            foreach (KeyValuePair<Sprite, List<Matrix4x4>> pair in instances)
             {
                 Sprite sprite = pair.Key;
                 List<Matrix4x4> matrices = pair.Value;
@@ -278,10 +372,8 @@ namespace ModernWarfareRTS.Presentation.Units
         private void LogDiagnostics()
         {
             Camera activeCamera = Camera.main;
-            int instanceCount = 0;
-
-            foreach (List<Matrix4x4> matrices in _instancesBySprite.Values)
-                instanceCount += matrices.Count;
+            int bodyInstances = CountInstances(_bodyInstancesBySprite);
+            int turretInstances = CountInstances(_turretInstancesBySprite);
 
             string cameraInfo = activeCamera == null
                 ? "камера Main не найдена"
@@ -290,11 +382,13 @@ namespace ModernWarfareRTS.Presentation.Units
                   ((activeCamera.cullingMask & (1 << gameObject.layer)) != 0);
 
             UnityEngine.Debug.Log(
-                "[Диагностика корпусов] " +
+                "[Диагностика техники] " +
                 "ECS-юнитов: " + _diagnosticEntityCount +
                 "; юнитов с профилем: " + _diagnosticProfileCount +
-                "; выбрано спрайтов: " + _diagnosticSpriteCount +
-                "; экземпляров в очереди: " + instanceCount +
+                "; корпусов в очереди: " + bodyInstances +
+                "; башен в очереди: " + turretInstances +
+                "; добавлено корпусов: " + _diagnosticBodyCount +
+                "; добавлено башен: " + _diagnosticTurretCount +
                 "; вызовов GPU-отрисовки за кадр: " + _diagnosticDrawCalls +
                 "; ошибок Mesh: " + _diagnosticMeshFailures +
                 "; ошибок Material: " + _diagnosticMaterialFailures +
@@ -302,6 +396,17 @@ namespace ModernWarfareRTS.Presentation.Units
                 "; " + cameraInfo +
                 "; рендер-данные: " + _diagnosticRenderInfo + "."
             );
+        }
+
+        private static int CountInstances(
+            Dictionary<Sprite, List<Matrix4x4>> instances)
+        {
+            int count = 0;
+
+            foreach (List<Matrix4x4> matrices in instances.Values)
+                count += matrices.Count;
+
+            return count;
         }
 
         private Mesh GetSpriteMesh(Sprite sprite)
@@ -348,13 +453,13 @@ namespace ModernWarfareRTS.Presentation.Units
             if (_materialsByTexture.TryGetValue(texture, out Material cachedMaterial))
                 return cachedMaterial;
 
-            // Используем тот же штатный URP Unlit Shader, что и проверенная визуализация тактических силуэтов.
+            // Используем штатный URP Unlit Shader для отрисовки прозрачных спрайтов.
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
 
             if (shader == null || !shader.isSupported)
             {
                 UnityEngine.Debug.LogError(
-                    "Не найден или не поддерживается URP Unlit Shader для визуализации корпусов техники."
+                    "Не найден или не поддерживается URP Unlit Shader для визуализации техники."
                 );
                 return null;
             }
@@ -415,7 +520,8 @@ namespace ModernWarfareRTS.Presentation.Units
 
             _meshesBySprite.Clear();
             _materialsByTexture.Clear();
-            _instancesBySprite.Clear();
+            _bodyInstancesBySprite.Clear();
+            _turretInstancesBySprite.Clear();
         }
     }
 }
