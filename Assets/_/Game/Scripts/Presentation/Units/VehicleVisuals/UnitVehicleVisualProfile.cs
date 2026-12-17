@@ -18,12 +18,19 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private bool bodyFramesClockwise = true;
         [SerializeField] private Vector2 bodyPivotOffset;
 
+        [Header("Точки крепления башни на корпусе")]
+        [Tooltip("Локальные смещения от геометрического центра изображения корпуса. Индекс точки соответствует индексу кадра корпуса.")]
+        [SerializeField] private Vector2[] bodyTurretMountOffsets = System.Array.Empty<Vector2>();
+
         [Header("Спрайты башни")]
         [SerializeField] private Sprite[] turretFrames = System.Array.Empty<Sprite>();
         [SerializeField] private float turretFrameZeroAngle;
         [SerializeField] private bool turretFramesClockwise = true;
         [SerializeField] private Vector2 turretPivotOffset;
+
+        [Tooltip("Локальное смещение от геометрического центра изображения башни до точки соединения с корпусом.")]
         [SerializeField] private Vector2 turretMountOffset;
+
         [SerializeField, Min(0f)] private float turretTurnSpeed = 180f;
 
         public Sprite[] BodyFrames => bodyFrames;
@@ -32,6 +39,8 @@ namespace ModernWarfareRTS.Presentation.Units
         public float BodyFrameZeroAngle => bodyFrameZeroAngle;
         public bool BodyFramesClockwise => bodyFramesClockwise;
         public Vector2 BodyPivotOffset => bodyPivotOffset;
+
+        public Vector2[] BodyTurretMountOffsets => bodyTurretMountOffsets;
 
         public float TurretFrameZeroAngle => turretFrameZeroAngle;
         public bool TurretFramesClockwise => turretFramesClockwise;
@@ -42,6 +51,37 @@ namespace ModernWarfareRTS.Presentation.Units
         public bool HasBody => bodyFrames != null && bodyFrames.Length > 0;
         public bool HasTurret => turretFrames != null && turretFrames.Length > 0;
 
+        /// <summary>
+        /// Возвращает точку крепления корпуса для указанного кадра.
+        /// Если профиль ещё не настроен, возвращается нулевое смещение.
+        /// </summary>
+        public Vector2 GetBodyTurretMountOffset(int frameIndex)
+        {
+            if (bodyTurretMountOffsets == null ||
+                frameIndex < 0 ||
+                frameIndex >= bodyTurretMountOffsets.Length)
+                return Vector2.zero;
+
+            return bodyTurretMountOffsets[frameIndex];
+        }
+
+#if UNITY_EDITOR
+        public void SetBodyTurretMountOffset(int frameIndex, Vector2 value)
+        {
+            EnsureBodyTurretMountOffsets();
+
+            if (frameIndex < 0 || frameIndex >= bodyTurretMountOffsets.Length)
+                return;
+
+            bodyTurretMountOffsets[frameIndex] = value;
+        }
+
+        public void SetTurretMountOffset(Vector2 value)
+        {
+            turretMountOffset = value;
+        }
+#endif
+
         private void OnValidate()
         {
             if (bodyFrames == null)
@@ -50,7 +90,21 @@ namespace ModernWarfareRTS.Presentation.Units
             if (turretFrames == null)
                 turretFrames = System.Array.Empty<Sprite>();
 
+            EnsureBodyTurretMountOffsets();
             turretTurnSpeed = Mathf.Max(0f, turretTurnSpeed);
+        }
+
+        private void EnsureBodyTurretMountOffsets()
+        {
+            int requiredLength = bodyFrames == null ? 0 : bodyFrames.Length;
+
+            if (bodyTurretMountOffsets == null)
+                bodyTurretMountOffsets = System.Array.Empty<Vector2>();
+
+            if (bodyTurretMountOffsets.Length == requiredLength)
+                return;
+
+            System.Array.Resize(ref bodyTurretMountOffsets, requiredLength);
         }
     }
 }
