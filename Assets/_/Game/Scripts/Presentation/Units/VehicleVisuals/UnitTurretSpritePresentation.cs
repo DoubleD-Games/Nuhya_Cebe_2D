@@ -242,17 +242,20 @@ namespace ModernWarfareRTS.Presentation.Units
                     _entityManager.SetComponentData(entity, turretConfiguration);
                 }
 
-                // PivotOffset задаётся относительно центра изображения башни.
-                // Чтобы точка Pivot совпала с MountOffset, центр изображения смещается в обратную сторону.
+                // PivotOffset задаётся относительно визуального центра изображения башни.
+                // Геометрия Sprite может быть смещена относительно его pivot, поэтому bounds.center
+                // также учитывается при размещении изображения и отладочных маркеров.
                 Vector2 pivotOffset = RotateLocalOffset(profile.TurretPivotOffset, turretHeading);
-                Vector2 turretCenter = mountPoint2D - pivotOffset;
+                Vector2 turretSpriteCenter = (Vector2)sprite.bounds.center;
+                Vector2 turretMeshOrigin = mountPoint2D - pivotOffset - turretSpriteCenter;
+                Vector2 turretImageCenter = turretMeshOrigin + turretSpriteCenter;
 
                 Vector3 mountPoint = new Vector3(mountPoint2D.x, mountPoint2D.y, -0.01f);
                 Vector3 bodyCenterWorld = new Vector3(bodyCenter.x, bodyCenter.y, -0.01f);
-                Vector3 turretCenterWorld = new Vector3(turretCenter.x, turretCenter.y, -0.01f);
+                Vector3 turretCenterWorld = new Vector3(turretImageCenter.x, turretImageCenter.y, -0.01f);
                 Vector3 pivotPoint = new Vector3(
-                    turretCenter.x + pivotOffset.x,
-                    turretCenter.y + pivotOffset.y,
+                    turretImageCenter.x + pivotOffset.x,
+                    turretImageCenter.y + pivotOffset.y,
                     -0.01f
                 );
 
@@ -265,8 +268,8 @@ namespace ModernWarfareRTS.Presentation.Units
                 }
 
                 Vector3 worldPosition = new Vector3(
-                    turretCenter.x,
-                    turretCenter.y,
+                    turretMeshOrigin.x,
+                    turretMeshOrigin.y,
                     DRAW_Z
                 );
 
