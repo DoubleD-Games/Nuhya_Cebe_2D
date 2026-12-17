@@ -27,6 +27,12 @@ namespace ModernWarfareRTS.Presentation.Testing
             "Поддержка"
         };
 
+        private static readonly string[] VISUAL_PROFILE_NAMES =
+        {
+            "Профиль 0", "Профиль 1", "Профиль 2",
+            "Профиль 3", "Профиль 4", "Профиль 5"
+        };
+
         private static readonly string[] TEAM_NAMES =
         {
             "Синяя команда",
@@ -58,6 +64,7 @@ namespace ModernWarfareRTS.Presentation.Testing
         private static bool _panelActive;
         private string _statusMessage = "Подготовка тестовой лаборатории...";
         private int _selectedRole = (int)UnitRole.InfantryFightingVehicle;
+        private int _selectedVisualProfileId = (int)UnitRole.InfantryFightingVehicle;
         private int _selectedMovementType = (int)UnitMovementType.Tracked;
         private int _selectedTeam = BLUE_TEAM;
         private int _spawnCount = 10;
@@ -141,6 +148,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 typeof(UnitDetectionRange),
                 typeof(UnitTeam),
                 typeof(UnitRoleComponent),
+                typeof(UnitVisualProfileId),
                 typeof(UnitDetectedTarget),
                 typeof(UnitCurrentTarget),
                 typeof(UnitHealth),
@@ -220,6 +228,14 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _selectedRole,
                 ROLE_NAMES,
                 2
+            );
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Визуальная модель (профиль)");
+            _selectedVisualProfileId = GUILayout.SelectionGrid(
+                _selectedVisualProfileId,
+                VISUAL_PROFILE_NAMES,
+                3
             );
 
             GUILayout.Space(6f);
@@ -316,7 +332,8 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _selectedTeam,
                 _spawnCount,
                 new float2(x, y),
-                (UnitMovementType)_selectedMovementType
+                (UnitMovementType)_selectedMovementType,
+                _selectedVisualProfileId
             );
 
             _statusMessage = "Создано юнитов: " + created + ".";
@@ -329,7 +346,8 @@ namespace ModernWarfareRTS.Presentation.Testing
                 BLUE_TEAM,
                 _spawnCount,
                 new float2(-4f, 0f),
-                (UnitMovementType)_selectedMovementType
+                (UnitMovementType)_selectedMovementType,
+                _selectedVisualProfileId
             );
 
             int redCreated = SpawnUnits(
@@ -337,7 +355,8 @@ namespace ModernWarfareRTS.Presentation.Testing
                 RED_TEAM,
                 _spawnCount,
                 new float2(4f, 0f),
-                (UnitMovementType)_selectedMovementType
+                (UnitMovementType)_selectedMovementType,
+                _selectedVisualProfileId
             );
 
             _statusMessage =
@@ -352,7 +371,8 @@ namespace ModernWarfareRTS.Presentation.Testing
             int team,
             int count,
             float2 center,
-            UnitMovementType movementType)
+            UnitMovementType movementType,
+            int visualProfileId)
         {
             if (_catalogQuery.IsEmptyIgnoreFilter)
             {
@@ -456,6 +476,9 @@ namespace ModernWarfareRTS.Presentation.Testing
 
                 _entityManager.SetComponentData(entity,
                     new UnitRoleComponent { Value = role });
+
+                _entityManager.SetComponentData(entity,
+                    new UnitVisualProfileId { Value = visualProfileId });
 
                 _entityManager.SetComponentData(entity,
                     new UnitCurrentTarget { Value = Entity.Null });
