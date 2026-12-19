@@ -44,7 +44,7 @@ namespace ModernWarfareRTS.Presentation.Units
             _world = World.DefaultGameObjectInjectionWorld;
             if (_world == null || !_world.IsCreated)
             {
-                Debug.LogError("Не найден активный ECS World для визуализации техники.");
+                UnityEngine.Debug.LogError("Не найден активный ECS World для визуализации техники.");
                 enabled = false;
                 return;
             }
@@ -58,7 +58,7 @@ namespace ModernWarfareRTS.Presentation.Units
             _queryCreated = true;
 
             if (showDebugMessages)
-                Debug.Log("Система визуализации корпусов и башен техники запущена.");
+                UnityEngine.Debug.Log("Система визуализации корпусов и башен техники запущена.");
         }
 
         private void LateUpdate()
@@ -227,7 +227,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 if (!_capacityWarningShown)
                 {
                     _capacityWarningShown = true;
-                    Debug.LogWarning("Достигнут лимит экземпляров одного кадра спрайта. Часть техники не будет отображена.");
+                    UnityEngine.Debug.LogWarning("Достигнут лимит экземпляров одного кадра спрайта. Часть техники не будет отображена.");
                 }
                 return false;
             }
@@ -293,7 +293,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 : "камера=" + camera.name +
                   ", слой рендерера видим=" + ((camera.cullingMask & (1 << gameObject.layer)) != 0);
 
-            Debug.Log(
+            UnityEngine.Debug.Log(
                 "[Диагностика техники] ECS-юнитов: " + _diagnosticEntityCount +
                 "; юнитов с профилем: " + _diagnosticProfileCount +
                 "; корпусов: " + CountInstances(_bodyInstancesBySprite) +
@@ -345,7 +345,7 @@ namespace ModernWarfareRTS.Presentation.Units
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null || !shader.isSupported)
             {
-                Debug.LogError("Не найден или не поддерживается URP Unlit Shader для визуализации техники.");
+                UnityEngine.Debug.LogError("Не найден или не поддерживается URP Unlit Shader для визуализации техники.");
                 return null;
             }
 
