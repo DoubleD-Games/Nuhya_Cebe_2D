@@ -244,6 +244,8 @@ namespace ModernWarfareRTS.Presentation.Units
                     SlotIndex = i
                 };
 
+                float currentAngle;
+
                 if (!weapon.AimIndependently)
                 {
                     // Оружие без независимого наведения точно повторяет угол родительской части.
