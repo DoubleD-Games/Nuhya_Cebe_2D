@@ -24,12 +24,8 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private Vector2 bodyPivotOffset;
 
         [Header("Крепление башни")]
-        [Tooltip("Точка крепления на корпусе относительно геометрического центра спрайта.")]
+        [Tooltip("Положение Pivot башни относительно геометрического центра корпуса.")]
         [SerializeField] private Vector2 bodyTurretMountOffset;
-        [Tooltip("Точка крепления на башне относительно геометрического центра спрайта.")]
-        [SerializeField] private Vector2 turretMountOffset;
-        [Tooltip("Дополнительное локальное смещение Pivot башни.")]
-        [SerializeField] private Vector2 turretPivotOffset;
 
         [Header("Наведение")]
         [SerializeField, Min(0f)] private float turretTurnSpeed = 180f;
@@ -47,15 +43,12 @@ namespace ModernWarfareRTS.Presentation.Units
         public float TurretRotationOffset => turretRotationOffset;
         public Vector2 BodyPivotOffset => bodyPivotOffset;
         public Vector2 BodyTurretMountOffset => bodyTurretMountOffset;
-        public Vector2 TurretMountOffset => turretMountOffset;
-        public Vector2 TurretPivotOffset => turretPivotOffset;
         public float TurretTurnSpeed => turretTurnSpeed;
         public bool HasBody => BodySprite != null;
         public bool HasTurret => TurretSprite != null;
 
 #if UNITY_EDITOR
         public void SetBodyTurretMountOffset(Vector2 value) => bodyTurretMountOffset = value;
-        public void SetTurretMountOffset(Vector2 value) => turretMountOffset = value;
 #endif
 
         private void OnValidate()
