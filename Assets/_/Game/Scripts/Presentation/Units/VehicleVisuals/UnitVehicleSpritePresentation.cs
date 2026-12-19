@@ -124,21 +124,16 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 float turretAngle = GetTurretRotationAngle(
                     entity, heading, profile, position.Value);
-                Sprite turretSprite = profile.TurretSprite;
 
-                Vector2 bodyMount = bodyCenter +
+                Vector2 turretPivot = bodyCenter +
                     Rotate(profile.BodyTurretMountOffset, bodyAngle) * visualScale;
-                Vector2 turretMountOffset = Rotate(profile.TurretMountOffset, turretAngle) * visualScale;
-                Vector2 turretCenter = bodyMount - turretMountOffset;
-                Vector2 turretPivot = turretCenter -
-                    Rotate(GetSpriteRectCenterOffset(turretSprite), turretAngle) * visualScale;
 
                 Matrix4x4 turretMatrix = Matrix4x4.TRS(
                     new Vector3(turretPivot.x, turretPivot.y, DRAW_Z - 0.001f),
                     Quaternion.Euler(0f, 0f, turretAngle),
                     Vector3.one * visualScale);
 
-                if (AddInstance(_turretInstancesBySprite, turretSprite, turretMatrix))
+                if (AddInstance(_turretInstancesBySprite, profile.TurretSprite, turretMatrix))
                     _diagnosticTurretCount++;
             }
 
