@@ -175,6 +175,21 @@ namespace ModernWarfareRTS.Presentation.Units
                 if (stale != null)
                     for (int i = 0; i < stale.Count; i++) _turretAnglesByEntity.Remove(stale[i]);
             }
+
+            if (_weaponAngles.Count > 0)
+            {
+                List<WeaponAngleKey> staleWeaponKeys = null;
+                foreach (WeaponAngleKey key in _weaponAngles.Keys)
+                {
+                    if (_activeEntities.Contains(key.Entity)) continue;
+                    staleWeaponKeys ??= new List<WeaponAngleKey>();
+                    staleWeaponKeys.Add(key);
+                }
+
+                if (staleWeaponKeys != null)
+                    for (int i = 0; i < staleWeaponKeys.Count; i++)
+                        _weaponAngles.Remove(staleWeaponKeys[i]);
+            }
         }
 
         private void CollectWeaponInstances(
