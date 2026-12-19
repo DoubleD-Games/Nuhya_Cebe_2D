@@ -244,13 +244,22 @@ namespace ModernWarfareRTS.Presentation.Units
                     SlotIndex = i
                 };
 
-                if (!_weaponAngles.TryGetValue(key, out float currentAngle))
+                if (!weapon.AimIndependently)
+                {
+                    // Оружие без независимого наведения точно повторяет угол родительской части.
                     currentAngle = desiredAngle;
+                }
+                else
+                {
+                    if (!_weaponAngles.TryGetValue(key, out currentAngle))
+                        currentAngle = desiredAngle;
 
-                currentAngle = Mathf.MoveTowardsAngle(
-                    currentAngle,
-                    desiredAngle,
-                    weapon.TurnSpeed * Time.deltaTime);
+                    currentAngle = Mathf.MoveTowardsAngle(
+                        currentAngle,
+                        desiredAngle,
+                        weapon.TurnSpeed * Time.deltaTime);
+                }
+
                 _weaponAngles[key] = currentAngle;
 
                 Matrix4x4 weaponMatrix = Matrix4x4.TRS(
