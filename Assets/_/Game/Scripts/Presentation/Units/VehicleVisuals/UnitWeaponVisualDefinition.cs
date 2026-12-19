@@ -45,7 +45,6 @@ namespace ModernWarfareRTS.Presentation.Units
 
             if (Sprite == null)
             {
-                AttachToTurret = true;
                 AimIndependently = false;
                 MountOffset = Vector2.zero;
                 RotationOffset = 0f;
