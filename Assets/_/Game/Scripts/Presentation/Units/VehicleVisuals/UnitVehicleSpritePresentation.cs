@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
@@ -23,11 +24,28 @@ namespace ModernWarfareRTS.Presentation.Units
 
         private readonly Dictionary<Sprite, List<Matrix4x4>> _bodyInstancesBySprite = new();
         private readonly Dictionary<Sprite, List<Matrix4x4>> _turretInstancesBySprite = new();
+        private readonly Dictionary<Sprite, List<Matrix4x4>> _weaponInstancesBySprite = new();
         private readonly Dictionary<Sprite, Mesh> _meshesBySprite = new();
         private readonly Dictionary<Texture2D, Material> _materialsByTexture = new();
         private readonly Dictionary<Entity, float> _turretAnglesByEntity = new();
+        private readonly Dictionary<WeaponAngleKey, float> _weaponAngles = new();
         private readonly HashSet<Entity> _activeEntities = new();
         private readonly Matrix4x4[] _batchMatrices = new Matrix4x4[MAX_BATCH_SIZE];
+
+        private struct WeaponAngleKey : IEquatable<WeaponAngleKey>
+        {
+            public Entity Entity;
+            public int SlotIndex;
+
+            public bool Equals(WeaponAngleKey other) =>
+                Entity.Equals(other.Entity) && SlotIndex == other.SlotIndex;
+
+            public override bool Equals(object obj) =>
+                obj is WeaponAngleKey other && Equals(other);
+
+            public override int GetHashCode() =>
+                (Entity.GetHashCode() * 397) ^ SlotIndex;
+        }
 
         private EntityManager _entityManager;
         private EntityQuery _unitQuery;
@@ -80,6 +98,7 @@ namespace ModernWarfareRTS.Presentation.Units
         {
             ClearInstanceLists(_bodyInstancesBySprite);
             ClearInstanceLists(_turretInstancesBySprite);
+            ClearInstanceLists(_weaponInstancesBySprite);
             _activeEntities.Clear();
             _diagnosticEntityCount = _diagnosticProfileCount = _diagnosticBodyCount = _diagnosticTurretCount = 0;
 
@@ -120,21 +139,28 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 if (!AddInstance(_bodyInstancesBySprite, bodySprite, bodyMatrix)) continue;
                 _diagnosticBodyCount++;
-                if (!profile.HasTurret) continue;
+                float turretAngle = GetSpriteRotationAngle(heading, profile.TurretRotationOffset);
+                Vector2 turretPivot = bodyCenter;
 
-                float turretAngle = GetTurretRotationAngle(
-                    entity, heading, profile, position.Value);
+                if (profile.HasTurret)
+                {
+                    turretAngle = GetTurretRotationAngle(
+                        entity, heading, profile, position.Value);
 
-                Vector2 turretPivot = bodyCenter +
-                    Rotate(profile.BodyTurretMountOffset, bodyAngle) * visualScale;
+                    turretPivot = bodyCenter +
+                        Rotate(profile.BodyTurretMountOffset, bodyAngle) * visualScale;
 
-                Matrix4x4 turretMatrix = Matrix4x4.TRS(
-                    new Vector3(turretPivot.x, turretPivot.y, DRAW_Z - 0.001f),
-                    Quaternion.Euler(0f, 0f, turretAngle),
-                    Vector3.one * visualScale);
+                    Matrix4x4 turretMatrix = Matrix4x4.TRS(
+                        new Vector3(turretPivot.x, turretPivot.y, DRAW_Z - 0.001f),
+                        Quaternion.Euler(0f, 0f, turretAngle),
+                        Vector3.one * visualScale);
 
-                if (AddInstance(_turretInstancesBySprite, profile.TurretSprite, turretMatrix))
-                    _diagnosticTurretCount++;
+                    if (AddInstance(_turretInstancesBySprite, profile.TurretSprite, turretMatrix))
+                        _diagnosticTurretCount++;
+                }
+
+                CollectWeaponInstances(
+                    entity, profile, bodyPivot, bodyAngle, turretPivot, turretAngle);
             }
 
             if (_turretAnglesByEntity.Count > _activeEntities.Count)
@@ -148,6 +174,76 @@ namespace ModernWarfareRTS.Presentation.Units
                 }
                 if (stale != null)
                     for (int i = 0; i < stale.Count; i++) _turretAnglesByEntity.Remove(stale[i]);
+            }
+        }
+
+        private void CollectWeaponInstances(
+            Entity entity,
+            UnitVehicleVisualProfile profile,
+            Vector2 bodyPivot,
+            float bodyAngle,
+            Vector2 turretPivot,
+            float turretAngle)
+        {
+            UnitWeaponVisualDefinition[] weapons = profile.WeaponVisuals;
+            if (weapons == null) return;
+
+            bool hasTarget = false;
+            Vector2 targetPosition = Vector2.zero;
+
+            if (_entityManager.HasComponent<UnitCurrentTarget>(entity))
+            {
+                Entity target = _entityManager.GetComponentData<UnitCurrentTarget>(entity).Value;
+                if (target != Entity.Null &&
+                    _entityManager.Exists(target) &&
+                    _entityManager.HasComponent<UnitPosition>(target))
+                {
+                    float2 targetValue = _entityManager.GetComponentData<UnitPosition>(target).Value;
+                    targetPosition = new Vector2(targetValue.x, targetValue.y);
+                    hasTarget = true;
+                }
+            }
+
+            for (int i = 0; i < weapons.Length; i++)
+            {
+                UnitWeaponVisualDefinition weapon = weapons[i];
+                if (weapon == null || weapon.Sprite == null) continue;
+
+                Vector2 parentPivot = weapon.AttachToTurret ? turretPivot : bodyPivot;
+                float parentAngle = weapon.AttachToTurret ? turretAngle : bodyAngle;
+                Vector2 weaponPivot = parentPivot +
+                    Rotate(weapon.MountOffset, parentAngle) * visualScale;
+
+                float desiredAngle = parentAngle + weapon.RotationOffset;
+                if (weapon.AimIndependently && hasTarget)
+                {
+                    Vector2 aim = targetPosition - weaponPivot;
+                    if (aim.sqrMagnitude > 0.0001f)
+                        desiredAngle = GetSpriteRotationAngle(
+                            aim.normalized, weapon.RotationOffset);
+                }
+
+                WeaponAngleKey key = new WeaponAngleKey
+                {
+                    Entity = entity,
+                    SlotIndex = i
+                };
+
+                if (!_weaponAngles.TryGetValue(key, out float currentAngle))
+                    currentAngle = desiredAngle;
+
+                currentAngle = Mathf.MoveTowardsAngle(
+                    currentAngle,
+                    desiredAngle,
+                    weapon.TurnSpeed * Time.deltaTime);
+                _weaponAngles[key] = currentAngle;
+
+                Matrix4x4 weaponMatrix = Matrix4x4.TRS(
+                    new Vector3(weaponPivot.x, weaponPivot.y, DRAW_Z - 0.002f),
+                    Quaternion.Euler(0f, 0f, currentAngle),
+                    Vector3.one * visualScale);
+
+                AddInstance(_weaponInstancesBySprite, weapon.Sprite, weaponMatrix);
             }
         }
 
@@ -235,6 +331,7 @@ namespace ModernWarfareRTS.Presentation.Units
         {
             DrawInstanceCollection(_bodyInstancesBySprite);
             DrawInstanceCollection(_turretInstancesBySprite);
+            DrawInstanceCollection(_weaponInstancesBySprite);
         }
 
         private void DrawInstanceCollection(Dictionary<Sprite, List<Matrix4x4>> instances)
@@ -293,6 +390,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 "; юнитов с профилем: " + _diagnosticProfileCount +
                 "; корпусов: " + CountInstances(_bodyInstancesBySprite) +
                 "; башен: " + CountInstances(_turretInstancesBySprite) +
+                "; отдельных спрайтов вооружения: " + CountInstances(_weaponInstancesBySprite) +
                 "; вызовов GPU-отрисовки: " + _diagnosticDrawCalls +
                 "; ошибок Mesh: " + _diagnosticMeshFailures +
                 "; ошибок Material: " + _diagnosticMaterialFailures +
@@ -386,7 +484,9 @@ namespace ModernWarfareRTS.Presentation.Units
             _materialsByTexture.Clear();
             _bodyInstancesBySprite.Clear();
             _turretInstancesBySprite.Clear();
+            _weaponInstancesBySprite.Clear();
             _turretAnglesByEntity.Clear();
+            _weaponAngles.Clear();
             _activeEntities.Clear();
         }
     }
