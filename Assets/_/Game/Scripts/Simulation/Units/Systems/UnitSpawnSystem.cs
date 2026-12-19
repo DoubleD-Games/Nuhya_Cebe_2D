@@ -89,7 +89,10 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitHealth),
                     typeof(UnitWeaponStats),
                     typeof(UnitWeaponCooldown),
-                    typeof(UnitShotSequence)
+                    typeof(UnitShotSequence),
+                    typeof(UnitTurretState),
+                    typeof(UnitWeaponState),
+                    typeof(UnitWeaponFirePointState)
                 );
 
             using NativeArray<Entity> entities =
@@ -153,12 +156,29 @@ namespace ModernWarfareRTS.Simulation.Units
                 entityManager.SetComponentData(entities[i],
                     UnitMovementConfigurationFactory.Create(movementType, speed));
 
+                float2 initialHeading =
+                    UnitMovementConfigurationFactory.GetInitialHeading();
+
                 entityManager.SetComponentData(entities[i],
                     new UnitMovementState
                     {
-                        Heading = UnitMovementConfigurationFactory.GetInitialHeading(),
+                        Heading = initialHeading,
                         CurrentSpeed = 0f,
                         AngularVelocity = 0f
+                    });
+
+                float initialTurretAngle = math.atan2(
+                    initialHeading.y,
+                    initialHeading.x
+                );
+
+                entityManager.SetComponentData(entities[i],
+                    new UnitTurretState
+                    {
+                        CurrentAngleRadians = initialTurretAngle,
+                        DesiredAngleRadians = initialTurretAngle,
+                        TurnSpeedRadiansPerSecond = math.PI,
+                        HasTarget = 0
                     });
                 entityManager.SetComponentData(entities[i],
                     new UnitDetectionRange { Radius = detectionRange });
