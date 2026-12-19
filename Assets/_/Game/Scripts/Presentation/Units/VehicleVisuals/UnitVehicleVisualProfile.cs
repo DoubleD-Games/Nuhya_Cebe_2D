@@ -30,6 +30,11 @@ namespace ModernWarfareRTS.Presentation.Units
         [Header("Наведение")]
         [SerializeField, Min(0f)] private float turretTurnSpeed = 180f;
 
+        [Header("Вооружение")]
+        [Tooltip("Визуальные установки вооружения. Спрайт необязателен: пустое поле означает, что оружие уже нарисовано на корпусе или башне.")]
+        [SerializeField] private UnitWeaponVisualDefinition[] weaponVisuals =
+            Array.Empty<UnitWeaponVisualDefinition>();
+
         [SerializeField, HideInInspector, FormerlySerializedAs("bodyFrames")]
         private Sprite[] legacyBodyFrames = Array.Empty<Sprite>();
         [SerializeField, HideInInspector, FormerlySerializedAs("turretFrames")]
@@ -44,6 +49,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public Vector2 BodyPivotOffset => bodyPivotOffset;
         public Vector2 BodyTurretMountOffset => bodyTurretMountOffset;
         public float TurretTurnSpeed => turretTurnSpeed;
+        public UnitWeaponVisualDefinition[] WeaponVisuals => weaponVisuals;
         public bool HasBody => BodySprite != null;
         public bool HasTurret => TurretSprite != null;
 
@@ -63,6 +69,12 @@ namespace ModernWarfareRTS.Presentation.Units
             legacyTurretFrames = Array.Empty<Sprite>();
             legacyBodyTurretMountOffsets = Array.Empty<Vector2>();
             turretTurnSpeed = Mathf.Max(0f, turretTurnSpeed);
+
+            if (weaponVisuals == null)
+                weaponVisuals = Array.Empty<UnitWeaponVisualDefinition>();
+
+            for (int i = 0; i < weaponVisuals.Length; i++)
+                weaponVisuals[i]?.Validate();
         }
 
         private static Sprite GetFirstSprite(Sprite[] sprites)
