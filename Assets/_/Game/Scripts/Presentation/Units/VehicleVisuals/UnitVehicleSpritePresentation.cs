@@ -432,7 +432,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     }
                 }
 
-                if (fallbackWeapon != null)
+                if (fallbackWeapon != null && fallbackWeapon.ProjectileDefinition != null)
                 {
                     int fallbackIndex = FindWeaponState(
                         states,
