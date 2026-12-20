@@ -11,8 +11,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
     public partial struct ProjectileMovementJob : IJobEntity
     {
         private const float HIT_RADIUS = 0.35f;
-        private const float HIT_HEIGHT = 0.35f;
-        private const float STANDARD_GRAVITY = 9.81f;
         private const float EPSILON = 0.000001f;
 
         [ReadOnly]
@@ -43,7 +41,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
             float deltaTime = math.max(0f, DeltaTime);
 
             // Обрабатываем снаряд, который уже попал в цель.
-            // Проверку существования цели после попадания не выполняем.
             if (flightState.HasImpacted != 0)
             {
                 flightState.FuseRemaining -= deltaTime;
@@ -56,10 +53,7 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                         projectileStats
                     );
 
-                    CommandBuffer.DestroyEntity(
-                        sortKey,
-                        projectileEntity
-                    );
+                    CommandBuffer.DestroyEntity(sortKey, projectileEntity);
                 }
 
                 return;
@@ -77,35 +71,23 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 return;
             }
 
-            // Не допускаем попадания по союзникам.
-            if (UnitTeamLookup[target].Value == projectileStats.Team)
+            // Не допускаем попадания по союзникам и уничтоженным целям.
+            if (UnitTeamLookup[target].Value == projectileStats.Team ||
+                UnitHealthLookup[target].Current <= 0f)
             {
                 CommandBuffer.DestroyEntity(sortKey, projectileEntity);
                 return;
             }
 
-            // Не продолжаем полёт к уничтоженной цели.
-            if (UnitHealthLookup[target].Current <= 0f)
+            float maxLifetime = math.max(0f, projectileStats.MaxLifetime);
+            float maxTravelDistance = math.max(0f, projectileStats.MaxTravelDistance);
+
+            if (maxLifetime > 0f && flightState.ElapsedTime >= maxLifetime)
             {
                 CommandBuffer.DestroyEntity(sortKey, projectileEntity);
                 return;
             }
 
-            float maxLifetime =
-                math.max(0f, projectileStats.MaxLifetime);
-
-            float maxTravelDistance =
-                math.max(0f, projectileStats.MaxTravelDistance);
-
-            // Проверяем время полёта.
-            if (maxLifetime > 0f &&
-                flightState.ElapsedTime >= maxLifetime)
-            {
-                CommandBuffer.DestroyEntity(sortKey, projectileEntity);
-                return;
-            }
-
-            // Проверяем дальность полёта.
             if (maxTravelDistance > 0f &&
                 flightState.TraveledDistance >= maxTravelDistance)
             {
@@ -113,21 +95,16 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 return;
             }
 
-            // Ограничиваем время оставшимся временем жизни.
+            // Ограничиваем шаг оставшимся временем жизни снаряда.
             if (maxLifetime > 0f)
             {
-                float remainingLifetime =
-                    maxLifetime - flightState.ElapsedTime;
-
-                deltaTime = math.min(
-                    deltaTime,
-                    math.max(0f, remainingLifetime)
-                );
+                float remainingLifetime = maxLifetime - flightState.ElapsedTime;
+                deltaTime = math.min(deltaTime, math.max(0f, remainingLifetime));
             }
 
             float speed = math.max(0f, projectileStats.Speed);
 
-            // Ограничиваем время оставшейся дальностью.
+            // Ограничиваем шаг оставшейся дальностью.
             if (maxTravelDistance > 0f && speed > EPSILON)
             {
                 float remainingDistance =
@@ -135,117 +112,67 @@ namespace ModernWarfareRTS.Simulation.Projectiles
 
                 if (remainingDistance <= EPSILON)
                 {
-                    CommandBuffer.DestroyEntity(
-                        sortKey,
-                        projectileEntity
-                    );
-
+                    CommandBuffer.DestroyEntity(sortKey, projectileEntity);
                     return;
                 }
 
-                float remainingDistanceTime =
-                    remainingDistance / speed;
-
-                deltaTime = math.min(
-                    deltaTime,
-                    remainingDistanceTime
-                );
+                deltaTime = math.min(deltaTime, remainingDistance / speed);
             }
 
             float2 startPosition = projectilePosition.Value;
             float2 targetPosition = UnitPositionLookup[target].Value;
 
-            // Получаем скорость цели.
+            // Учитываем перемещение цели при проверке пересечения траекторий.
             float2 targetVelocity = float2.zero;
 
             if (UnitMovementLookup.HasComponent(target))
             {
-                UnitMovement movement =
-                    UnitMovementLookup[target];
-
-                targetVelocity =
-                    movement.Direction * movement.Speed;
+                UnitMovement movement = UnitMovementLookup[target];
+                targetVelocity = movement.Direction * movement.Speed;
             }
 
-            // Рассчитываем положение цели в начале интервала.
             float2 previousTargetPosition =
                 targetPosition - targetVelocity * deltaTime;
 
-            // Направление снаряда остаётся постоянным.
-            float2 direction =
-                math.normalizesafe(projectileDirection.Value);
+            // Направление задаётся в момент выстрела и не меняется в полёте.
+            float2 direction = math.normalizesafe(projectileDirection.Value);
 
             if (math.lengthsq(direction) < EPSILON)
             {
-                direction = math.normalizesafe(
-                    targetPosition - startPosition
-                );
+                direction = math.normalizesafe(targetPosition - startPosition);
             }
 
             float travelDistance = speed * deltaTime;
+            float2 endPosition = startPosition + direction * travelDistance;
 
-            float2 endPosition =
-                startPosition + direction * travelDistance;
+            // Проверяем минимальное расстояние между прямой траекторией
+            // снаряда и перемещением цели за текущий шаг симуляции.
+            float2 relativeStart = startPosition - previousTargetPosition;
+            float2 relativeEnd = endPosition - targetPosition;
+            float2 relativeSegment = relativeEnd - relativeStart;
 
-            float gravity =
-                STANDARD_GRAVITY * math.max(0f, projectileStats.GravityScale);
-
-            float startHeight = math.max(0f, flightState.Height);
-            float startVerticalVelocity = flightState.VerticalVelocity;
-
-            // Рассчитываем относительную траекторию на игровой плоскости.
-            float2 relativeStart =
-                startPosition - previousTargetPosition;
-
-            float2 relativeEnd =
-                endPosition - targetPosition;
-
-            float2 relativeSegment =
-                relativeEnd - relativeStart;
-
-            float segmentLengthSq =
-                math.lengthsq(relativeSegment);
-
+            float segmentLengthSq = math.lengthsq(relativeSegment);
             float closestPointFactor = 0f;
 
             if (segmentLengthSq > EPSILON)
             {
                 closestPointFactor = math.clamp(
-                    -math.dot(relativeStart, relativeSegment) /
-                    segmentLengthSq,
+                    -math.dot(relativeStart, relativeSegment) / segmentLengthSq,
                     0f,
                     1f
                 );
             }
 
             float2 closestRelativePoint =
-                relativeStart +
-                relativeSegment * closestPointFactor;
+                relativeStart + relativeSegment * closestPointFactor;
 
-            float distanceSq =
-                math.lengthsq(closestRelativePoint);
+            float distanceSq = math.lengthsq(closestRelativePoint);
 
-            // Проверяем высоту снаряда в точке ближайшего сближения с целью.
-            float closestPointTime =
-                deltaTime * closestPointFactor;
-
-            float heightAtClosestPoint =
-                startHeight +
-                startVerticalVelocity * closestPointTime -
-                0.5f * gravity *
-                closestPointTime * closestPointTime;
-
-            bool isAtTargetHeight =
-                math.abs(heightAtClosestPoint) <= HIT_HEIGHT;
-
-            // Попадание возможно только рядом с целью и на уровне земли.
-            if (distanceSq <= HIT_RADIUS * HIT_RADIUS &&
-                isAtTargetHeight)
+            if (distanceSq <= HIT_RADIUS * HIT_RADIUS)
             {
                 float2 impactPosition =
                     startPosition +
-                    (endPosition - startPosition) *
-                    closestPointFactor;
+                    (endPosition - startPosition) * closestPointFactor;
 
                 float explosionRadius =
                     math.max(0f, projectileStats.ExplosionRadius);
@@ -253,34 +180,24 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 float fuseDelay =
                     math.max(0f, projectileStats.FuseDelay);
 
-                // Взрывной боеприпас.
                 if (explosionRadius > 0f)
                 {
-                    // Запускаем задержку детонации после контакта с поверхностью.
+                    // Боеприпас с задержкой остаётся в точке контакта до подрыва.
                     if (fuseDelay > 0f)
                     {
                         projectilePosition.Value = impactPosition;
-
                         flightState.Height = 0f;
                         flightState.VerticalVelocity = 0f;
                         flightState.HasImpacted = 1;
                         flightState.FuseRemaining = fuseDelay;
-
                         return;
                     }
 
-                    // Мгновенная детонация.
-                    CreateExplosionEvent(
-                        sortKey,
-                        impactPosition,
-                        projectileStats
-                    );
+                    CreateExplosionEvent(sortKey, impactPosition, projectileStats);
                 }
                 else
                 {
-                    // Обычное прямое попадание.
-                    Entity damageEvent =
-                        CommandBuffer.CreateEntity(sortKey);
+                    Entity damageEvent = CommandBuffer.CreateEntity(sortKey);
 
                     CommandBuffer.AddComponent(
                         sortKey,
@@ -294,54 +211,30 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                     );
                 }
 
-                CommandBuffer.DestroyEntity(
-                    sortKey,
-                    projectileEntity
-                );
-
+                CommandBuffer.DestroyEntity(sortKey, projectileEntity);
                 return;
             }
 
-            // Обновляем горизонтальное и вертикальное состояние полёта.
+            // Снаряд движется только по игровой плоскости: высота и гравитация
+            // больше не участвуют в расчёте его траектории.
             projectilePosition.Value = endPosition;
-
-            float nextHeight =
-                startHeight +
-                startVerticalVelocity * deltaTime -
-                0.5f * gravity * deltaTime * deltaTime;
-
-            float nextVerticalVelocity =
-                startVerticalVelocity - gravity * deltaTime;
-
-            // Не позволяем снаряду уходить под игровую плоскость.
-            if (nextHeight <= 0f)
-            {
-                nextHeight = 0f;
-                nextVerticalVelocity = 0f;
-            }
-
-            flightState.Height = nextHeight;
-            flightState.VerticalVelocity = nextVerticalVelocity;
+            flightState.Height = 0f;
+            flightState.VerticalVelocity = 0f;
 
             flightState.ElapsedTime += deltaTime;
             flightState.TraveledDistance += travelDistance;
 
-            // Уничтожаем снаряд при достижении ограничений.
             bool lifetimeExpired =
                 maxLifetime > 0f &&
                 flightState.ElapsedTime >= maxLifetime - EPSILON;
 
             bool distanceExpired =
                 maxTravelDistance > 0f &&
-                flightState.TraveledDistance >=
-                maxTravelDistance - EPSILON;
+                flightState.TraveledDistance >= maxTravelDistance - EPSILON;
 
             if (lifetimeExpired || distanceExpired)
             {
-                CommandBuffer.DestroyEntity(
-                    sortKey,
-                    projectileEntity
-                );
+                CommandBuffer.DestroyEntity(sortKey, projectileEntity);
             }
         }
 
@@ -351,8 +244,7 @@ namespace ModernWarfareRTS.Simulation.Projectiles
             float2 position,
             ProjectileStats stats)
         {
-            Entity explosionEvent =
-                CommandBuffer.CreateEntity(sortKey);
+            Entity explosionEvent = CommandBuffer.CreateEntity(sortKey);
 
             CommandBuffer.AddComponent(
                 sortKey,
