@@ -22,7 +22,7 @@ namespace ModernWarfareRTS.Simulation.Units
             Entity entity,
             in UnitPosition unitPosition,
             in UnitCurrentTarget currentTarget,
-            in UnitWeaponStats weaponStats,
+            DynamicBuffer<UnitWeaponState> weapons,
             in UnitPlayerOrder playerOrder,
             ref UnitMovementIntent intent)
         {
@@ -62,7 +62,10 @@ namespace ModernWarfareRTS.Simulation.Units
             float2 targetPosition = PositionLookup[target].Value;
             float2 direction = targetPosition - unitPosition.Value;
             float distanceSq = math.lengthsq(direction);
-            float attackRange = math.max(0f, weaponStats.Range);
+            float attackRange = 0f;
+            for (int weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
+                attackRange = math.max(attackRange, weapons[weaponIndex].Range);
+            attackRange = math.max(0f, attackRange);
 
             // Если цель уже в радиусе стрельбы, остаёмся на месте.
             if (distanceSq <= attackRange * attackRange)

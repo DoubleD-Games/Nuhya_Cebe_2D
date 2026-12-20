@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
 {

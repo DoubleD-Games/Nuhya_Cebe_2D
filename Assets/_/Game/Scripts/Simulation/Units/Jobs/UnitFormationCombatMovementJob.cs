@@ -33,7 +33,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public ComponentLookup<UnitPlayerOrder> PlayerOrderLookup;
 
         [ReadOnly]
-        public ComponentLookup<UnitWeaponStats> WeaponStatsLookup;
+        public BufferLookup<UnitWeaponState> WeaponStatesLookup;
 
         [ReadOnly]
         public ComponentLookup<UnitDetectionRange> DetectionRangeLookup;
@@ -121,17 +121,27 @@ namespace ModernWarfareRTS.Simulation.Units
                     break;
                 }
 
-                if (!WeaponStatsLookup.HasComponent(memberEntity))
+                if (!WeaponStatesLookup.HasBuffer(memberEntity))
                     continue;
 
-                float weaponRange = math.max(
-                    0f,
-                    WeaponStatsLookup[memberEntity].Range
-                );
+                DynamicBuffer<UnitWeaponState> memberWeapons =
+                    WeaponStatesLookup[memberEntity];
+
+                float memberMaximumRange = 0f;
+                for (int weaponIndex = 0; weaponIndex < memberWeapons.Length; weaponIndex++)
+                {
+                    memberMaximumRange = math.max(
+                        memberMaximumRange,
+                        memberWeapons[weaponIndex].Range
+                    );
+                }
+
+                if (memberMaximumRange <= 0f)
+                    continue;
 
                 minimumWeaponRange = math.min(
                     minimumWeaponRange,
-                    weaponRange
+                    memberMaximumRange
                 );
 
                 rangedMemberCount++;

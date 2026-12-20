@@ -9,7 +9,7 @@ namespace ModernWarfareRTS.Simulation.Units
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(UnitFormationCombatTargetSelectionSystem))]
-    [UpdateBefore(typeof(UnitAttackSystem))]
+    [UpdateBefore(typeof(UnitWeaponFireSystem))]
     public partial struct UnitFormationCombatMovementSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
@@ -35,8 +35,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     PlayerOrderLookup =
                         SystemAPI.GetComponentLookup<UnitPlayerOrder>(true),
 
-                    WeaponStatsLookup =
-                        SystemAPI.GetComponentLookup<UnitWeaponStats>(true),
+                    WeaponStatesLookup =
+                        SystemAPI.GetBufferLookup<UnitWeaponState>(true),
 
                     DetectionRangeLookup =
                         SystemAPI.GetComponentLookup<UnitDetectionRange>(true),

@@ -6,7 +6,7 @@ using ModernWarfareRTS.Simulation.Units;
 namespace ModernWarfareRTS.Simulation.Projectiles
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(UnitAttackSystem))]
+    [UpdateAfter(typeof(UnitWeaponFireSystem))]
     [UpdateBefore(typeof(DamageApplySystem))]
     [UpdateBefore(typeof(UnitDeathSystem))]
     public partial struct ProjectileMovementSystem : ISystem

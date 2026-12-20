@@ -1,9 +1,10 @@
 ﻿using Unity.Entities;
+using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(UnitAttackSystem))]
+    [UpdateAfter(typeof(DamageApplySystem))]
     public partial struct UnitDeathSystem : ISystem
     {
         public void OnCreate(ref SystemState state)

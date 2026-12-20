@@ -9,7 +9,7 @@ namespace ModernWarfareRTS.Simulation.Units
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(UnitFormationSeparationSystem))]
-    [UpdateBefore(typeof(UnitAttackSystem))]
+    [UpdateBefore(typeof(UnitWeaponFireSystem))]
     public partial struct UnitMovementIntentResolveSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
