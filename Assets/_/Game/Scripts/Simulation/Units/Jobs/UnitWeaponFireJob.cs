@@ -30,7 +30,8 @@ namespace ModernWarfareRTS.Simulation.Units
             in UnitPosition unitPosition,
             in UnitTeam unitTeam,
             in UnitMovementState movementState,
-            in UnitTurretState turretState,
+            in UnitCurrentTarget currentTarget,
+            ref UnitTurretState turretState,
             DynamicBuffer<UnitWeaponState> weapons,
             DynamicBuffer<UnitWeaponFirePointState> firePoints)
         {
@@ -39,6 +40,36 @@ namespace ModernWarfareRTS.Simulation.Units
                 movementState.Heading.y,
                 movementState.Heading.x
             );
+
+            // Поворачиваем башню в ECS, чтобы симуляция и отрисовка использовали один угол.
+            float desiredTurretAngle = bodyAngle;
+            bool hasTurretTarget = IsValidEnemy(currentTarget.Value, unitTeam.Value);
+
+            if (hasTurretTarget)
+            {
+                float2 turretAim = PositionLookup[currentTarget.Value].Value - unitPosition.Value;
+                if (math.lengthsq(turretAim) > EPSILON)
+                    desiredTurretAngle = math.atan2(turretAim.y, turretAim.x);
+            }
+
+            float turretDelta = math.atan2(
+                math.sin(desiredTurretAngle - turretState.CurrentAngleRadians),
+                math.cos(desiredTurretAngle - turretState.CurrentAngleRadians)
+            );
+
+            float maxTurretTurn = math.max(
+                0f,
+                turretState.TurnSpeedRadiansPerSecond * deltaTime
+            );
+
+            turretState.CurrentAngleRadians += math.clamp(
+                turretDelta,
+                -maxTurretTurn,
+                maxTurretTurn
+            );
+
+            turretState.DesiredAngleRadians = desiredTurretAngle;
+            turretState.HasTarget = (byte)(hasTurretTarget ? 1 : 0);
 
             for (int weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
             {
@@ -66,6 +97,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     if (math.lengthsq(aimDirection) > EPSILON)
                         desiredAngle = math.atan2(aimDirection.y, aimDirection.x);
                 }
+
+                weapon.DesiredAngleRadians = desiredAngle;
 
                 if (weapon.AimIndependently != 0)
                 {
