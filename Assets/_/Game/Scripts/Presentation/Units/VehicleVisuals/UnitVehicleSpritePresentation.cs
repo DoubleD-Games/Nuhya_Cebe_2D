@@ -4,6 +4,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
@@ -16,6 +17,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
         [Header("Профили визуальных моделей")]
         [Tooltip("Индекс массива соответствует UnitVisualProfileId.Value.")]
+        [FormerlySerializedAs("profilesByRole")]
         [SerializeField] private UnitVehicleVisualProfile[] profilesById = new UnitVehicleVisualProfile[6];
 
         public UnitVehicleVisualProfile[] ProfilesById => profilesById;

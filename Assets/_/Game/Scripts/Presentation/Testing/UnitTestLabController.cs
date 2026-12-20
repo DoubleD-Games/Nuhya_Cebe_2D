@@ -40,13 +40,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             "Красная команда"
         };
 
-        private static readonly string[] MOVEMENT_TYPE_NAMES =
-        {
-            "Гусеничная",
-            "Колёсная",
-            "Пехота"
-        };
-
         private World _world;
         private EntityManager _entityManager;
         private Entity _modeEntity = Entity.Null;
@@ -58,6 +51,7 @@ namespace ModernWarfareRTS.Presentation.Testing
         private EntityQuery _formationQuery;
         private EntityQuery _catalogQuery;
         private EntityQuery _weaponProfileCatalogQuery;
+        private EntityQuery _unitDefinitionCatalogQuery;
 
         private EntityArchetype _unitArchetype;
 
@@ -67,7 +61,6 @@ namespace ModernWarfareRTS.Presentation.Testing
         private string _statusMessage = "Подготовка тестовой лаборатории...";
         private int _selectedRole = (int)UnitRole.InfantryFightingVehicle;
         private int _selectedVisualProfileId = (int)UnitRole.InfantryFightingVehicle;
-        private int _selectedMovementType = (int)UnitMovementType.Tracked;
         private int _selectedTeam = BLUE_TEAM;
         private int _spawnCount = 10;
         private float _spawnSpacing = 1.5f;
@@ -142,6 +135,9 @@ namespace ModernWarfareRTS.Presentation.Testing
             _weaponProfileCatalogQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
             );
+            _unitDefinitionCatalogQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<UnitDefinitionCatalogTag>()
+            );
 
             UnitVehicleSpritePresentation presentation =
                 FindFirstObjectByType<UnitVehicleSpritePresentation>();
@@ -168,6 +164,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 typeof(UnitDetectionRange),
                 typeof(UnitTeam),
                 typeof(UnitRoleComponent),
+                typeof(UnitDefinitionId),
                 typeof(UnitVisualProfileId),
                 typeof(UnitDetectedTarget),
                 typeof(UnitCurrentTarget),
@@ -262,14 +259,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             );
 
             GUILayout.Space(6f);
-            GUILayout.Label("Модель передвижения");
-            _selectedMovementType = GUILayout.SelectionGrid(
-                _selectedMovementType,
-                MOVEMENT_TYPE_NAMES,
-                3
-            );
-
-            GUILayout.Space(6f);
             GUILayout.Label("Команда");
             _selectedTeam = GUILayout.SelectionGrid(
                 _selectedTeam,
@@ -355,7 +344,6 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _selectedTeam,
                 _spawnCount,
                 new float2(x, y),
-                (UnitMovementType)_selectedMovementType,
                 _selectedVisualProfileId
             );
 
@@ -369,7 +357,6 @@ namespace ModernWarfareRTS.Presentation.Testing
                 BLUE_TEAM,
                 _spawnCount,
                 new float2(-4f, 0f),
-                (UnitMovementType)_selectedMovementType,
                 _selectedVisualProfileId
             );
 
@@ -378,7 +365,6 @@ namespace ModernWarfareRTS.Presentation.Testing
                 RED_TEAM,
                 _spawnCount,
                 new float2(4f, 0f),
-                (UnitMovementType)_selectedMovementType,
                 _selectedVisualProfileId
             );
 
@@ -394,7 +380,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             int team,
             int count,
             float2 center,
-            UnitMovementType movementType,
             int visualProfileId)
         {
             if (_catalogQuery.IsEmptyIgnoreFilter)
@@ -446,15 +431,35 @@ namespace ModernWarfareRTS.Presentation.Testing
             DynamicBuffer<UnitWeaponProfileFirePointData> profileFirePoints =
                 _entityManager.GetBuffer<UnitWeaponProfileFirePointData>(weaponCatalogEntity, true);
 
-            GetRoleStats(
+            if (_unitDefinitionCatalogQuery.IsEmptyIgnoreFilter)
+            {
+                _statusMessage = "Не найден каталог игровых профилей юнитов. Проверьте UnitVehicleSpritePresentation.";
+                UnityEngine.Debug.LogError(_statusMessage);
+                return 0;
+            }
+
+            Entity unitDefinitionCatalogEntity =
+                _unitDefinitionCatalogQuery.GetSingletonEntity();
+
+            DynamicBuffer<UnitDefinitionData> unitDefinitions =
+                _entityManager.GetBuffer<UnitDefinitionData>(
+                    unitDefinitionCatalogEntity,
+                    true
+                );
+
+            if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
+                unitDefinitions,
                 role,
-                out float speed,
-                out float detectionRange,
-                out float health,
-                out float weaponRange,
-                out float damageMultiplier,
-                out float reloadTime
-            );
+                out UnitDefinitionData unitDefinition))
+            {
+                _statusMessage = $"Для роли {role} не найден ровно один игровой профиль.";
+                UnityEngine.Debug.LogError(_statusMessage);
+                return 0;
+            }
+
+            int resolvedVisualProfileId = unitDefinition.VisualProfileId >= 0
+                ? unitDefinition.VisualProfileId
+                : visualProfileId;
 
             using NativeArray<Entity> entities = _entityManager.CreateEntity(
                 _unitArchetype,
@@ -488,7 +493,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                     });
 
                 _entityManager.SetComponentData(entity,
-                    UnitMovementConfigurationFactory.Create(movementType, speed));
+                    unitDefinition.Movement);
 
                 float2 initialHeading = UnitMovementConfigurationFactory.GetInitialHeading();
                 _entityManager.SetComponentData(entity,
@@ -512,7 +517,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 CopyWeaponProfileToUnit(
                     _entityManager,
                     entity,
-                    visualProfileId,
+                    resolvedVisualProfileId,
                     initialTurretAngle,
                     weaponProfiles,
                     profileFirePoints
@@ -526,16 +531,19 @@ namespace ModernWarfareRTS.Presentation.Testing
                     });
 
                 _entityManager.SetComponentData(entity,
-                    new UnitDetectionRange { Radius = detectionRange });
+                    new UnitDetectionRange { Radius = unitDefinition.DetectionRange });
 
                 _entityManager.SetComponentData(entity,
                     new UnitTeam { Value = team });
 
                 _entityManager.SetComponentData(entity,
-                    new UnitRoleComponent { Value = role });
+                    new UnitRoleComponent { Value = unitDefinition.Role });
 
                 _entityManager.SetComponentData(entity,
-                    new UnitVisualProfileId { Value = visualProfileId });
+                    new UnitDefinitionId { Value = unitDefinition.DefinitionId });
+
+                _entityManager.SetComponentData(entity,
+                    new UnitVisualProfileId { Value = resolvedVisualProfileId });
 
                 _entityManager.SetComponentData(entity,
                     new UnitCurrentTarget { Value = Entity.Null });
@@ -543,16 +551,16 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _entityManager.SetComponentData(entity,
                     new UnitHealth
                     {
-                        Current = health,
-                        Max = health
+                        Current = unitDefinition.MaxHealth,
+                        Max = unitDefinition.MaxHealth
                     });
 
                 _entityManager.SetComponentData(entity,
                     new UnitWeaponStats
                     {
-                        Damage = definition.Damage * damageMultiplier,
-                        Range = weaponRange,
-                        ReloadTime = reloadTime,
+                        Damage = definition.Damage * unitDefinition.DamageMultiplier,
+                        Range = unitDefinition.WeaponRange,
+                        ReloadTime = unitDefinition.ReloadTime,
                         ProjectileSpeed = definition.Speed,
                         ProjectileType = definition.Type,
                         MaxLifetime = definition.MaxLifetime,
@@ -735,74 +743,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             return false;
         }
 
-        private static void GetRoleStats(
-            UnitRole role,
-            out float speed,
-            out float detectionRange,
-            out float health,
-            out float weaponRange,
-            out float damageMultiplier,
-            out float reloadTime)
-        {
-            switch (role)
-            {
-                case UnitRole.Armor:
-                    speed = 1.5f;
-                    detectionRange = 6f;
-                    health = 240f;
-                    weaponRange = 6f;
-                    damageMultiplier = 2f;
-                    reloadTime = 1.8f;
-                    break;
-
-                case UnitRole.Infantry:
-                    speed = 2f;
-                    detectionRange = 5f;
-                    health = 100f;
-                    weaponRange = 4f;
-                    damageMultiplier = 1f;
-                    reloadTime = 1f;
-                    break;
-
-                case UnitRole.InfantryFightingVehicle:
-                    speed = 2.1f;
-                    detectionRange = 6f;
-                    health = 160f;
-                    weaponRange = 4.5f;
-                    damageMultiplier = 1.4f;
-                    reloadTime = 1.1f;
-                    break;
-
-                case UnitRole.Recon:
-                    speed = 3.2f;
-                    detectionRange = 8f;
-                    health = 70f;
-                    weaponRange = 3f;
-                    damageMultiplier = 0.7f;
-                    reloadTime = 0.8f;
-                    break;
-
-                case UnitRole.FireSupport:
-                    speed = 1.25f;
-                    detectionRange = 7f;
-                    health = 90f;
-                    weaponRange = 8f;
-                    damageMultiplier = 2.5f;
-                    reloadTime = 2.5f;
-                    break;
-
-                case UnitRole.Support:
-                default:
-                    speed = 1.7f;
-                    detectionRange = 5f;
-                    health = 120f;
-                    weaponRange = 3.5f;
-                    damageMultiplier = 0.8f;
-                    reloadTime = 1.4f;
-                    break;
-            }
-        }
-
         private void OnDestroy()
         {
             Time.timeScale = 1f;
@@ -824,6 +764,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _formationQuery.Dispose();
                 _catalogQuery.Dispose();
                 _weaponProfileCatalogQuery.Dispose();
+                _unitDefinitionCatalogQuery.Dispose();
                 _queriesCreated = false;
             }
         }

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b1c0d9e7f6a4321c0d9e8f7a6b52345, type: 3}
+  m_Name: Infantry
+  m_EditorClassIdentifier:
+  definitionId: 1002
+  role: 1
+  visualProfileId: -1
+  visualProfile: {fileID: 0}
+  maxHealth: 100
+  detectionRange: 5
+  movementType: 2
+  maxForwardSpeed: 2
+  maxReverseSpeed: 1.3
+  acceleration: 3.5
+  braking: 4.5
+  maxTurnRateDegrees: 257.831
+  minTurnRadius: 0
+  wheelBase: 0
+  maxSteeringAngleDegrees: 0
+  canPivotTurn: 1
+  weaponRange: 4
+  damageMultiplier: 1
+  reloadTime: 1

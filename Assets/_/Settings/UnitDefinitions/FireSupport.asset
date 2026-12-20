@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b1c0d9e7f6a4321c0d9e8f7a6b52345, type: 3}
+  m_Name: FireSupport
+  m_EditorClassIdentifier:
+  definitionId: 1005
+  role: 4
+  visualProfileId: 4
+  visualProfile: {fileID: 11400000, guid: c30f5e7a9b1d4268c6e0f2a4d5b7c931, type: 2}
+  maxHealth: 90
+  detectionRange: 7
+  movementType: 0
+  maxForwardSpeed: 1.25
+  maxReverseSpeed: 0.5625
+  acceleration: 1.4
+  braking: 2.2
+  maxTurnRateDegrees: 63.025
+  minTurnRadius: 0.75
+  wheelBase: 0
+  maxSteeringAngleDegrees: 0
+  canPivotTurn: 1
+  weaponRange: 8
+  damageMultiplier: 2.5
+  reloadTime: 2.5

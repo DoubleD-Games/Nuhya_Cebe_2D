@@ -18,6 +18,7 @@ namespace ModernWarfareRTS.Simulation.Units
         private bool _hasSpawned;
         private EntityQuery _testLabModeQuery;
         private EntityQuery _weaponProfileCatalogQuery;
+        private EntityQuery _unitDefinitionCatalogQuery;
 
         public void OnCreate(ref SystemState state)
         {
@@ -27,6 +28,9 @@ namespace ModernWarfareRTS.Simulation.Units
             );
             _weaponProfileCatalogQuery = state.GetEntityQuery(
                 ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
+            );
+            _unitDefinitionCatalogQuery = state.GetEntityQuery(
+                ComponentType.ReadOnly<UnitDefinitionCatalogTag>()
             );
         }
 
@@ -74,10 +78,34 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
-            if (_weaponProfileCatalogQuery.IsEmptyIgnoreFilter)
+            if (_weaponProfileCatalogQuery.IsEmptyIgnoreFilter ||
+                _unitDefinitionCatalogQuery.IsEmptyIgnoreFilter)
                 return;
 
             EntityManager entityManager = state.EntityManager;
+
+            Entity unitDefinitionCatalogEntity =
+                _unitDefinitionCatalogQuery.GetSingletonEntity();
+
+            DynamicBuffer<UnitDefinitionData> unitDefinitions =
+                entityManager.GetBuffer<UnitDefinitionData>(
+                    unitDefinitionCatalogEntity,
+                    true
+                );
+
+            for (int roleIndex = 0; roleIndex < 6; roleIndex++)
+            {
+                if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
+                    unitDefinitions,
+                    (UnitRole)roleIndex,
+                    out _))
+                {
+                    UnityEngine.Debug.LogError(
+                        $"Для роли {(UnitRole)roleIndex} должен быть назначен ровно один игровой профиль."
+                    );
+                    return;
+                }
+            }
 
             bool hasWeaponProfileCatalog = !_weaponProfileCatalogQuery.IsEmptyIgnoreFilter;
             DynamicBuffer<UnitWeaponProfileData> weaponProfiles = default;
@@ -107,6 +135,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitDetectionRange),
                     typeof(UnitTeam),
                     typeof(UnitRoleComponent),
+                    typeof(UnitDefinitionId),
                     typeof(UnitVisualProfileId),
                     typeof(UnitDetectedTarget),
                     typeof(UnitCurrentTarget),
@@ -146,15 +175,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 UnitRole role = (UnitRole)(i % 6);
                 roleCounts[(int)role]++;
 
-                GetRoleStats(
+                if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
+                    unitDefinitions,
                     role,
-                    out float speed,
-                    out float detectionRange,
-                    out float health,
-                    out float weaponRange,
-                    out float damageMultiplier,
-                    out float reloadTime
-                );
+                    out UnitDefinitionData unitDefinition))
+                    continue;
 
                 int projectileType = GetProjectileTypeForRole(role);
 
@@ -168,9 +193,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 entityManager.SetComponentData(entities[i],
                     new UnitPosition { Value = position });
-                UnitMovementType movementType =
-                    UnitMovementConfigurationFactory.GetDefaultTypeForRole(role);
-
                 entityManager.SetComponentData(entities[i],
                     new UnitMovement
                     {
@@ -178,8 +200,10 @@ namespace ModernWarfareRTS.Simulation.Units
                         Speed = 0f
                     });
 
-                entityManager.SetComponentData(entities[i],
-                    UnitMovementConfigurationFactory.Create(movementType, speed));
+                entityManager.SetComponentData(
+                    entities[i],
+                    unitDefinition.Movement
+                );
 
                 float2 initialHeading =
                     UnitMovementConfigurationFactory.GetInitialHeading();
@@ -206,12 +230,16 @@ namespace ModernWarfareRTS.Simulation.Units
                         HasTarget = 0
                     });
                 entityManager.SetComponentData(entities[i],
-                    new UnitDetectionRange { Radius = detectionRange });
+                    new UnitDetectionRange { Radius = unitDefinition.DetectionRange });
                 entityManager.SetComponentData(entities[i],
                     new UnitTeam { Value = team });
                 entityManager.SetComponentData(entities[i],
-                    new UnitRoleComponent { Value = role });
-                int visualProfileId = (int)role;
+                    new UnitRoleComponent { Value = unitDefinition.Role });
+                entityManager.SetComponentData(entities[i],
+                    new UnitDefinitionId { Value = unitDefinition.DefinitionId });
+                int visualProfileId = unitDefinition.VisualProfileId >= 0
+                    ? unitDefinition.VisualProfileId
+                    : (int)role;
                 entityManager.SetComponentData(entities[i],
                     new UnitVisualProfileId { Value = visualProfileId });
 
@@ -235,13 +263,17 @@ namespace ModernWarfareRTS.Simulation.Units
                         HasTarget = 0
                     });
                 entityManager.SetComponentData(entities[i],
-                    new UnitHealth { Current = health, Max = health });
+                    new UnitHealth
+                    {
+                        Current = unitDefinition.MaxHealth,
+                        Max = unitDefinition.MaxHealth
+                    });
                 entityManager.SetComponentData(entities[i],
                     new UnitWeaponStats
                     {
-                        Damage = definition.Damage * damageMultiplier,
-                        Range = weaponRange,
-                        ReloadTime = reloadTime,
+                        Damage = definition.Damage * unitDefinition.DamageMultiplier,
+                        Range = unitDefinition.WeaponRange,
+                        ReloadTime = unitDefinition.ReloadTime,
                         ProjectileSpeed = definition.Speed,
                         ProjectileType = definition.Type,
                         MaxLifetime = definition.MaxLifetime,
@@ -381,48 +413,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
             definition = default;
             return false;
-        }
-
-        private static void GetRoleStats(
-            UnitRole role,
-            out float speed,
-            out float detectionRange,
-            out float health,
-            out float weaponRange,
-            out float damageMultiplier,
-            out float reloadTime)
-        {
-            switch (role)
-            {
-                case UnitRole.Armor:
-                    speed = 1.5f; detectionRange = 6f; health = 240f;
-                    weaponRange = 6f; damageMultiplier = 2f; reloadTime = 1.8f;
-                    break;
-                case UnitRole.Infantry:
-                    speed = 2f; detectionRange = 5f; health = 100f;
-                    weaponRange = 4f; damageMultiplier = 1f; reloadTime = 1f;
-                    break;
-                case UnitRole.InfantryFightingVehicle:
-                    speed = 2.1f; detectionRange = 6f; health = 160f;
-                    weaponRange = 4.5f; damageMultiplier = 1.4f; reloadTime = 1.1f;
-                    break;
-                case UnitRole.Recon:
-                    speed = 3.2f; detectionRange = 8f; health = 70f;
-                    weaponRange = 3f; damageMultiplier = 0.7f; reloadTime = 0.8f;
-                    break;
-                case UnitRole.FireSupport:
-                    speed = 1.25f; detectionRange = 7f; health = 90f;
-                    weaponRange = 8f; damageMultiplier = 2.5f; reloadTime = 2.5f;
-                    break;
-                case UnitRole.Support:
-                    speed = 1.7f; detectionRange = 5f; health = 120f;
-                    weaponRange = 3.5f; damageMultiplier = 0.8f; reloadTime = 1.4f;
-                    break;
-                default:
-                    speed = 2f; detectionRange = 5f; health = 100f;
-                    weaponRange = 4f; damageMultiplier = 1f; reloadTime = 1f;
-                    break;
-            }
         }
     }
 }

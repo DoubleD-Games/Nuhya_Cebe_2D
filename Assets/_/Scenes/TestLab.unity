@@ -544,10 +544,17 @@ MonoBehaviour:
   profilesById:
   - {fileID: 0}
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: b29e4d6f8a0c4137b5d9e1f2c4a6b830, type: 2}
+  - {fileID: 11400000, guid: a18f3c5d7e9b4026a4c8d0f1b3e5a729, type: 2}
   - {fileID: 11400000, guid: c30f5e7a9b1d4268c6e0f2a4d5b7c931, type: 2}
   - {fileID: 0}
+  unitDefinitions:
+  - {fileID: 11400000, guid: d10e2f3a4b5c46789a0b1c2d3e4f5061, type: 2}
+  - {fileID: 11400000, guid: d21f3a4b5c6d4789a1b2c3d4e5f60712, type: 2}
+  - {fileID: 11400000, guid: d32a4b5c6d7e489ab2c3d4e5f6071823, type: 2}
+  - {fileID: 11400000, guid: d43b5c6d7e8f49a0b3c4d5e6f7182934, type: 2}
+  - {fileID: 11400000, guid: d54c6d7e8f904ab1c4d5e6f718293a45, type: 2}
+  - {fileID: 11400000, guid: d65d7e8f901a4bc2d5e6f718293a4b56, type: 2}
   visualScale: 1
   showDebugMessages: 1
 --- !u!4 &1900000002
