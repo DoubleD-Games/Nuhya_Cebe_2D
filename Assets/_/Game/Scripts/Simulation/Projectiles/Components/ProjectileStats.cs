@@ -22,6 +22,5 @@ namespace ModernWarfareRTS.Simulation.Projectiles
         public float ExplosionRadius;
         public float FuseDelay;
 
-        public float GravityScale;
     }
 }
