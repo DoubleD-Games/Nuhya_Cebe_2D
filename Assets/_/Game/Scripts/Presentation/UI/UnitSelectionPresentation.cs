@@ -194,7 +194,7 @@ namespace ModernWarfareRTS.Presentation.UI
                 ComponentType.ReadOnly<UnitPlayerOrder>(),
                 ComponentType.ReadOnly<UnitHealth>(),
                 ComponentType.ReadOnly<UnitTeam>(),
-                ComponentType.ReadOnly<UnitWeaponStats>(),
+                ComponentType.ReadOnly<UnitWeaponState>(),
                 ComponentType.ReadOnly<UnitMovementPlanState>(),
                 ComponentType.ReadOnly<UnitMovementWaypoint>()
             );
@@ -380,8 +380,25 @@ namespace ModernWarfareRTS.Presentation.UI
                 UnitTeam team =
                     _entityManager.GetComponentData<UnitTeam>(entity);
 
-                UnitWeaponStats weapon =
-                    _entityManager.GetComponentData<UnitWeaponStats>(entity);
+                DynamicBuffer<UnitWeaponState> weapons =
+                    _entityManager.GetBuffer<UnitWeaponState>(entity, true);
+
+                float totalDamage = 0f;
+                float maximumRange = 0f;
+                float fastestReload = float.MaxValue;
+
+                // Для нескольких установок показываем суммарный урон залпа,
+                // наибольшую дальность и минимальное время перезарядки.
+                for (int weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
+                {
+                    UnitWeaponState weapon = weapons[weaponIndex];
+                    totalDamage += weapon.Damage;
+                    maximumRange = math.max(maximumRange, weapon.Range);
+                    fastestReload = math.min(fastestReload, weapon.ReloadTime);
+                }
+
+                if (fastestReload == float.MaxValue)
+                    fastestReload = 0f;
 
                 _selectedCount++;
 
@@ -401,9 +418,9 @@ namespace ModernWarfareRTS.Presentation.UI
                     _singleHealth = health.Current;
                     _singleMaxHealth = health.Max;
 
-                    _singleDamage = weapon.Damage;
-                    _singleRange = weapon.Range;
-                    _singleReload = weapon.ReloadTime;
+                    _singleDamage = totalDamage;
+                    _singleRange = maximumRange;
+                    _singleReload = fastestReload;
 
                     _singleTeam = team.Value;
 
