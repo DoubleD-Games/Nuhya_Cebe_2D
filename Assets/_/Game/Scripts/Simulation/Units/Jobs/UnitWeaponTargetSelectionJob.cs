@@ -36,7 +36,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 float range = math.max(0f, weapon.Range);
                 float rangeSq = range * range;
 
-                // Приказ игрока имеет приоритет, если цель жива и находится в дальности установки.
+                // Ручной приказ игрока всегда имеет приоритет над автоматическим выбором.
                 if (attackOrder.HasTarget != 0 &&
                     IsValidEnemy(attackOrder.Target, unitTeam.Value))
                 {
@@ -52,10 +52,11 @@ namespace ModernWarfareRTS.Simulation.Units
                     }
                 }
 
-                // Если ручной приказ не применим, сохраняем текущую цель,
-                // пока она остаётся живой и находится в дальности этого оружия.
-                // Это предотвращает переключение между равноудалёнными целями каждый кадр.
+                // Для режима «ближайшая цель» сохраняем текущую цель,
+                // пока она жива и остаётся в пределах дальности оружия.
+                // Режимы по запасу здоровья каждый раз оценивают весь список обнаруженных целей.
                 if (selectedTarget == Entity.Null &&
+                    weapon.TargetPriority == (int)WeaponTargetPriority.Nearest &&
                     range > 0f &&
                     IsValidEnemy(weapon.Target, unitTeam.Value))
                 {
@@ -71,7 +72,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     }
                 }
 
-                // Если текущая цель потеряна или вышла из дальности, выбираем ближайшую обнаруженную.
                 if (selectedTarget == Entity.Null && range > 0f)
                 {
                     for (int targetIndex = 0; targetIndex < detectedTargets.Length; targetIndex++)
@@ -89,12 +89,15 @@ namespace ModernWarfareRTS.Simulation.Units
                         if (distanceSq > rangeSq)
                             continue;
 
-                        bool isCloser = distanceSq < bestDistanceSq;
-                        bool winsTie = distanceSq == bestDistanceSq &&
-                            IsEntityBefore(candidate, selectedTarget);
-
-                        if (!isCloser && !winsTie)
+                        if (!IsBetterCandidate(
+                            candidate,
+                            selectedTarget,
+                            distanceSq,
+                            bestDistanceSq,
+                            weapon.TargetPriority))
+                        {
                             continue;
+                        }
 
                         selectedTarget = candidate;
                         bestDistanceSq = distanceSq;
@@ -120,11 +123,39 @@ namespace ModernWarfareRTS.Simulation.Units
                    HealthLookup[target].Current > 0f;
         }
 
-        private static bool IsEntityBefore(Entity candidate, Entity current)
+        private bool IsBetterCandidate(
+            Entity candidate,
+            Entity current,
+            float candidateDistanceSq,
+            float currentDistanceSq,
+            int priority)
         {
             if (current == Entity.Null)
                 return true;
 
+            float candidateHealth = HealthLookup[candidate].Current;
+            float currentHealth = HealthLookup[current].Current;
+
+            if (priority == (int)WeaponTargetPriority.LowestHealth &&
+                candidateHealth != currentHealth)
+            {
+                return candidateHealth < currentHealth;
+            }
+
+            if (priority == (int)WeaponTargetPriority.HighestHealth &&
+                candidateHealth != currentHealth)
+            {
+                return candidateHealth > currentHealth;
+            }
+
+            if (candidateDistanceSq != currentDistanceSq)
+                return candidateDistanceSq < currentDistanceSq;
+
+            return IsEntityBefore(candidate, current);
+        }
+
+        private static bool IsEntityBefore(Entity candidate, Entity current)
+        {
             if (candidate.Index != current.Index)
                 return candidate.Index < current.Index;
 

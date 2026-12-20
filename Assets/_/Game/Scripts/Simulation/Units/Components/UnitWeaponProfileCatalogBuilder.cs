@@ -89,6 +89,7 @@ namespace ModernWarfareRTS.Presentation.Units
                         AimIndependently = (byte)(mount.HasSeparateSprite && mount.AimIndependently ? 1 : 0),
                         TurnSpeedRadiansPerSecond = math.radians(mount.TurnSpeed),
                         Damage = weapon.Damage,
+                        TargetPriority = (int)weapon.TargetPriority,
                         Range = weapon.Range,
                         ReloadTime = weapon.ReloadTime,
                         ProjectileSpeed = weapon.ProjectileSpeed,

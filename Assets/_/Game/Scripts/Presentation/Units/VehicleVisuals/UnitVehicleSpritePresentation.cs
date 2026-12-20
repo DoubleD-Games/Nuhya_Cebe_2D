@@ -364,6 +364,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     state.TurnSpeedRadiansPerSecond = math.radians(mount.TurnSpeed);
 
                     state.Damage = weapon.Damage;
+                    state.TargetPriority = (int)weapon.TargetPriority;
                     state.Range = weapon.Range;
                     state.ReloadTime = weapon.ReloadTime;
                     state.ProjectileSpeed = weapon.ProjectileSpeed;
@@ -702,6 +703,7 @@ namespace ModernWarfareRTS.Presentation.Units
             WeaponDefinition weapon)
         {
             state.Damage = weapon.Damage;
+            state.TargetPriority = (int)weapon.TargetPriority;
             state.Range = weapon.Range;
             state.ReloadTime = weapon.ReloadTime;
             state.ProjectileSpeed = weapon.ProjectileSpeed;

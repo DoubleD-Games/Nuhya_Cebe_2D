@@ -265,6 +265,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     CooldownRemaining = 0f,
                     ShotSequence = 0,
                     Damage = profile.Damage,
+                    TargetPriority = profile.TargetPriority,
                     Range = profile.Range,
                     ReloadTime = profile.ReloadTime,
                     ProjectileSpeed = profile.ProjectileSpeed,

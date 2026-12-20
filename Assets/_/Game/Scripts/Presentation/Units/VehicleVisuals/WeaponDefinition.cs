@@ -1,5 +1,6 @@
 using UnityEngine;
 using ModernWarfareRTS.Simulation.Projectiles;
+using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
@@ -15,6 +16,9 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField, Min(0f)] private float damage = 10f;
         [SerializeField, Min(0f)] private float range = 4f;
         [SerializeField, Min(0.01f)] private float reloadTime = 1f;
+
+        [Header("Выбор целей")]
+        [SerializeField] private WeaponTargetPriority targetPriority = WeaponTargetPriority.Nearest;
 
         [Header("Боеприпас")]
         [SerializeField, Min(0f)] private float projectileSpeed = 20f;
@@ -38,6 +42,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public float Damage => damage;
         public float Range => range;
         public float ReloadTime => reloadTime;
+        public WeaponTargetPriority TargetPriority => targetPriority;
         public float ProjectileSpeed => projectileSpeed;
         public ProjectileType ProjectileType => projectileType;
         public float MaxLifetime => maxLifetime;
