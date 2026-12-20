@@ -34,6 +34,7 @@ namespace ModernWarfareRTS.Presentation.Units
         private EntityQuery _unitQuery;
         private World _world;
         private bool _queryCreated;
+        private string[] _profileSnapshots;
         private bool _capacityWarningShown;
         private float _nextDiagnosticTime;
         private int _diagnosticEntityCount, _diagnosticProfileCount, _diagnosticBodyCount, _diagnosticTurretCount;
@@ -56,6 +57,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
             _entityManager = _world.EntityManager;
             UnitWeaponProfileCatalogRuntime.Ensure(_entityManager, profilesById);
+            _profileSnapshots = CaptureProfileSnapshots();
             _unitQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.ReadOnly<UnitPosition>(),
@@ -70,6 +72,7 @@ namespace ModernWarfareRTS.Presentation.Units
         private void LateUpdate()
         {
             if (!_queryCreated) return;
+            RefreshChangedProfiles();
             CollectInstances();
             _diagnosticDrawCalls = _diagnosticMeshFailures = _diagnosticMaterialFailures = 0;
             _diagnosticRenderInfo = "отрисовка ещё не проверена";
@@ -79,6 +82,231 @@ namespace ModernWarfareRTS.Presentation.Units
             {
                 _nextDiagnosticTime = Time.unscaledTime + 2f;
                 LogDiagnostics();
+            }
+        }
+
+        private string[] CaptureProfileSnapshots()
+        {
+            if (profilesById == null)
+                return System.Array.Empty<string>();
+
+            string[] snapshots = new string[profilesById.Length];
+            for (int i = 0; i < profilesById.Length; i++)
+            {
+                UnitVehicleVisualProfile profile = profilesById[i];
+                snapshots[i] = profile == null ? null : JsonUtility.ToJson(profile);
+            }
+
+            return snapshots;
+        }
+
+        private void RefreshChangedProfiles()
+        {
+            string[] currentSnapshots = CaptureProfileSnapshots();
+            int previousLength = _profileSnapshots == null ? 0 : _profileSnapshots.Length;
+            bool[] changed = new bool[currentSnapshots.Length];
+            bool hasChanges = currentSnapshots.Length != previousLength;
+
+            for (int i = 0; i < currentSnapshots.Length; i++)
+            {
+                string previous = i < previousLength ? _profileSnapshots[i] : null;
+                changed[i] = !string.Equals(previous, currentSnapshots[i], System.StringComparison.Ordinal);
+                hasChanges |= changed[i];
+            }
+
+            if (!hasChanges)
+                return;
+
+            // Сначала обновляем каталог: новые юниты сразу получат актуальную конфигурацию.
+            UnitWeaponProfileCatalogRuntime.Refresh(_entityManager, profilesById);
+
+            using NativeArray<Entity> entities = _unitQuery.ToEntityArray(Allocator.Temp);
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+                int profileId = _entityManager.GetComponentData<UnitVisualProfileId>(entity).Value;
+
+                if (profileId < 0 || profileId >= changed.Length || !changed[profileId])
+                    continue;
+
+                UnitVehicleVisualProfile profile = profilesById[profileId];
+                if (profile == null ||
+                    !_entityManager.HasBuffer<UnitWeaponState>(entity) ||
+                    !_entityManager.HasBuffer<UnitWeaponFirePointState>(entity))
+                    continue;
+
+                float bodyAngle = 0f;
+                if (_entityManager.HasComponent<UnitMovementState>(entity))
+                {
+                    float2 heading = _entityManager.GetComponentData<UnitMovementState>(entity).Heading;
+                    if (math.lengthsq(heading) > 0.0001f)
+                        bodyAngle = math.atan2(heading.y, heading.x);
+                }
+
+                float turretAngle = bodyAngle;
+                if (_entityManager.HasComponent<UnitTurretState>(entity))
+                    turretAngle = _entityManager.GetComponentData<UnitTurretState>(entity).CurrentAngleRadians;
+
+                SyncUnitWeaponConfiguration(entity, profile, bodyAngle, turretAngle);
+            }
+
+            _profileSnapshots = currentSnapshots;
+
+            if (showDebugMessages)
+                UnityEngine.Debug.Log("Изменения профилей техники применены к существующим ECS-юнитам.");
+        }
+
+        private void SyncUnitWeaponConfiguration(
+            Entity entity,
+            UnitVehicleVisualProfile profile,
+            float bodyAngle,
+            float turretAngle)
+        {
+            DynamicBuffer<UnitWeaponState> states =
+                _entityManager.GetBuffer<UnitWeaponState>(entity);
+            DynamicBuffer<UnitWeaponFirePointState> firePoints =
+                _entityManager.GetBuffer<UnitWeaponFirePointState>(entity);
+
+            UnitWeaponVisualDefinition[] definitions = profile.WeaponVisuals;
+            var validSlotIds = new HashSet<int>();
+
+            if (definitions != null)
+            {
+                for (int i = 0; i < definitions.Length; i++)
+                {
+                    UnitWeaponVisualDefinition definition = definitions[i];
+                    if (definition == null || string.IsNullOrWhiteSpace(definition.SlotId))
+                        continue;
+
+                    int slotId = GetStableSlotId(definition.SlotId);
+                    if (!validSlotIds.Add(slotId))
+                        continue;
+
+                    bool attachToTurret = definition.AttachToTurret;
+                    UnitWeaponParentPart parentPart = attachToTurret
+                        ? UnitWeaponParentPart.Turret
+                        : UnitWeaponParentPart.Body;
+                    float parentAngle = attachToTurret ? turretAngle : bodyAngle;
+                    float rotationOffsetRadians = math.radians(definition.RotationOffset);
+                    byte hasSeparateMount = (byte)(definition.HasSeparateSprite ? 1 : 0);
+                    byte aimIndependently = (byte)(
+                        definition.HasSeparateSprite && definition.AimIndependently ? 1 : 0
+                    );
+
+                    int stateIndex = FindWeaponState(states, slotId);
+                    UnitWeaponState state = stateIndex >= 0
+                        ? states[stateIndex]
+                        : new UnitWeaponState
+                        {
+                            SlotId = slotId,
+                            CurrentAngleRadians = parentAngle + rotationOffsetRadians,
+                            DesiredAngleRadians = parentAngle + rotationOffsetRadians,
+                            Target = Entity.Null,
+                            CooldownRemaining = 0f,
+                            ShotSequence = 0
+                        };
+
+                    if (stateIndex >= 0 && state.AimIndependently == 0 && aimIndependently != 0)
+                    {
+                        state.CurrentAngleRadians = parentAngle + rotationOffsetRadians;
+                        state.DesiredAngleRadians = state.CurrentAngleRadians;
+                    }
+
+                    state.ParentPart = parentPart;
+                    state.MountOffset = new float2(
+                        definition.MountOffset.x,
+                        definition.MountOffset.y
+                    );
+                    state.RotationOffsetRadians = rotationOffsetRadians;
+                    state.HasSeparateMount = hasSeparateMount;
+                    state.AimIndependently = aimIndependently;
+                    state.TurnSpeedRadiansPerSecond = math.radians(definition.TurnSpeed);
+                    state.Damage = definition.Damage;
+                    state.Range = definition.Range;
+                    state.ReloadTime = definition.ReloadTime;
+                    state.ProjectileSpeed = definition.ProjectileSpeed;
+                    state.ProjectileType = (int)definition.ProjectileType;
+                    state.MaxLifetime = definition.MaxLifetime;
+                    state.MaxTravelDistance = definition.MaxTravelDistance;
+                    state.SpreadAngleRadians = math.radians(definition.SpreadAngleDegrees);
+                    state.ExplosionRadius = definition.ExplosionRadius;
+                    state.FuseDelay = definition.FuseDelay;
+                    state.GravityScale = definition.GravityScale;
+
+                    if (stateIndex >= 0)
+                        states[stateIndex] = state;
+                    else
+                        states.Add(state);
+
+                    if (definition.FirePoints == null)
+                        continue;
+
+                    for (int pointIndex = 0; pointIndex < definition.FirePoints.Length; pointIndex++)
+                    {
+                        UnitWeaponFirePoint point = definition.FirePoints[pointIndex];
+                        if (point == null)
+                            continue;
+
+                        string pointName = string.IsNullOrWhiteSpace(point.PointId)
+                            ? "point_" + pointIndex
+                            : point.PointId.Trim();
+
+                        firePoints.Add(new UnitWeaponFirePointState
+                        {
+                            SlotId = slotId,
+                            PointId = GetStableSlotId(pointName),
+                            LocalPosition = new float2(
+                                point.LocalPosition.x,
+                                point.LocalPosition.y
+                            )
+                        });
+                    }
+                }
+            }
+
+            // Удаляем установки, которых больше нет в профиле, не затрагивая состояние остальных.
+            for (int i = states.Length - 1; i >= 0; i--)
+            {
+                if (!validSlotIds.Contains(states[i].SlotId))
+                    states.RemoveAt(i);
+            }
+
+            // Точки вылета целиком пересобираются из текущего профиля.
+            firePoints.Clear();
+            if (definitions == null)
+                return;
+
+            for (int i = 0; i < definitions.Length; i++)
+            {
+                UnitWeaponVisualDefinition definition = definitions[i];
+                if (definition == null || string.IsNullOrWhiteSpace(definition.SlotId) ||
+                    definition.FirePoints == null)
+                    continue;
+
+                int slotId = GetStableSlotId(definition.SlotId);
+                if (!validSlotIds.Contains(slotId))
+                    continue;
+
+                for (int pointIndex = 0; pointIndex < definition.FirePoints.Length; pointIndex++)
+                {
+                    UnitWeaponFirePoint point = definition.FirePoints[pointIndex];
+                    if (point == null)
+                        continue;
+
+                    string pointName = string.IsNullOrWhiteSpace(point.PointId)
+                        ? "point_" + pointIndex
+                        : point.PointId.Trim();
+
+                    firePoints.Add(new UnitWeaponFirePointState
+                    {
+                        SlotId = slotId,
+                        PointId = GetStableSlotId(pointName),
+                        LocalPosition = new float2(
+                            point.LocalPosition.x,
+                            point.LocalPosition.y
+                        )
+                    });
+                }
             }
         }
 
