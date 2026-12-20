@@ -58,18 +58,15 @@ namespace ModernWarfareRTS.Simulation.Units
                     true
                 );
 
-            for (int roleIndex = 0; roleIndex < 6; roleIndex++)
+            if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
+                unitDefinitions,
+                UnitRole.InfantryFightingVehicle,
+                out UnitDefinitionData unitDefinition))
             {
-                if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
-                    unitDefinitions,
-                    (UnitRole)roleIndex,
-                    out _))
-                {
-                    UnityEngine.Debug.LogError(
-                        $"Для роли {(UnitRole)roleIndex} должен быть назначен ровно один игровой профиль."
-                    );
-                    return;
-                }
+                UnityEngine.Debug.LogError(
+                    "Для БМП-1 не найден единственный игровой профиль. Проверьте UnitDefinitionCatalog."
+                );
+                return;
             }
 
             bool hasWeaponProfileCatalog = !_weaponProfileCatalogQuery.IsEmptyIgnoreFilter;
@@ -117,7 +114,6 @@ namespace ModernWarfareRTS.Simulation.Units
             int gridWidth = (int)math.ceil(math.sqrt(UNIT_COUNT));
             int blueCount = 0;
             int redCount = 0;
-            int[] roleCounts = new int[6];
 
             for (int i = 0; i < UNIT_COUNT; i++)
             {
@@ -133,15 +129,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 if (team == BLUE_TEAM) blueCount++;
                 else redCount++;
-
-                UnitRole role = (UnitRole)(i % 6);
-                roleCounts[(int)role]++;
-
-                if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
-                    unitDefinitions,
-                    role,
-                    out UnitDefinitionData unitDefinition))
-                    continue;
 
                 entityManager.SetComponentData(entities[i],
                     new UnitPosition { Value = position });
@@ -191,7 +178,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     new UnitDefinitionId { Value = unitDefinition.DefinitionId });
                 int visualProfileId = unitDefinition.VisualProfileId >= 0
                     ? unitDefinition.VisualProfileId
-                    : (int)role;
+                    : (int)UnitRole.InfantryFightingVehicle;
                 entityManager.SetComponentData(entities[i],
                     new UnitVisualProfileId { Value = visualProfileId });
 
@@ -235,12 +222,7 @@ namespace ModernWarfareRTS.Simulation.Units
             UnityEngine.Debug.Log(
                 $"Создано юнитов: {UNIT_COUNT}. " +
                 $"Синяя команда: {blueCount}. Красная команда: {redCount}. " +
-                $"Танки: {roleCounts[(int)UnitRole.Armor]}. " +
-                $"Пехота: {roleCounts[(int)UnitRole.Infantry]}. " +
-                $"БМП: {roleCounts[(int)UnitRole.InfantryFightingVehicle]}. " +
-                $"Разведка: {roleCounts[(int)UnitRole.Recon]}. " +
-                $"Огневая поддержка: {roleCounts[(int)UnitRole.FireSupport]}. " +
-                $"Поддержка: {roleCounts[(int)UnitRole.Support]}."
+                $"БМП-1: {UNIT_COUNT}."
             );
         }
 
