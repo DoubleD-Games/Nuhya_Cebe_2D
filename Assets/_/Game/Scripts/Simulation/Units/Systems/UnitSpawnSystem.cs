@@ -110,6 +110,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitVisualProfileId),
                     typeof(UnitDetectedTarget),
                     typeof(UnitCurrentTarget),
+                    typeof(UnitAttackTargetOrder),
                     typeof(UnitHealth),
                     typeof(UnitWeaponStats),
                     typeof(UnitWeaponCooldown),
@@ -227,6 +228,12 @@ namespace ModernWarfareRTS.Simulation.Units
                 }
                 entityManager.SetComponentData(entities[i],
                     new UnitCurrentTarget { Value = Entity.Null });
+                entityManager.SetComponentData(entities[i],
+                    new UnitAttackTargetOrder
+                    {
+                        Target = Entity.Null,
+                        HasTarget = 0
+                    });
                 entityManager.SetComponentData(entities[i],
                     new UnitHealth { Current = health, Max = health });
                 entityManager.SetComponentData(entities[i],
