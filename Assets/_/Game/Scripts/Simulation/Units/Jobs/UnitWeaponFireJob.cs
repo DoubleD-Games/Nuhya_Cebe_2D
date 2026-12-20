@@ -461,6 +461,9 @@ namespace ModernWarfareRTS.Simulation.Units
                     SpreadAngleDegrees = math.degrees(weapon.SpreadAngleRadians),
                     ExplosionRadius = weapon.ExplosionRadius,
                     FuseDelay = weapon.FuseDelay,
+                    ImpactBehavior = weapon.ImpactBehavior,
+                    HitRadius = weapon.HitRadius,
+                    DetonateOnMiss = weapon.DetonateOnMiss,
                 }
             );
         }

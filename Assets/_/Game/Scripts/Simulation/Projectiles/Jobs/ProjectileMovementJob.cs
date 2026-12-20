@@ -10,7 +10,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
     [BurstCompile]
     public partial struct ProjectileMovementJob : IJobEntity
     {
-        private const float HIT_RADIUS = 0.35f;
         private const float EPSILON = 0.000001f;
 
         [ReadOnly]
@@ -168,7 +167,9 @@ namespace ModernWarfareRTS.Simulation.Projectiles
 
             float distanceSq = math.lengthsq(closestRelativePoint);
 
-            if (distanceSq <= HIT_RADIUS * HIT_RADIUS)
+            float hitRadius = math.max(0.01f, projectileStats.HitRadius);
+
+            if (distanceSq <= hitRadius * hitRadius)
             {
                 float2 impactPosition =
                     startPosition +
@@ -180,10 +181,15 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 float fuseDelay =
                     math.max(0f, projectileStats.FuseDelay);
 
-                if (explosionRadius > 0f)
+                bool hasExplosionBehavior =
+                    projectileStats.ImpactBehavior != ProjectileImpactBehavior.DirectDamage &&
+                    explosionRadius > 0f;
+
+                if (hasExplosionBehavior)
                 {
                     // Боеприпас с задержкой остаётся в точке контакта до подрыва.
-                    if (fuseDelay > 0f)
+                    if (projectileStats.ImpactBehavior == ProjectileImpactBehavior.DelayedExplosion &&
+                        fuseDelay > 0f)
                     {
                         projectilePosition.Value = impactPosition;
                         flightState.HasImpacted = 1;
@@ -229,10 +235,14 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                     startPosition +
                     (endPosition - startPosition) * closestPointFactor;
 
-                // Взрывные боеприпасы детонируют в точке падения,
-                // даже если прямого попадания по технике не произошло.
-                if (projectileStats.ExplosionRadius > 0f)
+                // Для каждого профиля отдельно задаётся, должен ли боеприпас
+                // детонировать после промаха.
+                if (projectileStats.DetonateOnMiss != 0 &&
+                    projectileStats.ImpactBehavior != ProjectileImpactBehavior.DirectDamage &&
+                    projectileStats.ExplosionRadius > 0f)
+                {
                     CreateExplosionEvent(sortKey, missPosition, projectileStats);
+                }
 
                 CommandBuffer.DestroyEntity(sortKey, projectileEntity);
                 return;

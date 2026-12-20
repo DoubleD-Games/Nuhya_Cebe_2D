@@ -15,13 +15,7 @@ MonoBehaviour:
   damage: 10
   range: 4
   reloadTime: 1
-  projectileSpeed: 20
-  projectileType: 0
-  maxLifetime: 10
-  maxTravelDistance: 40
-  spreadAngleDegrees: 0
-  explosionRadius: 0
-  fuseDelay: 0
+  projectileDefinition: {fileID: 11400000, guid: 5835edf3048566c41a5b28be9a7ef922, type: 2}
   useBurstFire: 0
   burstSizeMin: 2
   burstSizeMax: 4

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 using ModernWarfareRTS.Simulation.Units;
+using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
@@ -55,6 +56,15 @@ namespace ModernWarfareRTS.Presentation.Units
                     continue;
                 }
 
+                ProjectileDefinition projectile = weapon.ProjectileDefinition;
+                if (projectile == null)
+                {
+                    UnityEngine.Debug.LogError(
+                        $"Для оружия «{weapon.name}» игрового профиля «{definition.name}» не назначен профиль боеприпаса.",
+                        weapon);
+                    continue;
+                }
+
                 catalog.Add(new UnitDefinitionData
                 {
                     DefinitionId = definition.DefinitionId,
@@ -80,13 +90,16 @@ namespace ModernWarfareRTS.Presentation.Units
                     WeaponMinRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range)),
                     WeaponRange = math.max(0f, weapon.Range),
                     WeaponReloadTime = math.max(0.01f, weapon.ReloadTime),
-                    WeaponProjectileSpeed = math.max(0f, weapon.ProjectileSpeed),
-                    WeaponProjectileType = (int)weapon.ProjectileType,
-                    WeaponMaxLifetime = math.max(0f, weapon.MaxLifetime),
-                    WeaponMaxTravelDistance = math.max(0f, weapon.MaxTravelDistance),
-                    WeaponSpreadAngleRadians = math.radians(math.clamp(weapon.SpreadAngleDegrees, 0f, 180f)),
-                    WeaponExplosionRadius = math.max(0f, weapon.ExplosionRadius),
-                    WeaponFuseDelay = math.max(0f, weapon.FuseDelay),
+                    WeaponProjectileSpeed = math.max(0f, projectile.Speed),
+                    WeaponProjectileType = (int)projectile.Type,
+                    WeaponMaxLifetime = math.max(0f, projectile.MaxLifetime),
+                    WeaponMaxTravelDistance = math.max(0f, projectile.MaxTravelDistance),
+                    WeaponSpreadAngleRadians = math.radians(math.clamp(projectile.SpreadAngleDegrees, 0f, 180f)),
+                    WeaponExplosionRadius = math.max(0f, projectile.ExplosionRadius),
+                    WeaponFuseDelay = math.max(0f, projectile.FuseDelay),
+                    WeaponImpactBehavior = projectile.ImpactBehavior,
+                    WeaponHitRadius = math.max(0.01f, projectile.HitRadius),
+                    WeaponDetonateOnMiss = (byte)(projectile.DetonateOnMiss ? 1 : 0),
                     WeaponUseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0),
                     WeaponBurstSizeMin = math.clamp(weapon.BurstSizeMin, 2, 10),
                     WeaponBurstSizeMax = math.clamp(weapon.BurstSizeMax, math.clamp(weapon.BurstSizeMin, 2, 10), 10),

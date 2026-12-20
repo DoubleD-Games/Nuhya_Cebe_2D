@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
+using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
@@ -76,6 +77,13 @@ namespace ModernWarfareRTS.Presentation.Units
                         continue;
                     }
 
+                    ProjectileDefinition projectile = weapon.ProjectileDefinition;
+                    if (projectile == null)
+                    {
+                        UnityEngine.Debug.LogError($"Для оружия «{weapon.name}» не назначен профиль боеприпаса.", weapon);
+                        continue;
+                    }
+
                     weapons.Add(new ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData
                     {
                         DefinitionId = definition.DefinitionId,
@@ -94,13 +102,16 @@ namespace ModernWarfareRTS.Presentation.Units
                         MinRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range)),
                         Range = weapon.Range,
                         ReloadTime = weapon.ReloadTime,
-                        ProjectileSpeed = weapon.ProjectileSpeed,
-                        ProjectileType = (int)weapon.ProjectileType,
-                        MaxLifetime = weapon.MaxLifetime,
-                        MaxTravelDistance = weapon.MaxTravelDistance,
-                        SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees),
-                        ExplosionRadius = weapon.ExplosionRadius,
-                        FuseDelay = weapon.FuseDelay,
+                        ProjectileSpeed = projectile.Speed,
+                        ProjectileType = (int)projectile.Type,
+                        MaxLifetime = projectile.MaxLifetime,
+                        MaxTravelDistance = projectile.MaxTravelDistance,
+                        SpreadAngleRadians = math.radians(projectile.SpreadAngleDegrees),
+                        ExplosionRadius = projectile.ExplosionRadius,
+                        FuseDelay = projectile.FuseDelay,
+                        ImpactBehavior = projectile.ImpactBehavior,
+                        HitRadius = projectile.HitRadius,
+                        DetonateOnMiss = (byte)(projectile.DetonateOnMiss ? 1 : 0),
                         UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0),
                         BurstSizeMin = math.clamp(weapon.BurstSizeMin, 2, 10),
                         BurstSizeMax = math.clamp(weapon.BurstSizeMax, math.clamp(weapon.BurstSizeMin, 2, 10), 10),

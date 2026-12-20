@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: DefaultBullet
   m_EditorClassIdentifier: 
   Type: 0
-  Damage: 10
   Speed: 20
   MaxLifetime: 10
-  MaxTravelDistance: 100
-  SpreadAngleDegrees: 11.9
+  MaxTravelDistance: 40
+  SpreadAngleDegrees: 0
+  HitRadius: 0.2
+  ImpactBehavior: 0
+  DetonateOnMiss: 0
   ExplosionRadius: 0
   FuseDelay: 0

@@ -40,6 +40,9 @@ namespace ModernWarfareRTS.Simulation.Units
             state.SpreadAngleRadians = definition.WeaponSpreadAngleRadians;
             state.ExplosionRadius = definition.WeaponExplosionRadius;
             state.FuseDelay = definition.WeaponFuseDelay;
+            state.ImpactBehavior = definition.WeaponImpactBehavior;
+            state.HitRadius = definition.WeaponHitRadius;
+            state.DetonateOnMiss = definition.WeaponDetonateOnMiss;
             state.UseBurstFire = definition.WeaponUseBurstFire;
             state.BurstSizeMin = definition.WeaponBurstSizeMin;
             state.BurstSizeMax = definition.WeaponBurstSizeMax;

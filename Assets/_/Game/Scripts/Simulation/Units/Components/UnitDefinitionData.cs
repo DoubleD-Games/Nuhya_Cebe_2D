@@ -1,4 +1,5 @@
 using Unity.Entities;
+using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
@@ -26,6 +27,9 @@ namespace ModernWarfareRTS.Simulation.Units
         public float WeaponSpreadAngleRadians;
         public float WeaponExplosionRadius;
         public float WeaponFuseDelay;
+        public ProjectileImpactBehavior WeaponImpactBehavior;
+        public float WeaponHitRadius;
+        public byte WeaponDetonateOnMiss;
         public byte WeaponUseBurstFire;
         public int WeaponBurstSizeMin;
         public int WeaponBurstSizeMax;

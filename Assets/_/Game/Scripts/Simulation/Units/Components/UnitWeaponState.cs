@@ -1,5 +1,6 @@
 using Unity.Entities;
 using Unity.Mathematics;
+using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
@@ -43,6 +44,9 @@ namespace ModernWarfareRTS.Simulation.Units
         public float SpreadAngleRadians;
         public float ExplosionRadius;
         public float FuseDelay;
+        public ProjectileImpactBehavior ImpactBehavior;
+        public float HitRadius;
+        public byte DetonateOnMiss;
         // Настройки очередей. Общие для любой сущности с UnitWeaponState, включая будущую пехоту.
         public byte UseBurstFire;
         public int BurstSizeMin;

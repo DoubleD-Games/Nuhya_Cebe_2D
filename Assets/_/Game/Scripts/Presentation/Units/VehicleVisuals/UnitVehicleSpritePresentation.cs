@@ -5,6 +5,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Serialization;
+using ModernWarfareRTS.Simulation.Projectiles;
 using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
@@ -119,6 +120,10 @@ namespace ModernWarfareRTS.Presentation.Units
                 WeaponDefinition fallbackWeapon = definition.DefaultWeapon;
                 snapshot.Append('|');
                 snapshot.Append(fallbackWeapon == null ? "null" : JsonUtility.ToJson(fallbackWeapon));
+                snapshot.Append('|');
+                snapshot.Append(fallbackWeapon == null || fallbackWeapon.ProjectileDefinition == null
+                    ? "null"
+                    : JsonUtility.ToJson(fallbackWeapon.ProjectileDefinition));
 
                 UnitWeaponAssignment[] assignments = definition.WeaponAssignments;
                 if (assignments != null)
@@ -132,6 +137,11 @@ namespace ModernWarfareRTS.Presentation.Units
                         snapshot.Append(assignment == null || assignment.Weapon == null
                             ? "null"
                             : JsonUtility.ToJson(assignment.Weapon));
+                        snapshot.Append('|');
+                        snapshot.Append(assignment == null || assignment.Weapon == null ||
+                                        assignment.Weapon.ProjectileDefinition == null
+                            ? "null"
+                            : JsonUtility.ToJson(assignment.Weapon.ProjectileDefinition));
                     }
                 }
 
@@ -322,9 +332,10 @@ namespace ModernWarfareRTS.Presentation.Units
 
                     WeaponDefinition weapon =
                         UnitWeaponProfileCatalogBuilder.FindAssignedWeapon(unitDefinition, mount.SlotId);
-                    if (weapon == null)
+                    if (weapon == null || weapon.ProjectileDefinition == null)
                         continue;
 
+                    ProjectileDefinition projectile = weapon.ProjectileDefinition;
                     int slotId = GetStableSlotId(mount.SlotId);
                     if (!validSlotIds.Add(slotId))
                         continue;
@@ -369,13 +380,16 @@ namespace ModernWarfareRTS.Presentation.Units
                     state.MinRange = Mathf.Clamp(weapon.MinRange, 0f, Mathf.Max(0f, weapon.Range));
                     state.Range = weapon.Range;
                     state.ReloadTime = weapon.ReloadTime;
-                    state.ProjectileSpeed = weapon.ProjectileSpeed;
-                    state.ProjectileType = (int)weapon.ProjectileType;
-                    state.MaxLifetime = weapon.MaxLifetime;
-                    state.MaxTravelDistance = weapon.MaxTravelDistance;
-                    state.SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees);
-                    state.ExplosionRadius = weapon.ExplosionRadius;
-                    state.FuseDelay = weapon.FuseDelay;
+                    state.ProjectileSpeed = projectile.Speed;
+                    state.ProjectileType = (int)projectile.Type;
+                    state.MaxLifetime = projectile.MaxLifetime;
+                    state.MaxTravelDistance = projectile.MaxTravelDistance;
+                    state.SpreadAngleRadians = math.radians(projectile.SpreadAngleDegrees);
+                    state.ExplosionRadius = projectile.ExplosionRadius;
+                    state.FuseDelay = projectile.FuseDelay;
+                    state.ImpactBehavior = projectile.ImpactBehavior;
+                    state.HitRadius = projectile.HitRadius;
+                    state.DetonateOnMiss = (byte)(projectile.DetonateOnMiss ? 1 : 0);
 
                     byte previousBurstMode = state.UseBurstFire;
                     state.UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0);
@@ -703,19 +717,26 @@ namespace ModernWarfareRTS.Presentation.Units
             ref UnitWeaponState state,
             WeaponDefinition weapon)
         {
+            ProjectileDefinition projectile = weapon.ProjectileDefinition;
+            if (projectile == null)
+                return;
+
             state.Damage = weapon.Damage;
             state.TargetPriority = (int)weapon.TargetPriority;
             state.RequireStationary = (byte)(weapon.RequireStationary ? 1 : 0);
             state.MinRange = Mathf.Clamp(weapon.MinRange, 0f, Mathf.Max(0f, weapon.Range));
             state.Range = weapon.Range;
             state.ReloadTime = weapon.ReloadTime;
-            state.ProjectileSpeed = weapon.ProjectileSpeed;
-            state.ProjectileType = (int)weapon.ProjectileType;
-            state.MaxLifetime = weapon.MaxLifetime;
-            state.MaxTravelDistance = weapon.MaxTravelDistance;
-            state.SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees);
-            state.ExplosionRadius = weapon.ExplosionRadius;
-            state.FuseDelay = weapon.FuseDelay;
+            state.ProjectileSpeed = projectile.Speed;
+            state.ProjectileType = (int)projectile.Type;
+            state.MaxLifetime = projectile.MaxLifetime;
+            state.MaxTravelDistance = projectile.MaxTravelDistance;
+            state.SpreadAngleRadians = math.radians(projectile.SpreadAngleDegrees);
+            state.ExplosionRadius = projectile.ExplosionRadius;
+            state.FuseDelay = projectile.FuseDelay;
+            state.ImpactBehavior = projectile.ImpactBehavior;
+            state.HitRadius = projectile.HitRadius;
+            state.DetonateOnMiss = (byte)(projectile.DetonateOnMiss ? 1 : 0);
 
             byte previousBurstMode = state.UseBurstFire;
             state.UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0);

@@ -9,7 +9,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
     {
         public int Type;
 
-        public float Damage;
         public float Speed;
 
         public float MaxLifetime;

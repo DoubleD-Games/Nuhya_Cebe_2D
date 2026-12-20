@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Grenade
   m_EditorClassIdentifier: 
   Type: 3
-  Damage: 60
   Speed: 40
   MaxLifetime: 10
   MaxTravelDistance: 100
   SpreadAngleDegrees: 6.2
+  HitRadius: 0.35
+  ImpactBehavior: 2
+  DetonateOnMiss: 1
   ExplosionRadius: 3
   FuseDelay: 3

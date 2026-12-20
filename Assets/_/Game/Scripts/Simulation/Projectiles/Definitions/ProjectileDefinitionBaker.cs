@@ -44,7 +44,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
             {
                 Type = (int)definition.Type,
 
-                Damage = definition.Damage,
                 Speed = definition.Speed,
 
                 MaxLifetime = definition.MaxLifetime,

@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: TankShell
   m_EditorClassIdentifier: 
   Type: 1
-  Damage: 60
   Speed: 40
   MaxLifetime: 10
   MaxTravelDistance: 100
   SpreadAngleDegrees: 6.2
+  HitRadius: 0.35
+  ImpactBehavior: 0
+  DetonateOnMiss: 0
   ExplosionRadius: 0
   FuseDelay: 0

@@ -5,7 +5,7 @@ using ModernWarfareRTS.Simulation.Units;
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Самостоятельный игровой профиль оружия, не зависящий от спрайта и места установки.
+    /// Профиль оружия: боевые характеристики установки и ссылка на отдельный профиль боеприпаса.
     /// </summary>
     [CreateAssetMenu(
         fileName = "WeaponDefinition",
@@ -23,13 +23,7 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private bool requireStationary;
 
         [Header("Боеприпас")]
-        [SerializeField, Min(0f)] private float projectileSpeed = 20f;
-        [SerializeField] private ProjectileType projectileType = ProjectileType.Bullet;
-        [SerializeField, Min(0f)] private float maxLifetime = 10f;
-        [SerializeField, Min(0f)] private float maxTravelDistance = 40f;
-        [SerializeField, Range(0f, 180f)] private float spreadAngleDegrees;
-        [SerializeField, Min(0f)] private float explosionRadius;
-        [SerializeField, Min(0f)] private float fuseDelay;
+        [SerializeField] private ProjectileDefinition projectileDefinition;
 
         [Header("Стрельба очередями")]
         [SerializeField] private bool useBurstFire;
@@ -46,13 +40,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public float ReloadTime => reloadTime;
         public WeaponTargetPriority TargetPriority => targetPriority;
         public bool RequireStationary => requireStationary;
-        public float ProjectileSpeed => projectileSpeed;
-        public ProjectileType ProjectileType => projectileType;
-        public float MaxLifetime => maxLifetime;
-        public float MaxTravelDistance => maxTravelDistance;
-        public float SpreadAngleDegrees => spreadAngleDegrees;
-        public float ExplosionRadius => explosionRadius;
-        public float FuseDelay => fuseDelay;
+        public ProjectileDefinition ProjectileDefinition => projectileDefinition;
         public bool UseBurstFire => useBurstFire;
         public int BurstSizeMin => burstSizeMin;
         public int BurstSizeMax => burstSizeMax;
@@ -67,12 +55,6 @@ namespace ModernWarfareRTS.Presentation.Units
             range = Mathf.Max(0f, range);
             minRange = Mathf.Clamp(minRange, 0f, range);
             reloadTime = Mathf.Max(0.01f, reloadTime);
-            projectileSpeed = Mathf.Max(0f, projectileSpeed);
-            maxLifetime = Mathf.Max(0f, maxLifetime);
-            maxTravelDistance = Mathf.Max(0f, maxTravelDistance);
-            spreadAngleDegrees = Mathf.Clamp(spreadAngleDegrees, 0f, 180f);
-            explosionRadius = Mathf.Max(0f, explosionRadius);
-            fuseDelay = Mathf.Max(0f, fuseDelay);
             burstSizeMin = Mathf.Clamp(burstSizeMin, 2, 10);
             burstSizeMax = Mathf.Clamp(burstSizeMax, burstSizeMin, 10);
             burstShotInterval = Mathf.Max(0.01f, burstShotInterval);
