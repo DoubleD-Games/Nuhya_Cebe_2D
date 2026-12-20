@@ -267,7 +267,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     if (ammo.DefinitionId != definitionId || ammo.SlotId != profile.SlotId) continue;
                     ammoStates.Add(new UnitWeaponAmmoState
                     {
-                        SlotId = ammo.SlotId, TargetMask = ammo.TargetMask, Damage = ammo.Damage,
+                        SlotId = ammo.SlotId, AmmoId = ammo.AmmoId, RoundsRemaining = ammo.InitialRounds, TargetMask = ammo.TargetMask, Damage = ammo.Damage,
                         ProjectileSpeed = ammo.ProjectileSpeed, ProjectileType = ammo.ProjectileType,
                         MaxLifetime = ammo.MaxLifetime, MaxTravelDistance = ammo.MaxTravelDistance,
                         SpreadAngleRadians = ammo.SpreadAngleRadians, ExplosionRadius = ammo.ExplosionRadius,
@@ -294,6 +294,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     AmmoStartIndex = unitAmmoStartIndex,
                     AmmoCount = unitAmmoCount,
                     SelectedAmmoIndex = -1,
+                    ManualAmmoIndex = -1,
                     Damage = profile.Damage,
                     TargetPriority = profile.TargetPriority,
                     RequireStationary = profile.RequireStationary,

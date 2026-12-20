@@ -14,6 +14,9 @@ namespace ModernWarfareRTS.Presentation.Units
         [Tooltip("Уникальное имя варианта боеприпаса внутри оружия.")]
         public string AmmoId = "default";
 
+        [Tooltip("Начальный запас. -1 означает неограниченное количество.")]
+        public int InitialRounds = -1;
+
         [Tooltip("Профиль полёта и воздействия боеприпаса.")]
         public ProjectileDefinition Projectile;
 

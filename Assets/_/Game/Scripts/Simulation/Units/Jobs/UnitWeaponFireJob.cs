@@ -292,6 +292,12 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 if (spawnedProjectiles > 0)
                 {
+                    if (ammo.RoundsRemaining > 0)
+                    {
+                        ammo.RoundsRemaining--;
+                        ammoStates[weapon.SelectedAmmoIndex] = ammo;
+                    }
+
                     weapon.ShotSequence++;
 
                     if (weapon.UseBurstFire != 0)

@@ -46,6 +46,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public int AmmoStartIndex;
         public int AmmoCount;
         public int SelectedAmmoIndex;
+        public int ManualAmmoIndex;
 
         public byte UseBurstFire;
         public int BurstSizeMin;

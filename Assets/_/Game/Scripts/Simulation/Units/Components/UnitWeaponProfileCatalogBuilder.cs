@@ -171,6 +171,8 @@ namespace ModernWarfareRTS.Presentation.Units
                         definition.DefinitionId,
                         slotId,
                         ammo.Projectile,
+                        ammo.AmmoId,
+                        ammo.InitialRounds,
                         ammo.TargetMask,
                         ammo.Damage >= 0f ? ammo.Damage : weapon.Damage
                     ));
@@ -182,6 +184,8 @@ namespace ModernWarfareRTS.Presentation.Units
                     definition.DefinitionId,
                     slotId,
                     weapon.ProjectileDefinition,
+                    "default",
+                    -1,
                     WeaponAmmoTargetMask.All,
                     weapon.Damage
                 ));
@@ -194,6 +198,8 @@ namespace ModernWarfareRTS.Presentation.Units
             int definitionId,
             int slotId,
             ProjectileDefinition projectile,
+            string ammoId,
+            int initialRounds,
             WeaponAmmoTargetMask targetMask,
             float damage)
         {
@@ -201,6 +207,8 @@ namespace ModernWarfareRTS.Presentation.Units
             {
                 DefinitionId = definitionId,
                 SlotId = slotId,
+                AmmoId = new Unity.Collections.FixedString64Bytes(string.IsNullOrWhiteSpace(ammoId) ? "default" : ammoId.Trim()),
+                InitialRounds = initialRounds < 0 ? -1 : initialRounds,
                 TargetMask = targetMask,
                 Damage = math.max(0f, damage),
                 ProjectileSpeed = math.max(0f, projectile.Speed),

@@ -125,10 +125,26 @@ namespace ModernWarfareRTS.Simulation.Units
             int start = math.max(0, weapon.AmmoStartIndex);
             int end = math.min(ammoStates.Length, start + math.max(0, weapon.AmmoCount));
 
+            // Ручной выбор имеет приоритет; несовместимый с целью снаряд не используется.
+            if (weapon.ManualAmmoIndex >= 0)
+            {
+                int manualIndex = weapon.ManualAmmoIndex;
+                if (manualIndex < start || manualIndex >= end)
+                    return false;
+
+                UnitWeaponAmmoState manualAmmo = ammoStates[manualIndex];
+                if (manualAmmo.RoundsRemaining == 0 ||
+                    (manualAmmo.TargetMask & targetMask) == 0)
+                    return false;
+
+                selectedIndex = manualIndex;
+                return true;
+            }
+
             // Порядок в боекомплекте задаёт приоритет выбора при совпадении нескольких масок.
             for (int i = start; i < end; i++)
             {
-                if ((ammoStates[i].TargetMask & targetMask) == 0)
+                if (ammoStates[i].RoundsRemaining == 0 || (ammoStates[i].TargetMask & targetMask) == 0)
                     continue;
 
                 selectedIndex = i;

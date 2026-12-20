@@ -1,4 +1,5 @@
 using Unity.Entities;
+using Unity.Collections;
 using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Simulation.Units
@@ -10,6 +11,8 @@ namespace ModernWarfareRTS.Simulation.Units
     {
         public int DefinitionId;
         public int SlotId;
+        public FixedString64Bytes AmmoId;
+        public int InitialRounds;
         public WeaponAmmoTargetMask TargetMask;
         public float Damage;
         public float ProjectileSpeed;
