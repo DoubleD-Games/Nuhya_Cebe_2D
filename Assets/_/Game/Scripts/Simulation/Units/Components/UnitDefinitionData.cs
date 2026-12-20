@@ -26,7 +26,6 @@ namespace ModernWarfareRTS.Simulation.Units
         public float WeaponSpreadAngleRadians;
         public float WeaponExplosionRadius;
         public float WeaponFuseDelay;
-        public float WeaponGravityScale;
         public byte WeaponUseBurstFire;
         public int WeaponBurstSizeMin;
         public int WeaponBurstSizeMax;
