@@ -285,7 +285,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             GUILayout.Label("ПКМ — приказ движения.");
             GUILayout.Label("F + ПКМ — фокус огня по цели.");
             GUILayout.Label("1 / 2 / 3 — прямоугольник / линия / колонна.");
-            GUILayout.Label("4 / 5 / 6 / 7 — наступление / оборона / удержание / отход.");
 
             GUILayout.EndScrollView();
             GUILayout.EndArea();
