@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b8a4c6d1e3f4059a7b8c9d0e1f23456, type: 3}
-  m_Name: RocketFireSupport
+  m_Name: BMP_1
   m_EditorClassIdentifier: 
   bodySprite: {fileID: 6128299156075563123, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
   turretSprite: {fileID: -2423230811885516303, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
