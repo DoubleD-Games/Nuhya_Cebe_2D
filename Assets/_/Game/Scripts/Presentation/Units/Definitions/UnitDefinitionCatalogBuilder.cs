@@ -32,10 +32,25 @@ namespace ModernWarfareRTS.Presentation.Units
                 }
 
                 WeaponDefinition weapon = definition.DefaultWeapon;
+                if (weapon == null && definition.WeaponAssignments != null)
+                {
+                    for (int assignmentIndex = 0;
+                         assignmentIndex < definition.WeaponAssignments.Length;
+                         assignmentIndex++)
+                    {
+                        UnitWeaponAssignment assignment = definition.WeaponAssignments[assignmentIndex];
+                        if (assignment != null && assignment.Weapon != null)
+                        {
+                            weapon = assignment.Weapon;
+                            break;
+                        }
+                    }
+                }
+
                 if (weapon == null)
                 {
                     UnityEngine.Debug.LogError(
-                        $"Для игрового профиля «{definition.name}» не назначен профиль основного оружия.",
+                        $"Для игрового профиля «{definition.name}» не назначено ни одного профиля оружия.",
                         definition);
                     continue;
                 }
