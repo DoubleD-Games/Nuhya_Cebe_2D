@@ -15,6 +15,7 @@ namespace ModernWarfareRTS.Simulation.Units
     public partial struct UnitWeaponFireJob : IJobEntity
     {
         private const float EPSILON = 0.000001f;
+        private const float AIM_TOLERANCE_RADIANS = 0.05235988f;
 
         [ReadOnly] public ComponentLookup<UnitPosition> PositionLookup;
         [ReadOnly] public ComponentLookup<UnitTeam> TeamLookup;
@@ -41,13 +42,30 @@ namespace ModernWarfareRTS.Simulation.Units
                 movementState.Heading.x
             );
 
+            // Основное орудие башни задаёт направление башни своим собственным выбранным противником.
+            // Это не позволяет башне сопровождать одну цель, а главному орудию стрелять в другую.
+            Entity turretAimTarget = currentTarget.Value;
+
+            for (int weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
+            {
+                UnitWeaponState candidateWeapon = weapons[weaponIndex];
+
+                if (candidateWeapon.AimIndependently == 0 &&
+                    candidateWeapon.ParentPart == UnitWeaponParentPart.Turret &&
+                    IsValidEnemy(candidateWeapon.Target, unitTeam.Value))
+                {
+                    turretAimTarget = candidateWeapon.Target;
+                    break;
+                }
+            }
+
             // Поворачиваем башню в ECS, чтобы симуляция и отрисовка использовали один угол.
             float desiredTurretAngle = bodyAngle;
-            bool hasTurretTarget = IsValidEnemy(currentTarget.Value, unitTeam.Value);
+            bool hasTurretTarget = IsValidEnemy(turretAimTarget, unitTeam.Value);
 
             if (hasTurretTarget)
             {
-                float2 turretAim = PositionLookup[currentTarget.Value].Value - unitPosition.Value;
+                float2 turretAim = PositionLookup[turretAimTarget].Value - unitPosition.Value;
                 if (math.lengthsq(turretAim) > EPSILON)
                     desiredTurretAngle = math.atan2(turretAim.y, turretAim.x);
             }
@@ -136,6 +154,27 @@ namespace ModernWarfareRTS.Simulation.Units
 
                 if (!hasValidTarget || weapon.CooldownRemaining > 0f ||
                     weapon.ProjectileSpeed <= EPSILON)
+                {
+                    weapons[weaponIndex] = weapon;
+                    continue;
+                }
+
+                // Не выпускаем снаряд, пока ствол действительно не довернулся к своей цели.
+                // Для неподвижной установки проверка также учитывает направление корпуса.
+                float2 targetAim = PositionLookup[target].Value - weaponPivot;
+                if (math.lengthsq(targetAim) <= EPSILON)
+                {
+                    weapons[weaponIndex] = weapon;
+                    continue;
+                }
+
+                float targetAimAngle = math.atan2(targetAim.y, targetAim.x);
+                float aimError = math.atan2(
+                    math.sin(targetAimAngle - weapon.CurrentAngleRadians),
+                    math.cos(targetAimAngle - weapon.CurrentAngleRadians)
+                );
+
+                if (math.abs(aimError) > AIM_TOLERANCE_RADIANS)
                 {
                     weapons[weaponIndex] = weapon;
                     continue;
