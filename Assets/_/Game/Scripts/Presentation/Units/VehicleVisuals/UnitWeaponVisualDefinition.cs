@@ -5,7 +5,7 @@ using ModernWarfareRTS.Simulation.Projectiles;
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Визуальная конфигурация одной оружейной установки техники.
+    /// Конфигурация одной оружейной установки техники: внешний вид, боевые параметры и точки вылета.
     /// </summary>
     [Serializable]
     public sealed class UnitWeaponVisualDefinition
