@@ -91,6 +91,7 @@ namespace ModernWarfareRTS.Presentation.Units
                         Damage = weapon.Damage,
                         TargetPriority = (int)weapon.TargetPriority,
                         RequireStationary = (byte)(weapon.RequireStationary ? 1 : 0),
+                        MinRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range)),
                         Range = weapon.Range,
                         ReloadTime = weapon.ReloadTime,
                         ProjectileSpeed = weapon.ProjectileSpeed,

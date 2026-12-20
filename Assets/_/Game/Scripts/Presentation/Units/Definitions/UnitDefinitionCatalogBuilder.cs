@@ -77,6 +77,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     },
                     WeaponDamage = math.max(0f, weapon.Damage),
                     WeaponRequireStationary = (byte)(weapon.RequireStationary ? 1 : 0),
+                    WeaponMinRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range)),
                     WeaponRange = math.max(0f, weapon.Range),
                     WeaponReloadTime = math.max(0.01f, weapon.ReloadTime),
                     WeaponProjectileSpeed = math.max(0f, weapon.ProjectileSpeed),

@@ -14,6 +14,7 @@ namespace ModernWarfareRTS.Presentation.Units
     {
         [Header("Основные характеристики")]
         [SerializeField, Min(0f)] private float damage = 10f;
+        [SerializeField, Min(0f)] private float minRange;
         [SerializeField, Min(0f)] private float range = 4f;
         [SerializeField, Min(0.01f)] private float reloadTime = 1f;
 
@@ -41,6 +42,7 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField, Range(0f, 1f)] private float shortBurstPauseMaxFactor = 0.25f;
 
         public float Damage => damage;
+        public float MinRange => minRange;
         public float Range => range;
         public float ReloadTime => reloadTime;
         public WeaponTargetPriority TargetPriority => targetPriority;
@@ -65,6 +67,7 @@ namespace ModernWarfareRTS.Presentation.Units
         {
             damage = Mathf.Max(0f, damage);
             range = Mathf.Max(0f, range);
+            minRange = Mathf.Clamp(minRange, 0f, range);
             reloadTime = Mathf.Max(0.01f, reloadTime);
             projectileSpeed = Mathf.Max(0f, projectileSpeed);
             maxLifetime = Mathf.Max(0f, maxLifetime);

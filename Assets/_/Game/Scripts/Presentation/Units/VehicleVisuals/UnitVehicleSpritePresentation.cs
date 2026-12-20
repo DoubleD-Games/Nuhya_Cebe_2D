@@ -366,6 +366,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     state.Damage = weapon.Damage;
                     state.TargetPriority = (int)weapon.TargetPriority;
                     state.RequireStationary = (byte)(weapon.RequireStationary ? 1 : 0);
+                    state.MinRange = Mathf.Clamp(weapon.MinRange, 0f, Mathf.Max(0f, weapon.Range));
                     state.Range = weapon.Range;
                     state.ReloadTime = weapon.ReloadTime;
                     state.ProjectileSpeed = weapon.ProjectileSpeed;
@@ -706,6 +707,7 @@ namespace ModernWarfareRTS.Presentation.Units
             state.Damage = weapon.Damage;
             state.TargetPriority = (int)weapon.TargetPriority;
             state.RequireStationary = (byte)(weapon.RequireStationary ? 1 : 0);
+            state.MinRange = Mathf.Clamp(weapon.MinRange, 0f, Mathf.Max(0f, weapon.Range));
             state.Range = weapon.Range;
             state.ReloadTime = weapon.ReloadTime;
             state.ProjectileSpeed = weapon.ProjectileSpeed;

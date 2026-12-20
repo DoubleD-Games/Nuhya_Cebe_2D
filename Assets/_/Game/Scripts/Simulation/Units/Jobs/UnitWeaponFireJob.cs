@@ -196,9 +196,11 @@ namespace ModernWarfareRTS.Simulation.Units
                 }
 
                 float2 targetPosition = PositionLookup[target].Value;
+                float minRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range));
+                float distanceSq = math.distancesq(unitPosition.Value, targetPosition);
                 float range = math.max(0f, weapon.Range);
 
-                if (math.distancesq(unitPosition.Value, targetPosition) > range * range)
+                if (distanceSq < minRange * minRange || distanceSq > range * range)
                 {
                     weapons[weaponIndex] = weapon;
                     continue;

@@ -267,6 +267,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     Damage = profile.Damage,
                     TargetPriority = profile.TargetPriority,
                     RequireStationary = profile.RequireStationary,
+                    MinRange = profile.MinRange,
                     Range = profile.Range,
                     ReloadTime = profile.ReloadTime,
                     ProjectileSpeed = profile.ProjectileSpeed,

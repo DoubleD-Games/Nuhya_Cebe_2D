@@ -33,6 +33,8 @@ namespace ModernWarfareRTS.Simulation.Units
                 UnitWeaponState weapon = weapons[weaponIndex];
                 Entity selectedTarget = Entity.Null;
                 float bestDistanceSq = float.MaxValue;
+                float minRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range));
+                float minRangeSq = minRange * minRange;
                 float range = math.max(0f, weapon.Range);
                 float rangeSq = range * range;
 
@@ -45,7 +47,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         PositionLookup[attackOrder.Target].Value
                     );
 
-                    if (manualDistanceSq <= rangeSq)
+                    if (manualDistanceSq >= minRangeSq && manualDistanceSq <= rangeSq)
                     {
                         selectedTarget = attackOrder.Target;
                         bestDistanceSq = manualDistanceSq;
@@ -65,7 +67,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         PositionLookup[weapon.Target].Value
                     );
 
-                    if (currentDistanceSq <= rangeSq)
+                    if (currentDistanceSq >= minRangeSq && currentDistanceSq <= rangeSq)
                     {
                         selectedTarget = weapon.Target;
                         bestDistanceSq = currentDistanceSq;
@@ -86,7 +88,7 @@ namespace ModernWarfareRTS.Simulation.Units
                             PositionLookup[candidate].Value
                         );
 
-                        if (distanceSq > rangeSq)
+                        if (distanceSq < minRangeSq || distanceSq > rangeSq)
                             continue;
 
                         if (!IsBetterCandidate(

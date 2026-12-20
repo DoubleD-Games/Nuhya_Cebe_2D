@@ -33,6 +33,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public float Damage;
         public int TargetPriority;
         public byte RequireStationary;
+        public float MinRange;
         public float Range;
         public float ReloadTime;
         public float ProjectileSpeed;
