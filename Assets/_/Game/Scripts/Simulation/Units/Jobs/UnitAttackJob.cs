@@ -37,8 +37,14 @@ namespace ModernWarfareRTS.Simulation.Units
             in UnitCurrentTarget currentTarget,
             in UnitWeaponStats weapon,
             ref UnitWeaponCooldown cooldown,
-            ref UnitShotSequence shotSequence)
+            ref UnitShotSequence shotSequence,
+            DynamicBuffer<UnitWeaponState> modularWeapons)
         {
+            // Если у юнита настроены модульные установки, старое одиночное оружие не стреляет.
+            // Это предотвращает дублирование выстрелов во время перехода на новую систему.
+            if (modularWeapons.Length > 0)
+                return;
+
             // Уменьшаем оставшееся время перезарядки.
             cooldown.Remaining = math.max(
                 0f,
