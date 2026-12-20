@@ -29,6 +29,7 @@ namespace ModernWarfareRTS.Simulation.Units
         {
             byte previousBurstMode = state.UseBurstFire;
             state.Damage = definition.WeaponDamage;
+            state.RequireStationary = definition.WeaponRequireStationary;
             state.Range = definition.WeaponRange;
             state.ReloadTime = definition.WeaponReloadTime;
             state.ProjectileSpeed = definition.WeaponProjectileSpeed;

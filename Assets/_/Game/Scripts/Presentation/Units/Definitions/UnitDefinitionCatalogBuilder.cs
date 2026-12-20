@@ -76,6 +76,7 @@ namespace ModernWarfareRTS.Presentation.Units
                         CanPivotTurn = (byte)(definition.CanPivotTurn ? 1 : 0)
                     },
                     WeaponDamage = math.max(0f, weapon.Damage),
+                    WeaponRequireStationary = (byte)(weapon.RequireStationary ? 1 : 0),
                     WeaponRange = math.max(0f, weapon.Range),
                     WeaponReloadTime = math.max(0.01f, weapon.ReloadTime),
                     WeaponProjectileSpeed = math.max(0f, weapon.ProjectileSpeed),

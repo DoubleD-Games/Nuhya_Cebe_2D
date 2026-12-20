@@ -15,6 +15,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public float DetectionRange;
         public UnitMovementConfiguration Movement;
         public float WeaponDamage;
+        public byte WeaponRequireStationary;
         public float WeaponRange;
         public float WeaponReloadTime;
         public float WeaponProjectileSpeed;

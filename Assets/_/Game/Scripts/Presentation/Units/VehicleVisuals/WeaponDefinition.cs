@@ -19,6 +19,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
         [Header("Выбор целей")]
         [SerializeField] private WeaponTargetPriority targetPriority = WeaponTargetPriority.Nearest;
+        [SerializeField] private bool requireStationary;
 
         [Header("Боеприпас")]
         [SerializeField, Min(0f)] private float projectileSpeed = 20f;
@@ -43,6 +44,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public float Range => range;
         public float ReloadTime => reloadTime;
         public WeaponTargetPriority TargetPriority => targetPriority;
+        public bool RequireStationary => requireStationary;
         public float ProjectileSpeed => projectileSpeed;
         public ProjectileType ProjectileType => projectileType;
         public float MaxLifetime => maxLifetime;

@@ -16,6 +16,7 @@ namespace ModernWarfareRTS.Simulation.Units
     {
         private const float EPSILON = 0.000001f;
         private const float AIM_TOLERANCE_RADIANS = 0.05235988f;
+        private const float MOVEMENT_SPEED_EPSILON = 0.05f;
 
         [ReadOnly] public ComponentLookup<UnitPosition> PositionLookup;
         [ReadOnly] public ComponentLookup<UnitTeam> TeamLookup;
@@ -152,7 +153,10 @@ namespace ModernWarfareRTS.Simulation.Units
                     weapon.BurstShotsTotal = 0;
                 }
 
-                if (!hasValidTarget || weapon.CooldownRemaining > 0f ||
+                bool isMoving = math.abs(movementState.CurrentSpeed) > MOVEMENT_SPEED_EPSILON;
+                bool movementBlocksFire = weapon.RequireStationary != 0 && isMoving;
+
+                if (!hasValidTarget || movementBlocksFire || weapon.CooldownRemaining > 0f ||
                     weapon.ProjectileSpeed <= EPSILON)
                 {
                     weapons[weaponIndex] = weapon;

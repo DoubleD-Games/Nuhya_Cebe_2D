@@ -18,6 +18,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public float TurnSpeedRadiansPerSecond;
         public float Damage;
         public int TargetPriority;
+        public byte RequireStationary;
         public float Range;
         public float ReloadTime;
         public float ProjectileSpeed;

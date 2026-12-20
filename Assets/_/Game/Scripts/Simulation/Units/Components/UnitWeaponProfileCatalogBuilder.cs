@@ -90,6 +90,7 @@ namespace ModernWarfareRTS.Presentation.Units
                         TurnSpeedRadiansPerSecond = math.radians(mount.TurnSpeed),
                         Damage = weapon.Damage,
                         TargetPriority = (int)weapon.TargetPriority,
+                        RequireStationary = (byte)(weapon.RequireStationary ? 1 : 0),
                         Range = weapon.Range,
                         ReloadTime = weapon.ReloadTime,
                         ProjectileSpeed = weapon.ProjectileSpeed,

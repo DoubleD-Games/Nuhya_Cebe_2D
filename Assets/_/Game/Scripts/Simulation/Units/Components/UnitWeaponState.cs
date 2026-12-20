@@ -32,6 +32,7 @@ namespace ModernWarfareRTS.Simulation.Units
         // Боевые характеристики установки.
         public float Damage;
         public int TargetPriority;
+        public byte RequireStationary;
         public float Range;
         public float ReloadTime;
         public float ProjectileSpeed;
