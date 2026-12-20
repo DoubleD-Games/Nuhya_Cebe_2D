@@ -10,12 +10,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
         public float ElapsedTime;
         public float TraveledDistance;
 
-        // Текущая высота снаряда над игровой плоскостью.
-        public float Height;
-
-        // Текущая вертикальная скорость снаряда.
-        public float VerticalVelocity;
-
         // Признак того, что снаряд уже попал в цель.
         public byte HasImpacted;
 
