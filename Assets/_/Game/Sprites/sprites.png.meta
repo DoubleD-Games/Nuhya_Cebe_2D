@@ -454,11 +454,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 247
-        y: 349
-        width: 43
-        height: 42
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        y: 350
+        width: 5
+        height: 41
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -467,6 +467,94 @@ TextureImporter:
       bones: []
       spriteID: 0fff1e314fde9d2b0800000000000000
       internalID: -5559150632450785296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprites_15
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 350
+        width: 5
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a35fa0d423205e40a46b85124d1cee7
+      internalID: -371054571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprites_16
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 350
+        width: 3
+        height: 13
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41d4dd9ee51059740be20ea921ab73b1
+      internalID: 1838297256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprites_17
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 351
+        width: 7
+        height: 11
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04de0a131e7e60949baefa61fe24a87b
+      internalID: 736943083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprites_18
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 350
+        width: 5
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91d8f58b77a68854fa371cc97a086a03
+      internalID: -1747563194
       vertices: []
       indices: 
       edges: []
@@ -492,6 +580,10 @@ TextureImporter:
       sprites_12: 7010617245534139418
       sprites_13: -7039003182478323700
       sprites_14: -5559150632450785296
+      sprites_15: -371054571
+      sprites_16: 1838297256
+      sprites_17: 736943083
+      sprites_18: -1747563194
       sprites_2: -6110656803992641779
       sprites_3: 8553092956536608252
       sprites_4: 6708733205153277002

@@ -12,110 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b8a4c6d1e3f4059a7b8c9d0e1f23456, type: 3}
   m_Name: RocketFireSupport
   m_EditorClassIdentifier: 
-  bodyFrames:
-  - {fileID: 8365861095242508389, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 6532282386720748306, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 3361837253567698333, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -8409957532785138252, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -5879795600990397512, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -4548223498137731584, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 6546119205209412132, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -995120376386759253, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 2541990107991692017, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 3060555389384936706, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 3892210335675964633, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 3799937023324386208, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 2470874482337760512, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 180621288776261476, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -1195569956014816102, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -5371661514394623903, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -6649948319891840958, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 4053570354150098885, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -2448353511742406210, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 8112465659478759255, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 7751462668470173274, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -3611101560069607305, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -8356144020147691495, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -1740080620014202742, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 2943767700104871441, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 6636679852525718492, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 6305099873597330905, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -119222742373626288, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -3204171548083004196, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -5041879156250289287, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: 5166144482497501131, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  - {fileID: -4669941072716256320, guid: 8d5581c7107c0b945ac1cf20657313ea, type: 3}
-  bodyFrameZeroAngle: 0
-  bodyFramesClockwise: 1
+  bodySprite: {fileID: 6128299156075563123, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
+  turretSprite: {fileID: -2423230811885516303, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
+  bodyRotationOffset: 0
+  turretRotationOffset: 0
   bodyPivotOffset: {x: 0, y: 0}
-  bodyTurretMountOffsets:
-  - {x: -0.11, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  turretFrames:
-  - {fileID: -8961715924219961026, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -1381508832567768101, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -4820750738989267360, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 5180479104907496306, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 6516196059781452928, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -6436965703761519618, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -8644175481335500710, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 1398250109937512441, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -9134275742360520125, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -4856121535821399396, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -1317162087004281362, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 8658264738154516035, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 2473360093386050958, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -7790978710512937872, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 6640320506403090923, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 8039972923517902515, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -2601644791771559733, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 3329210675762670341, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 1456605974499030294, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 5532912641404408000, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -4392096062175464532, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 4546449832443528063, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 85212832343350803, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -5092978340162867525, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 2100644546722413992, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 9146126945586908265, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 6708371042113231537, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -3787367657714838994, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 9163097032251583935, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -6467538654415097695, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: -8461722224744612358, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  - {fileID: 7518020650929961701, guid: a7b40d0005fecff41b50926640c6aece, type: 3}
-  turretFrameZeroAngle: 0
-  turretFramesClockwise: 1
-  turretPivotOffset: {x: 0, y: 0}
-  turretMountOffset: {x: 0, y: 0}
+  bodyTurretMountOffset: {x: 0, y: 0}
   turretTurnSpeed: 180
+  weaponVisuals:
+  - SlotId: 1
+    Sprite: {fileID: 1838297256, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
+    AttachToTurret: 1
+    MountOffset: {x: -0.063, y: 0.625}
+    RotationOffset: 0
+    AimIndependently: 0
+    TurnSpeed: 0
+    FirePoints: []
+  - SlotId: 1
+    Sprite: {fileID: 736943083, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
+    AttachToTurret: 1
+    MountOffset: {x: 0.063, y: -0.2165}
+    RotationOffset: 0
+    AimIndependently: 1
+    TurnSpeed: 0
+    FirePoints: []
+  legacyBodyFrames: []
+  legacyTurretFrames: []
+  legacyBodyTurretMountOffsets: []
