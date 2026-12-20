@@ -74,8 +74,10 @@ namespace ModernWarfareRTS.Presentation.Units
             maxTurnRateDegrees = Mathf.Max(0f, maxTurnRateDegrees);
             minTurnRadius = Mathf.Max(0f, minTurnRadius);
             wheelBase = Mathf.Max(0f, wheelBase);
-            maxSteeringAngleDegrees = Mathf.Clamp(maxSteeringAngleDegrees, 0f, 89f);\n            if (weaponAssignments == null) weaponAssignments = System.Array.Empty<UnitWeaponAssignment>();
+            maxSteeringAngleDegrees = Mathf.Clamp(maxSteeringAngleDegrees, 0f, 89f);
 
+            if (weaponAssignments == null)
+                weaponAssignments = System.Array.Empty<UnitWeaponAssignment>();
         }
     }
 }
