@@ -1,0 +1,338 @@
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+
+using ModernWarfareRTS.Simulation.Projectiles;
+
+namespace ModernWarfareRTS.Simulation.Units
+{
+    /// <summary>
+    /// Обновляет наведение и выполняет стрельбу каждой отдельной оружейной установки.
+    /// </summary>
+    [BurstCompile]
+    [WithAll(typeof(UnitTag))]
+    public partial struct UnitWeaponFireJob : IJobEntity
+    {
+        private const float EPSILON = 0.000001f;
+
+        [ReadOnly] public ComponentLookup<UnitPosition> PositionLookup;
+        [ReadOnly] public ComponentLookup<UnitTeam> TeamLookup;
+        [ReadOnly] public ComponentLookup<UnitHealth> HealthLookup;
+        [ReadOnly] public ComponentLookup<UnitMovement> MovementLookup;
+
+        public EntityCommandBuffer.ParallelWriter CommandBuffer;
+        public float DeltaTime;
+
+        public void Execute(
+            Entity entity,
+            [ChunkIndexInQuery] int sortKey,
+            in UnitPosition unitPosition,
+            in UnitTeam unitTeam,
+            in UnitMovementState movementState,
+            in UnitTurretState turretState,
+            DynamicBuffer<UnitWeaponState> weapons,
+            DynamicBuffer<UnitWeaponFirePointState> firePoints)
+        {
+            float deltaTime = math.max(0f, DeltaTime);
+            float bodyAngle = math.atan2(
+                movementState.Heading.y,
+                movementState.Heading.x
+            );
+
+            for (int weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
+            {
+                UnitWeaponState weapon = weapons[weaponIndex];
+
+                float parentAngle = weapon.ParentPart == UnitWeaponParentPart.Turret
+                    ? turretState.CurrentAngleRadians
+                    : bodyAngle;
+
+                float2 mountOffset = weapon.HasSeparateMount != 0
+                    ? Rotate(weapon.MountOffset, parentAngle)
+                    : float2.zero;
+
+                float2 weaponPivot = unitPosition.Value + mountOffset;
+                float parentWeaponAngle = parentAngle + weapon.RotationOffsetRadians;
+
+                Entity target = weapon.Target;
+                bool hasValidTarget = IsValidEnemy(target, unitTeam.Value);
+
+                float desiredAngle = parentWeaponAngle;
+
+                if (weapon.AimIndependently != 0 && hasValidTarget)
+                {
+                    float2 aimDirection = PositionLookup[target].Value - weaponPivot;
+                    if (math.lengthsq(aimDirection) > EPSILON)
+                        desiredAngle = math.atan2(aimDirection.y, aimDirection.x);
+                }
+
+                if (weapon.AimIndependently != 0)
+                {
+                    float angleDelta = math.atan2(
+                        math.sin(desiredAngle - weapon.CurrentAngleRadians),
+                        math.cos(desiredAngle - weapon.CurrentAngleRadians)
+                    );
+
+                    float maxTurn = math.max(
+                        0f,
+                        weapon.TurnSpeedRadiansPerSecond * deltaTime
+                    );
+
+                    weapon.CurrentAngleRadians += math.clamp(
+                        angleDelta,
+                        -maxTurn,
+                        maxTurn
+                    );
+                }
+                else
+                {
+                    weapon.CurrentAngleRadians = parentWeaponAngle;
+                }
+
+                weapon.CooldownRemaining = math.max(
+                    0f,
+                    weapon.CooldownRemaining - deltaTime
+                );
+
+                if (!hasValidTarget || weapon.CooldownRemaining > 0f ||
+                    weapon.ProjectileSpeed <= EPSILON || firePoints.Length == 0)
+                {
+                    weapons[weaponIndex] = weapon;
+                    continue;
+                }
+
+                float2 targetPosition = PositionLookup[target].Value;
+                float range = math.max(0f, weapon.Range);
+
+                if (math.distancesq(unitPosition.Value, targetPosition) > range * range)
+                {
+                    weapons[weaponIndex] = weapon;
+                    continue;
+                }
+
+                float2 targetVelocity = float2.zero;
+                if (MovementLookup.HasComponent(target))
+                {
+                    UnitMovement targetMovement = MovementLookup[target];
+                    targetVelocity = targetMovement.Direction * targetMovement.Speed;
+                }
+
+                int spawnedProjectiles = 0;
+
+                for (int pointIndex = 0; pointIndex < firePoints.Length; pointIndex++)
+                {
+                    UnitWeaponFirePointState firePoint = firePoints[pointIndex];
+
+                    if (firePoint.SlotId != weapon.SlotId)
+                        continue;
+
+                    float2 muzzlePosition = weaponPivot +
+                        Rotate(firePoint.LocalPosition, weapon.CurrentAngleRadians);
+
+                    float2 direction = CalculateInterceptDirection(
+                        muzzlePosition,
+                        targetPosition,
+                        targetVelocity,
+                        weapon.ProjectileSpeed
+                    );
+
+                    direction = ApplySpread(
+                        direction,
+                        weapon.SpreadAngleRadians,
+                        entity.Index,
+                        weapon.ShotSequence + (uint)pointIndex
+                    );
+
+                    CreateProjectile(
+                        sortKey,
+                        muzzlePosition,
+                        direction,
+                        target,
+                        unitTeam.Value,
+                        weapon
+                    );
+
+                    spawnedProjectiles++;
+                }
+
+                if (spawnedProjectiles > 0)
+                {
+                    weapon.ShotSequence++;
+                    weapon.CooldownRemaining = math.max(0.01f, weapon.ReloadTime);
+                }
+
+                weapons[weaponIndex] = weapon;
+            }
+        }
+
+        private bool IsValidEnemy(Entity target, int ownTeam)
+        {
+            if (target == Entity.Null ||
+                !PositionLookup.HasComponent(target) ||
+                !TeamLookup.HasComponent(target) ||
+                !HealthLookup.HasComponent(target))
+            {
+                return false;
+            }
+
+            return TeamLookup[target].Value != ownTeam &&
+                   HealthLookup[target].Current > 0f;
+        }
+
+        private void CreateProjectile(
+            int sortKey,
+            float2 position,
+            float2 direction,
+            Entity target,
+            int team,
+            UnitWeaponState weapon)
+        {
+            Entity projectile = CommandBuffer.CreateEntity(sortKey);
+
+            CommandBuffer.AddComponent(sortKey, projectile, new ProjectileTag());
+
+            CommandBuffer.AddComponent(
+                sortKey,
+                projectile,
+                new ProjectilePosition { Value = position }
+            );
+
+            CommandBuffer.AddComponent(
+                sortKey,
+                projectile,
+                new ProjectileDirection { Value = direction }
+            );
+
+            CommandBuffer.AddComponent(
+                sortKey,
+                projectile,
+                new ProjectileTarget { Value = target }
+            );
+
+            CommandBuffer.AddComponent(
+                sortKey,
+                projectile,
+                new ProjectileFlightState
+                {
+                    ElapsedTime = 0f,
+                    TraveledDistance = 0f,
+                    Height = 0f,
+                    VerticalVelocity = 0f,
+                    HasImpacted = 0,
+                    FuseRemaining = 0f
+                }
+            );
+
+            CommandBuffer.AddComponent(
+                sortKey,
+                projectile,
+                new ProjectileStats
+                {
+                    Damage = weapon.Damage,
+                    Speed = weapon.ProjectileSpeed,
+                    Team = team,
+                    Type = weapon.ProjectileType,
+                    MaxLifetime = weapon.MaxLifetime,
+                    MaxTravelDistance = weapon.MaxTravelDistance,
+                    SpreadAngleDegrees = math.degrees(weapon.SpreadAngleRadians),
+                    ExplosionRadius = weapon.ExplosionRadius,
+                    FuseDelay = weapon.FuseDelay,
+                    GravityScale = 0f
+                }
+            );
+        }
+
+        private static float2 CalculateInterceptDirection(
+            float2 muzzlePosition,
+            float2 targetPosition,
+            float2 targetVelocity,
+            float projectileSpeed)
+        {
+            float2 relativePosition = targetPosition - muzzlePosition;
+            float speed = math.max(0f, projectileSpeed);
+
+            if (speed <= EPSILON)
+                return math.normalizesafe(relativePosition);
+
+            float a = math.dot(targetVelocity, targetVelocity) - speed * speed;
+            float b = 2f * math.dot(relativePosition, targetVelocity);
+            float c = math.dot(relativePosition, relativePosition);
+            float interceptTime = -1f;
+
+            if (math.abs(a) < 0.00001f)
+            {
+                if (math.abs(b) > 0.00001f)
+                {
+                    float candidate = -c / b;
+                    if (candidate > 0f)
+                        interceptTime = candidate;
+                }
+            }
+            else
+            {
+                float discriminant = b * b - 4f * a * c;
+
+                if (discriminant >= 0f)
+                {
+                    float root = math.sqrt(discriminant);
+                    float t1 = (-b - root) / (2f * a);
+                    float t2 = (-b + root) / (2f * a);
+
+                    if (t1 > 0f && t2 > 0f)
+                        interceptTime = math.min(t1, t2);
+                    else if (t1 > 0f)
+                        interceptTime = t1;
+                    else if (t2 > 0f)
+                        interceptTime = t2;
+                }
+            }
+
+            if (interceptTime <= 0f)
+                return math.normalizesafe(relativePosition);
+
+            return math.normalizesafe(
+                relativePosition + targetVelocity * interceptTime
+            );
+        }
+
+        private static float2 ApplySpread(
+            float2 direction,
+            float spreadAngleRadians,
+            int entityIndex,
+            uint shotNumber)
+        {
+            direction = math.normalizesafe(direction);
+
+            if (spreadAngleRadians <= 0f || math.lengthsq(direction) < EPSILON)
+                return direction;
+
+            uint seed = (uint)entityIndex + shotNumber * 0x9E3779B9u;
+            seed ^= seed >> 16;
+            seed *= 0x7FEB352Du;
+            seed ^= seed >> 15;
+            seed *= 0x846CA68Bu;
+            seed ^= seed >> 16;
+
+            float randomValue = (seed & 0x00FFFFFFu) / 16777215f;
+            float angle = (randomValue * 2f - 1f) * spreadAngleRadians;
+
+            math.sincos(angle, out float sin, out float cos);
+
+            return new float2(
+                direction.x * cos - direction.y * sin,
+                direction.x * sin + direction.y * cos
+            );
+        }
+
+        private static float2 Rotate(float2 value, float angle)
+        {
+            math.sincos(angle, out float sin, out float cos);
+
+            return new float2(
+                value.x * cos - value.y * sin,
+                value.x * sin + value.y * cos
+            );
+        }
+    }
+}
