@@ -53,6 +53,9 @@ namespace ModernWarfareRTS.Simulation.Projectiles
 
                 ExplosionRadius = definition.ExplosionRadius,
                 FuseDelay = definition.FuseDelay,
+                ImpactBehavior = definition.ImpactBehavior,
+                HitRadius = definition.HitRadius,
+                DetonateOnMiss = (byte)(definition.DetonateOnMiss ? 1 : 0),
 
             };
         }

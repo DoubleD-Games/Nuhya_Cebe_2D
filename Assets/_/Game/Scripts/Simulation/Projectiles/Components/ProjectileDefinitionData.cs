@@ -18,6 +18,9 @@ namespace ModernWarfareRTS.Simulation.Projectiles
 
         public float ExplosionRadius;
         public float FuseDelay;
+        public ProjectileImpactBehavior ImpactBehavior;
+        public float HitRadius;
+        public byte DetonateOnMiss;
 
     }
 }
