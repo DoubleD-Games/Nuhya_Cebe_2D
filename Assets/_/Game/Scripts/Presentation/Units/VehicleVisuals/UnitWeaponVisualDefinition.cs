@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
@@ -31,6 +32,20 @@ namespace ModernWarfareRTS.Presentation.Units
         [Min(0f)]
         public float TurnSpeed = 180f;
 
+        [Header("Боевые характеристики")]
+        [Min(0f)] public float Damage = 10f;
+        [Min(0f)] public float Range = 4f;
+        [Min(0.01f)] public float ReloadTime = 1f;
+        [Min(0f)] public float ProjectileSpeed = 20f;
+        public ProjectileType ProjectileType = ProjectileType.Bullet;
+        [Min(0f)] public float MaxLifetime = 10f;
+        [Min(0f)] public float MaxTravelDistance = 40f;
+        [Range(0f, 180f)] public float SpreadAngleDegrees;
+        [Min(0f)] public float ExplosionRadius;
+        [Min(0f)] public float FuseDelay;
+        public float GravityScale;
+
+        [Header("Точки вылета")]
         [Tooltip("Одна или несколько точек вылета снарядов этой установки.")]
         public UnitWeaponFirePoint[] FirePoints = Array.Empty<UnitWeaponFirePoint>();
 
@@ -42,6 +57,15 @@ namespace ModernWarfareRTS.Presentation.Units
                 FirePoints = Array.Empty<UnitWeaponFirePoint>();
 
             TurnSpeed = Mathf.Max(0f, TurnSpeed);
+            Damage = Mathf.Max(0f, Damage);
+            Range = Mathf.Max(0f, Range);
+            ReloadTime = Mathf.Max(0.01f, ReloadTime);
+            ProjectileSpeed = Mathf.Max(0f, ProjectileSpeed);
+            MaxLifetime = Mathf.Max(0f, MaxLifetime);
+            MaxTravelDistance = Mathf.Max(0f, MaxTravelDistance);
+            SpreadAngleDegrees = Mathf.Clamp(SpreadAngleDegrees, 0f, 180f);
+            ExplosionRadius = Mathf.Max(0f, ExplosionRadius);
+            FuseDelay = Mathf.Max(0f, FuseDelay);
 
             if (Sprite == null)
             {
