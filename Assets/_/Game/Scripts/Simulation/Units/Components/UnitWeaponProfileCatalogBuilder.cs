@@ -8,14 +8,19 @@ namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
     /// Преобразует ScriptableObject-профили в неизменяемые ECS-данные.
+    /// Сначала формирует обычные управляемые списки, затем вызывающий код
+    /// записывает каждый ECS-буфер отдельно, не удерживая устаревающие ссылки.
     /// </summary>
     public static class UnitWeaponProfileCatalogBuilder
     {
-        public static void Populate(
+        public static void Build(
             UnitVehicleVisualProfile[] profiles,
-            DynamicBuffer<UnitWeaponProfileData> weaponBuffer,
-            DynamicBuffer<UnitWeaponProfileFirePointData> firePointBuffer)
+            out List<UnitWeaponProfileData> weapons,
+            out List<UnitWeaponProfileFirePointData> firePoints)
         {
+            weapons = new List<UnitWeaponProfileData>();
+            firePoints = new List<UnitWeaponProfileFirePointData>();
+
             if (profiles == null)
                 return;
 
@@ -53,7 +58,7 @@ namespace ModernWarfareRTS.Presentation.Units
                         continue;
                     }
 
-                    weaponBuffer.Add(new UnitWeaponProfileData
+                    weapons.Add(new UnitWeaponProfileData
                     {
                         ProfileId = profileId,
                         SlotId = slotId,
@@ -91,7 +96,7 @@ namespace ModernWarfareRTS.Presentation.Units
                             ? $"point_{pointIndex}"
                             : firePoint.PointId.Trim();
 
-                        firePointBuffer.Add(new UnitWeaponProfileFirePointData
+                        firePoints.Add(new UnitWeaponProfileFirePointData
                         {
                             ProfileId = profileId,
                             SlotId = slotId,
