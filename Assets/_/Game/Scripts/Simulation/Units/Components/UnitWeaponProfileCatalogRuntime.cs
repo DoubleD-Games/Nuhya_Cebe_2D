@@ -23,16 +23,26 @@ namespace ModernWarfareRTS.Presentation.Units
                 typeof(UnitWeaponProfileCatalogTag)
             );
 
+            UnitWeaponProfileCatalogBuilder.Build(
+                profiles,
+                out var weapons,
+                out var firePoints
+            );
+
+            // Каждый буфер создаётся и заполняется отдельно.
+            // AddBuffer может вызвать structural change, поэтому нельзя
+            // заранее получать и удерживать ссылки сразу на оба буфера.
             DynamicBuffer<UnitWeaponProfileData> weaponBuffer =
                 entityManager.AddBuffer<UnitWeaponProfileData>(catalogEntity);
+
+            if (weapons.Count > 0)
+                weaponBuffer.AddRange(weapons.ToArray());
+
             DynamicBuffer<UnitWeaponProfileFirePointData> firePointBuffer =
                 entityManager.AddBuffer<UnitWeaponProfileFirePointData>(catalogEntity);
 
-            UnitWeaponProfileCatalogBuilder.Populate(
-                profiles,
-                weaponBuffer,
-                firePointBuffer
-            );
+            if (firePoints.Count > 0)
+                firePointBuffer.AddRange(firePoints.ToArray());
         }
     }
 }
