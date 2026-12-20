@@ -11,6 +11,7 @@ namespace ModernWarfareRTS.Simulation.Units
     public partial struct UnitSpawnSystem : ISystem
     {
         private const int UNIT_COUNT = 50;
+        private const int STARTING_UNIT_DEFINITION_ID = 1005;
         private const int BLUE_TEAM = 0;
         private const int RED_TEAM = 1;
 
@@ -58,13 +59,13 @@ namespace ModernWarfareRTS.Simulation.Units
                     true
                 );
 
-            if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
+            if (!UnitDefinitionCatalogUtility.TryGetById(
                 unitDefinitions,
-                UnitRole.InfantryFightingVehicle,
+                STARTING_UNIT_DEFINITION_ID,
                 out UnitDefinitionData unitDefinition))
             {
                 UnityEngine.Debug.LogError(
-                    "Для БМП-1 не найден единственный игровой профиль. Проверьте UnitDefinitionCatalog."
+                    $"В UnitDefinitionCatalog не найден DefinitionId {STARTING_UNIT_DEFINITION_ID} для стартовой БМП-1."
                 );
                 return;
             }
