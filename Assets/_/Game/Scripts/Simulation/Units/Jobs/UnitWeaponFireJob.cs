@@ -35,6 +35,7 @@ namespace ModernWarfareRTS.Simulation.Units
             in UnitCurrentTarget currentTarget,
             ref UnitTurretState turretState,
             DynamicBuffer<UnitWeaponState> weapons,
+            DynamicBuffer<UnitWeaponAmmoState> ammoStates,
             DynamicBuffer<UnitWeaponFirePointState> firePoints)
         {
             float deltaTime = math.max(0f, DeltaTime);
@@ -157,7 +158,14 @@ namespace ModernWarfareRTS.Simulation.Units
                 bool movementBlocksFire = weapon.RequireStationary != 0 && isMoving;
 
                 if (!hasValidTarget || movementBlocksFire || weapon.CooldownRemaining > 0f ||
-                    weapon.ProjectileSpeed <= EPSILON)
+                    weapon.SelectedAmmoIndex < 0 || weapon.SelectedAmmoIndex >= ammoStates.Length)
+                {
+                    weapons[weaponIndex] = weapon;
+                    continue;
+                }
+
+                UnitWeaponAmmoState ammo = ammoStates[weapon.SelectedAmmoIndex];
+                if (ammo.ProjectileSpeed <= EPSILON)
                 {
                     weapons[weaponIndex] = weapon;
                     continue;
@@ -229,12 +237,12 @@ namespace ModernWarfareRTS.Simulation.Units
                         muzzlePosition,
                         targetPosition,
                         targetVelocity,
-                        weapon.ProjectileSpeed
+                        ammo.ProjectileSpeed
                     );
 
                     direction = ApplySpread(
                         direction,
-                        weapon.SpreadAngleRadians,
+                        ammo.SpreadAngleRadians,
                         entity.Index,
                         weapon.ShotSequence + (uint)pointIndex
                     );
@@ -245,7 +253,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         direction,
                         target,
                         unitTeam.Value,
-                        weapon
+                        ammo
                     );
 
                     spawnedProjectiles++;
@@ -260,12 +268,12 @@ namespace ModernWarfareRTS.Simulation.Units
                         muzzlePosition,
                         targetPosition,
                         targetVelocity,
-                        weapon.ProjectileSpeed
+                        ammo.ProjectileSpeed
                     );
 
                     direction = ApplySpread(
                         direction,
-                        weapon.SpreadAngleRadians,
+                        ammo.SpreadAngleRadians,
                         entity.Index,
                         weapon.ShotSequence
                     );
@@ -276,7 +284,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         direction,
                         target,
                         unitTeam.Value,
-                        weapon
+                        ammo
                     );
 
                     spawnedProjectiles = 1;
@@ -411,7 +419,7 @@ namespace ModernWarfareRTS.Simulation.Units
             float2 direction,
             Entity target,
             int team,
-            UnitWeaponState weapon)
+            UnitWeaponAmmoState ammo)
         {
             Entity projectile = CommandBuffer.CreateEntity(sortKey);
 
@@ -452,18 +460,18 @@ namespace ModernWarfareRTS.Simulation.Units
                 projectile,
                 new ProjectileStats
                 {
-                    Damage = weapon.Damage,
-                    Speed = weapon.ProjectileSpeed,
+                    Damage = ammo.Damage,
+                    Speed = ammo.ProjectileSpeed,
                     Team = team,
-                    Type = weapon.ProjectileType,
-                    MaxLifetime = weapon.MaxLifetime,
-                    MaxTravelDistance = weapon.MaxTravelDistance,
-                    SpreadAngleDegrees = math.degrees(weapon.SpreadAngleRadians),
-                    ExplosionRadius = weapon.ExplosionRadius,
-                    FuseDelay = weapon.FuseDelay,
-                    ImpactBehavior = weapon.ImpactBehavior,
-                    HitRadius = weapon.HitRadius,
-                    DetonateOnMiss = weapon.DetonateOnMiss,
+                    Type = ammo.ProjectileType,
+                    MaxLifetime = ammo.MaxLifetime,
+                    MaxTravelDistance = ammo.MaxTravelDistance,
+                    SpreadAngleDegrees = math.degrees(ammo.SpreadAngleRadians),
+                    ExplosionRadius = ammo.ExplosionRadius,
+                    FuseDelay = ammo.FuseDelay,
+                    ImpactBehavior = ammo.ImpactBehavior,
+                    HitRadius = ammo.HitRadius,
+                    DetonateOnMiss = ammo.DetonateOnMiss,
                 }
             );
         }

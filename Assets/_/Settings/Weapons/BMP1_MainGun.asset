@@ -15,6 +15,15 @@ MonoBehaviour:
   damage: 200
   range: 8
   reloadTime: 2.5
+  ammoLoadout:
+  - AmmoId: AP
+    Projectile: {fileID: 11400000, guid: 7c3436ed672dfb946b17ec09d213dfe5, type: 2}
+    TargetMask: 6
+    Damage: 200
+  - AmmoId: HE
+    Projectile: {fileID: 11400000, guid: 309d5185e3b378e4ea5533ff67bed6a1, type: 2}
+    TargetMask: 11
+    Damage: 120
   projectileDefinition: {fileID: 11400000, guid: 309d5185e3b378e4ea5533ff67bed6a1, type: 2}
   useBurstFire: 0
   burstSizeMin: 2

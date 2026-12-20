@@ -23,6 +23,8 @@ namespace ModernWarfareRTS.Simulation.Units
         public float MinRange;
         public float Range;
         public float ReloadTime;
+        public int AmmoStartIndex;
+        public int AmmoCount;
         public float ProjectileSpeed;
         public int ProjectileType;
         public float MaxLifetime;

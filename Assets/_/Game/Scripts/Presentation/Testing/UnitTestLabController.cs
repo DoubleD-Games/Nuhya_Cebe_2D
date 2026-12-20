@@ -150,6 +150,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 typeof(UnitCurrentTarget),
                 typeof(UnitTurretState),
                 typeof(UnitWeaponState),
+                typeof(UnitWeaponAmmoState),
                 typeof(UnitWeaponFirePointState),
                 typeof(UnitHealth),
                 typeof(UnitPlayerOrder),
@@ -357,6 +358,8 @@ namespace ModernWarfareRTS.Presentation.Testing
             Entity weaponCatalogEntity = _weaponProfileCatalogQuery.GetSingletonEntity();
             DynamicBuffer<UnitWeaponProfileData> weaponProfiles =
                 _entityManager.GetBuffer<UnitWeaponProfileData>(weaponCatalogEntity, true);
+            DynamicBuffer<UnitWeaponProfileAmmoData> ammoProfiles =
+                _entityManager.GetBuffer<UnitWeaponProfileAmmoData>(weaponCatalogEntity, true);
             DynamicBuffer<UnitWeaponProfileFirePointData> profileFirePoints =
                 _entityManager.GetBuffer<UnitWeaponProfileFirePointData>(weaponCatalogEntity, true);
 
@@ -486,15 +489,19 @@ namespace ModernWarfareRTS.Presentation.Testing
                     unitDefinition.DefinitionId,
                     initialTurretAngle,
                     weaponProfiles,
+                    ammoProfiles,
                     profileFirePoints
                 );
                 DynamicBuffer<UnitWeaponState> weaponStates =
                     _entityManager.GetBuffer<UnitWeaponState>(entity);
                 if (weaponStates.Length == 0)
                 {
-                    weaponStates.Add(UnitWeaponStateFactory.CreateFromDefinition(
-                        unitDefinition,
-                        initialTurretAngle));
+                    DynamicBuffer<UnitWeaponAmmoState> ammoStates = _entityManager.GetBuffer<UnitWeaponAmmoState>(entity);
+                    UnitWeaponState fallbackWeapon = UnitWeaponStateFactory.CreateFromDefinition(unitDefinition, initialTurretAngle);
+                    fallbackWeapon.AmmoStartIndex = ammoStates.Length;
+                    fallbackWeapon.AmmoCount = 1;
+                    ammoStates.Add(UnitWeaponStateFactory.CreateAmmoFromDefinition(unitDefinition));
+                    weaponStates.Add(fallbackWeapon);
                 }
 
                 _entityManager.SetComponentData(entity,
@@ -557,10 +564,12 @@ namespace ModernWarfareRTS.Presentation.Testing
             int definitionId,
             float initialParentAngle,
             DynamicBuffer<UnitWeaponProfileData> profiles,
+            DynamicBuffer<UnitWeaponProfileAmmoData> ammoProfiles,
             DynamicBuffer<UnitWeaponProfileFirePointData> firePoints)
         {
             DynamicBuffer<UnitWeaponState> weaponStates =
                 entityManager.GetBuffer<UnitWeaponState>(unit);
+            DynamicBuffer<UnitWeaponAmmoState> ammoStates = entityManager.GetBuffer<UnitWeaponAmmoState>(unit);
             DynamicBuffer<UnitWeaponFirePointState> unitFirePoints =
                 entityManager.GetBuffer<UnitWeaponFirePointState>(unit);
 
@@ -572,6 +581,24 @@ namespace ModernWarfareRTS.Presentation.Testing
 
                 float initialWeaponAngle =
                     initialParentAngle + profile.RotationOffsetRadians;
+
+                int unitAmmoStartIndex = ammoStates.Length;
+                int unitAmmoCount = 0;
+                for (int ammoIndex = 0; ammoIndex < ammoProfiles.Length; ammoIndex++)
+                {
+                    UnitWeaponProfileAmmoData ammo = ammoProfiles[ammoIndex];
+                    if (ammo.DefinitionId != definitionId || ammo.SlotId != profile.SlotId) continue;
+                    ammoStates.Add(new UnitWeaponAmmoState
+                    {
+                        SlotId = ammo.SlotId, TargetMask = ammo.TargetMask, Damage = ammo.Damage,
+                        ProjectileSpeed = ammo.ProjectileSpeed, ProjectileType = ammo.ProjectileType,
+                        MaxLifetime = ammo.MaxLifetime, MaxTravelDistance = ammo.MaxTravelDistance,
+                        SpreadAngleRadians = ammo.SpreadAngleRadians, ExplosionRadius = ammo.ExplosionRadius,
+                        FuseDelay = ammo.FuseDelay, ImpactBehavior = ammo.ImpactBehavior,
+                        HitRadius = ammo.HitRadius, DetonateOnMiss = ammo.DetonateOnMiss
+                    });
+                    unitAmmoCount++;
+                }
 
                 weaponStates.Add(new UnitWeaponState
                 {
@@ -587,6 +614,9 @@ namespace ModernWarfareRTS.Presentation.Testing
                     Target = Entity.Null,
                     CooldownRemaining = 0f,
                     ShotSequence = 0,
+                    AmmoStartIndex = unitAmmoStartIndex,
+                    AmmoCount = unitAmmoCount,
+                    SelectedAmmoIndex = -1,
                     Damage = profile.Damage,
                     Range = profile.Range,
                     ReloadTime = profile.ReloadTime,

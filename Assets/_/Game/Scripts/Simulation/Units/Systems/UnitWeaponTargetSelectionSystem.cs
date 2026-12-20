@@ -4,7 +4,7 @@ using Unity.Entities;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Обновляет цели всех оружейных установок после обнаружения противников.
+    /// Обновляет цели и выбирает совместимый боеприпас для каждой установки.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
@@ -24,7 +24,8 @@ namespace ModernWarfareRTS.Simulation.Units
             {
                 PositionLookup = SystemAPI.GetComponentLookup<UnitPosition>(true),
                 TeamLookup = SystemAPI.GetComponentLookup<UnitTeam>(true),
-                HealthLookup = SystemAPI.GetComponentLookup<UnitHealth>(true)
+                HealthLookup = SystemAPI.GetComponentLookup<UnitHealth>(true),
+                RoleLookup = SystemAPI.GetComponentLookup<UnitRoleComponent>(true)
             };
 
             state.Dependency = job.ScheduleParallel(state.Dependency);

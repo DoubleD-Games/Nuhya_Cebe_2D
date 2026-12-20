@@ -2,21 +2,24 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 using ModernWarfareRTS.Simulation.Projectiles;
+using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Собирает боевые назначения оружия из UnitDefinition и геометрию установок из визуальных профилей.
+    /// Собирает конфигурации оружия, боекомплекта и геометрию установок из профилей техники.
     /// </summary>
     public static class UnitWeaponProfileCatalogBuilder
     {
         public static void Build(
             UnitDefinition[] definitions,
-            out List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData> weapons,
-            out List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData> firePoints)
+            out List<UnitWeaponProfileData> weapons,
+            out List<UnitWeaponProfileAmmoData> ammoProfiles,
+            out List<UnitWeaponProfileFirePointData> firePoints)
         {
-            weapons = new List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData>();
-            firePoints = new List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData>();
+            weapons = new List<UnitWeaponProfileData>();
+            ammoProfiles = new List<UnitWeaponProfileAmmoData>();
+            firePoints = new List<UnitWeaponProfileFirePointData>();
 
             if (definitions == null)
                 return;
@@ -41,6 +44,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     UnityEngine.Debug.LogError($"Для игрового профиля «{definition.name}» не назначен визуальный профиль техники.", definition);
                     continue;
                 }
+
                 UnitWeaponVisualDefinition[] mounts = visualProfile.WeaponVisuals;
                 if (mounts == null)
                     continue;
@@ -53,10 +57,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     if (mount == null)
                         continue;
 
-                    string slotName = string.IsNullOrWhiteSpace(mount.SlotId)
-                        ? string.Empty
-                        : mount.SlotId.Trim();
-
+                    string slotName = string.IsNullOrWhiteSpace(mount.SlotId) ? string.Empty : mount.SlotId.Trim();
                     if (slotName.Length == 0)
                     {
                         UnityEngine.Debug.LogError($"В визуальном профиле «{visualProfile.name}» у установки №{mountIndex} не задан SlotId.", visualProfile);
@@ -77,20 +78,21 @@ namespace ModernWarfareRTS.Presentation.Units
                         continue;
                     }
 
-                    ProjectileDefinition projectile = weapon.ProjectileDefinition;
-                    if (projectile == null)
+                    int ammoStartIndex = ammoProfiles.Count;
+                    int ammoCount = AddAmmoProfiles(definition, weapon, slotId, ammoProfiles);
+                    if (ammoCount == 0)
                     {
-                        UnityEngine.Debug.LogError($"Для оружия «{weapon.name}» не назначен профиль боеприпаса.", weapon);
+                        UnityEngine.Debug.LogError($"Для оружия «{weapon.name}» не настроен ни один корректный вариант боеприпаса.", weapon);
                         continue;
                     }
 
-                    weapons.Add(new ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData
+                    UnitWeaponProfileAmmoData firstAmmo = ammoProfiles[ammoStartIndex];
+
+                    weapons.Add(new UnitWeaponProfileData
                     {
                         DefinitionId = definition.DefinitionId,
                         SlotId = slotId,
-                        ParentPart = mount.AttachToTurret
-                            ? ModernWarfareRTS.Simulation.Units.UnitWeaponParentPart.Turret
-                            : ModernWarfareRTS.Simulation.Units.UnitWeaponParentPart.Body,
+                        ParentPart = mount.AttachToTurret ? UnitWeaponParentPart.Turret : UnitWeaponParentPart.Body,
                         MountOffset = new float2(mount.MountOffset.x, mount.MountOffset.y),
                         RotationOffsetRadians = math.radians(mount.RotationOffset),
                         HasSeparateMount = (byte)(mount.HasSeparateSprite ? 1 : 0),
@@ -102,16 +104,18 @@ namespace ModernWarfareRTS.Presentation.Units
                         MinRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range)),
                         Range = weapon.Range,
                         ReloadTime = weapon.ReloadTime,
-                        ProjectileSpeed = math.max(0f, projectile.Speed),
-                        ProjectileType = (int)projectile.Type,
-                        MaxLifetime = projectile.MaxLifetime,
-                        MaxTravelDistance = projectile.MaxTravelDistance,
-                        SpreadAngleRadians = math.radians(projectile.SpreadAngleDegrees),
-                        ExplosionRadius = projectile.ExplosionRadius,
-                        FuseDelay = projectile.FuseDelay,
-                        ImpactBehavior = projectile.ImpactBehavior,
-                        HitRadius = math.max(0.01f, projectile.HitRadius),
-                        DetonateOnMiss = (byte)(projectile.DetonateOnMiss ? 1 : 0),
+                        AmmoStartIndex = ammoStartIndex,
+                        AmmoCount = ammoCount,
+                        ProjectileSpeed = firstAmmo.ProjectileSpeed,
+                        ProjectileType = firstAmmo.ProjectileType,
+                        MaxLifetime = firstAmmo.MaxLifetime,
+                        MaxTravelDistance = firstAmmo.MaxTravelDistance,
+                        SpreadAngleRadians = firstAmmo.SpreadAngleRadians,
+                        ExplosionRadius = firstAmmo.ExplosionRadius,
+                        FuseDelay = firstAmmo.FuseDelay,
+                        ImpactBehavior = firstAmmo.ImpactBehavior,
+                        HitRadius = firstAmmo.HitRadius,
+                        DetonateOnMiss = firstAmmo.DetonateOnMiss,
                         UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0),
                         BurstSizeMin = math.clamp(weapon.BurstSizeMin, 2, 10),
                         BurstSizeMax = math.clamp(weapon.BurstSizeMax, math.clamp(weapon.BurstSizeMin, 2, 10), 10),
@@ -130,11 +134,8 @@ namespace ModernWarfareRTS.Presentation.Units
                         if (point == null)
                             continue;
 
-                        string pointName = string.IsNullOrWhiteSpace(point.PointId)
-                            ? $"point_{pointIndex}"
-                            : point.PointId.Trim();
-
-                        firePoints.Add(new ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData
+                        string pointName = string.IsNullOrWhiteSpace(point.PointId) ? $"point_{pointIndex}" : point.PointId.Trim();
+                        firePoints.Add(new UnitWeaponProfileFirePointData
                         {
                             DefinitionId = definition.DefinitionId,
                             SlotId = slotId,
@@ -144,6 +145,75 @@ namespace ModernWarfareRTS.Presentation.Units
                     }
                 }
             }
+        }
+
+        private static int AddAmmoProfiles(
+            UnitDefinition definition,
+            WeaponDefinition weapon,
+            int slotId,
+            List<UnitWeaponProfileAmmoData> output)
+        {
+            int startCount = output.Count;
+            WeaponAmmoDefinition[] loadout = weapon.AmmoLoadout;
+
+            if (loadout != null && loadout.Length > 0)
+            {
+                for (int i = 0; i < loadout.Length; i++)
+                {
+                    WeaponAmmoDefinition ammo = loadout[i];
+                    if (ammo == null || ammo.Projectile == null)
+                    {
+                        UnityEngine.Debug.LogError($"В оружии «{weapon.name}» вариант боеприпаса №{i} не имеет Projectile Definition.", weapon);
+                        continue;
+                    }
+
+                    output.Add(CreateAmmoData(
+                        definition.DefinitionId,
+                        slotId,
+                        ammo.Projectile,
+                        ammo.TargetMask,
+                        ammo.Damage >= 0f ? ammo.Damage : weapon.Damage
+                    ));
+                }
+            }
+            else if (weapon.ProjectileDefinition != null)
+            {
+                output.Add(CreateAmmoData(
+                    definition.DefinitionId,
+                    slotId,
+                    weapon.ProjectileDefinition,
+                    WeaponAmmoTargetMask.All,
+                    weapon.Damage
+                ));
+            }
+
+            return output.Count - startCount;
+        }
+
+        private static UnitWeaponProfileAmmoData CreateAmmoData(
+            int definitionId,
+            int slotId,
+            ProjectileDefinition projectile,
+            WeaponAmmoTargetMask targetMask,
+            float damage)
+        {
+            return new UnitWeaponProfileAmmoData
+            {
+                DefinitionId = definitionId,
+                SlotId = slotId,
+                TargetMask = targetMask,
+                Damage = math.max(0f, damage),
+                ProjectileSpeed = math.max(0f, projectile.Speed),
+                ProjectileType = (int)projectile.Type,
+                MaxLifetime = projectile.MaxLifetime,
+                MaxTravelDistance = projectile.MaxTravelDistance,
+                SpreadAngleRadians = math.radians(projectile.SpreadAngleDegrees),
+                ExplosionRadius = projectile.ExplosionRadius,
+                FuseDelay = projectile.FuseDelay,
+                ImpactBehavior = projectile.ImpactBehavior,
+                HitRadius = math.max(0.01f, projectile.HitRadius),
+                DetonateOnMiss = (byte)(projectile.DetonateOnMiss ? 1 : 0)
+            };
         }
 
         public static WeaponDefinition FindAssignedWeapon(UnitDefinition definition, string slotId)

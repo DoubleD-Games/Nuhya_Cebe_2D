@@ -1,9 +1,10 @@
 using Unity.Entities;
+using ModernWarfareRTS.Simulation.Projectiles;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Создаёт встроенную установку из игрового профиля, если у модели нет визуального списка установок.
+    /// Создаёт встроенную установку и резервный вариант боеприпаса из игрового профиля.
     /// </summary>
     public static class UnitWeaponStateFactory
     {
@@ -20,9 +21,32 @@ namespace ModernWarfareRTS.Simulation.Units
             state.Target = Entity.Null;
             state.CooldownRemaining = 0f;
             state.ShotSequence = 0;
+            state.AmmoStartIndex = 0;
+            state.AmmoCount = 1;
+            state.SelectedAmmoIndex = -1;
             state.BurstShotsRemaining = 0;
             state.BurstShotsTotal = 0;
             return state;
+        }
+
+        public static UnitWeaponAmmoState CreateAmmoFromDefinition(in UnitDefinitionData definition)
+        {
+            return new UnitWeaponAmmoState
+            {
+                SlotId = DefinitionWeaponSlotId,
+                TargetMask = WeaponAmmoTargetMask.All,
+                Damage = definition.WeaponDamage,
+                ProjectileSpeed = definition.WeaponProjectileSpeed,
+                ProjectileType = definition.WeaponProjectileType,
+                MaxLifetime = definition.WeaponMaxLifetime,
+                MaxTravelDistance = definition.WeaponMaxTravelDistance,
+                SpreadAngleRadians = definition.WeaponSpreadAngleRadians,
+                ExplosionRadius = definition.WeaponExplosionRadius,
+                FuseDelay = definition.WeaponFuseDelay,
+                ImpactBehavior = definition.WeaponImpactBehavior,
+                HitRadius = definition.WeaponHitRadius,
+                DetonateOnMiss = definition.WeaponDetonateOnMiss
+            };
         }
 
         public static void ApplyDefinition(ref UnitWeaponState state, in UnitDefinitionData definition)

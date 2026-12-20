@@ -80,6 +80,17 @@ namespace ModernWarfareRTS.Simulation.Units
                     UnitWeaponState weapon = weapons[fallbackIndex];
                     UnitWeaponStateFactory.ApplyDefinition(ref weapon, definition);
                     weapons[fallbackIndex] = weapon;
+
+                    if (entityManager.HasBuffer<UnitWeaponAmmoState>(entity))
+                    {
+                        DynamicBuffer<UnitWeaponAmmoState> ammoStates =
+                            entityManager.GetBuffer<UnitWeaponAmmoState>(entity);
+                        if (weapon.AmmoStartIndex >= 0 && weapon.AmmoStartIndex < ammoStates.Length)
+                        {
+                            ammoStates[weapon.AmmoStartIndex] =
+                                UnitWeaponStateFactory.CreateAmmoFromDefinition(definition);
+                        }
+                    }
                 }
                 else if (weapons.Length == 0)
                 {

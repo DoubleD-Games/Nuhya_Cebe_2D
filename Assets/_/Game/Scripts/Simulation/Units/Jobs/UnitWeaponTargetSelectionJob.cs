@@ -6,61 +6,60 @@ using Unity.Mathematics;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Выбирает отдельную цель для каждой оружейной установки юнита.
+    /// Выбирает цель и совместимый с её классом боеприпас для каждой установки.
     /// </summary>
     [BurstCompile]
     [WithAll(typeof(UnitTag))]
     public partial struct UnitWeaponTargetSelectionJob : IJobEntity
     {
-        [ReadOnly]
-        public ComponentLookup<UnitPosition> PositionLookup;
-
-        [ReadOnly]
-        public ComponentLookup<UnitTeam> TeamLookup;
-
-        [ReadOnly]
-        public ComponentLookup<UnitHealth> HealthLookup;
+        [ReadOnly] public ComponentLookup<UnitPosition> PositionLookup;
+        [ReadOnly] public ComponentLookup<UnitTeam> TeamLookup;
+        [ReadOnly] public ComponentLookup<UnitHealth> HealthLookup;
+        [ReadOnly] public ComponentLookup<UnitRoleComponent> RoleLookup;
 
         public void Execute(
             in UnitPosition unitPosition,
             in UnitTeam unitTeam,
             in UnitAttackTargetOrder attackOrder,
             DynamicBuffer<UnitDetectedTarget> detectedTargets,
+            DynamicBuffer<UnitWeaponAmmoState> ammoStates,
             DynamicBuffer<UnitWeaponState> weapons)
         {
             for (int weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
             {
                 UnitWeaponState weapon = weapons[weaponIndex];
                 Entity selectedTarget = Entity.Null;
+                int selectedAmmoIndex = -1;
                 float bestDistanceSq = float.MaxValue;
                 float minRange = math.clamp(weapon.MinRange, 0f, math.max(0f, weapon.Range));
                 float minRangeSq = minRange * minRange;
                 float range = math.max(0f, weapon.Range);
                 float rangeSq = range * range;
 
-                // Ручной приказ игрока всегда имеет приоритет над автоматическим выбором.
+                // Ручной приказ имеет приоритет, но для цели всё равно нужен совместимый боеприпас.
                 if (attackOrder.HasTarget != 0 &&
-                    IsValidEnemy(attackOrder.Target, unitTeam.Value))
+                    IsValidEnemy(attackOrder.Target, unitTeam.Value) &&
+                    TrySelectAmmo(attackOrder.Target, weapon, ammoStates, out int manualAmmoIndex))
                 {
-                    float manualDistanceSq = math.distancesq(
+                    float distanceSq = math.distancesq(
                         unitPosition.Value,
                         PositionLookup[attackOrder.Target].Value
                     );
 
-                    if (manualDistanceSq >= minRangeSq && manualDistanceSq <= rangeSq)
+                    if (distanceSq >= minRangeSq && distanceSq <= rangeSq)
                     {
                         selectedTarget = attackOrder.Target;
-                        bestDistanceSq = manualDistanceSq;
+                        selectedAmmoIndex = manualAmmoIndex;
+                        bestDistanceSq = distanceSq;
                     }
                 }
 
-                // Для режима «ближайшая цель» сохраняем текущую цель,
-                // пока она жива и остаётся в пределах дальности оружия.
-                // Режимы по запасу здоровья каждый раз оценивают весь список обнаруженных целей.
+                // Для режима ближайшей цели удерживаем текущую цель, пока она подходит оружию.
                 if (selectedTarget == Entity.Null &&
                     weapon.TargetPriority == (int)WeaponTargetPriority.Nearest &&
                     range > 0f &&
-                    IsValidEnemy(weapon.Target, unitTeam.Value))
+                    IsValidEnemy(weapon.Target, unitTeam.Value) &&
+                    TrySelectAmmo(weapon.Target, weapon, ammoStates, out int currentAmmoIndex))
                 {
                     float currentDistanceSq = math.distancesq(
                         unitPosition.Value,
@@ -70,6 +69,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     if (currentDistanceSq >= minRangeSq && currentDistanceSq <= rangeSq)
                     {
                         selectedTarget = weapon.Target;
+                        selectedAmmoIndex = currentAmmoIndex;
                         bestDistanceSq = currentDistanceSq;
                     }
                 }
@@ -79,8 +79,8 @@ namespace ModernWarfareRTS.Simulation.Units
                     for (int targetIndex = 0; targetIndex < detectedTargets.Length; targetIndex++)
                     {
                         Entity candidate = detectedTargets[targetIndex].Value;
-
-                        if (!IsValidEnemy(candidate, unitTeam.Value))
+                        if (!IsValidEnemy(candidate, unitTeam.Value) ||
+                            !TrySelectAmmo(candidate, weapon, ammoStates, out int candidateAmmoIndex))
                             continue;
 
                         float distanceSq = math.distancesq(
@@ -97,17 +97,64 @@ namespace ModernWarfareRTS.Simulation.Units
                             distanceSq,
                             bestDistanceSq,
                             weapon.TargetPriority))
-                        {
                             continue;
-                        }
 
                         selectedTarget = candidate;
+                        selectedAmmoIndex = candidateAmmoIndex;
                         bestDistanceSq = distanceSq;
                     }
                 }
 
                 weapon.Target = selectedTarget;
+                weapon.SelectedAmmoIndex = selectedAmmoIndex;
                 weapons[weaponIndex] = weapon;
+            }
+        }
+
+        private bool TrySelectAmmo(
+            Entity target,
+            UnitWeaponState weapon,
+            DynamicBuffer<UnitWeaponAmmoState> ammoStates,
+            out int selectedIndex)
+        {
+            selectedIndex = -1;
+            if (!RoleLookup.HasComponent(target))
+                return false;
+
+            WeaponAmmoTargetMask targetMask = GetTargetMask(RoleLookup[target].Value);
+            int start = math.max(0, weapon.AmmoStartIndex);
+            int end = math.min(ammoStates.Length, start + math.max(0, weapon.AmmoCount));
+
+            // Порядок в боекомплекте задаёт приоритет выбора при совпадении нескольких масок.
+            for (int i = start; i < end; i++)
+            {
+                if ((ammoStates[i].TargetMask & targetMask) == 0)
+                    continue;
+
+                selectedIndex = i;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static WeaponAmmoTargetMask GetTargetMask(UnitRole role)
+        {
+            switch (role)
+            {
+                case UnitRole.Infantry:
+                    return WeaponAmmoTargetMask.Infantry;
+                case UnitRole.Armor:
+                    return WeaponAmmoTargetMask.ArmoredVehicle;
+                case UnitRole.InfantryFightingVehicle:
+                    return WeaponAmmoTargetMask.LightVehicle | WeaponAmmoTargetMask.ArmoredVehicle;
+                case UnitRole.Recon:
+                case UnitRole.FireSupport:
+                    return WeaponAmmoTargetMask.LightVehicle;
+                case UnitRole.Support:
+                    return WeaponAmmoTargetMask.Support;
+                default:
+                    return WeaponAmmoTargetMask.All;
             }
         }
 
@@ -117,9 +164,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 !PositionLookup.HasComponent(target) ||
                 !TeamLookup.HasComponent(target) ||
                 !HealthLookup.HasComponent(target))
-            {
                 return false;
-            }
 
             return TeamLookup[target].Value != ownTeam &&
                    HealthLookup[target].Current > 0f;
@@ -140,15 +185,11 @@ namespace ModernWarfareRTS.Simulation.Units
 
             if (priority == (int)WeaponTargetPriority.LowestHealth &&
                 candidateHealth != currentHealth)
-            {
                 return candidateHealth < currentHealth;
-            }
 
             if (priority == (int)WeaponTargetPriority.HighestHealth &&
                 candidateHealth != currentHealth)
-            {
                 return candidateHealth > currentHealth;
-            }
 
             if (candidateDistanceSq != currentDistanceSq)
                 return candidateDistanceSq < currentDistanceSq;

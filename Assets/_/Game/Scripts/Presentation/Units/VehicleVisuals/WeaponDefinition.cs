@@ -5,7 +5,7 @@ using ModernWarfareRTS.Simulation.Units;
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Профиль оружия: боевые характеристики установки и ссылка на отдельный профиль боеприпаса.
+    /// Профиль оружия: характеристики установки и список доступных боеприпасов.
     /// </summary>
     [CreateAssetMenu(
         fileName = "WeaponDefinition",
@@ -22,7 +22,10 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private WeaponTargetPriority targetPriority = WeaponTargetPriority.Nearest;
         [SerializeField] private bool requireStationary;
 
-        [Header("Боеприпас")]
+        [Header("Боекомплект")]
+        [Tooltip("Если список заполнен, оружие использует эти варианты боеприпасов. Старое поле ниже используется как резерв.")]
+        [SerializeField] private WeaponAmmoDefinition[] ammoLoadout = System.Array.Empty<WeaponAmmoDefinition>();
+        [Tooltip("Совместимость со старыми профилями: один боеприпас для всех классов целей.")]
         [SerializeField] private ProjectileDefinition projectileDefinition;
 
         [Header("Стрельба очередями")]
@@ -40,6 +43,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public float ReloadTime => reloadTime;
         public WeaponTargetPriority TargetPriority => targetPriority;
         public bool RequireStationary => requireStationary;
+        public WeaponAmmoDefinition[] AmmoLoadout => ammoLoadout;
         public ProjectileDefinition ProjectileDefinition => projectileDefinition;
         public bool UseBurstFire => useBurstFire;
         public int BurstSizeMin => burstSizeMin;
@@ -61,6 +65,8 @@ namespace ModernWarfareRTS.Presentation.Units
             burstPauseMin = Mathf.Max(0f, burstPauseMin);
             burstPauseMax = Mathf.Max(burstPauseMin, burstPauseMax);
             shortBurstPauseMaxFactor = Mathf.Clamp01(shortBurstPauseMaxFactor);
+            if (ammoLoadout == null)
+                ammoLoadout = System.Array.Empty<WeaponAmmoDefinition>();
         }
     }
 }
