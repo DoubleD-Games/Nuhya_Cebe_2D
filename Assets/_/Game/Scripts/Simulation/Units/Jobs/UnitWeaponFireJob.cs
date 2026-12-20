@@ -442,8 +442,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 {
                     ElapsedTime = 0f,
                     TraveledDistance = 0f,
-                    Height = 0f,
-                    VerticalVelocity = 0f,
                     HasImpacted = 0,
                     FuseRemaining = 0f
                 }
@@ -463,7 +461,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     SpreadAngleDegrees = math.degrees(weapon.SpreadAngleRadians),
                     ExplosionRadius = weapon.ExplosionRadius,
                     FuseDelay = weapon.FuseDelay,
-                    GravityScale = weapon.GravityScale
                 }
             );
         }
