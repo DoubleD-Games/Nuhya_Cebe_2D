@@ -18,7 +18,6 @@ namespace ModernWarfareRTS.Presentation.Projectiles
         private const int MAX_BATCH_SIZE = 1023;
         private const float REFRESH_INTERVAL = 0.025f;
         private const float DRAW_Z = -0.01f;
-        private const float HEIGHT_VISUAL_SCALE = 1f;
 
         private static readonly Color[] TYPE_COLORS =
         {
@@ -178,11 +177,9 @@ namespace ModernWarfareRTS.Presentation.Projectiles
                     math.atan2(-forward.x, forward.y)
                 );
 
-                // Высота влияет только на отображение и не меняет координаты симуляции.
                 Vector3 worldPosition = new Vector3(
                     position.Value.x,
-                    position.Value.y +
-                    flightState.Height * HEIGHT_VISUAL_SCALE,
+                    position.Value.y,
                     DRAW_Z
                 );
 
