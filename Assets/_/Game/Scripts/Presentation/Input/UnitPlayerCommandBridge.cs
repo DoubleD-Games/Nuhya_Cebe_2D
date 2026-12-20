@@ -25,9 +25,6 @@ namespace ModernWarfareRTS.Simulation.Units
         private UnitFormationType _selectedFormationType =
             UnitFormationType.Rectangle;
 
-        private UnitFormationTacticalMode _selectedTacticalMode =
-            UnitFormationTacticalMode.Assault;
-
         private Vector2 _dragStart;
         private Vector2 _dragCurrent;
 
@@ -82,7 +79,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
             HandleSelectionInput();
             HandleFormationTypeInput();
-            HandleTacticalModeInput();
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
             {
@@ -114,105 +110,6 @@ namespace ModernWarfareRTS.Simulation.Units
             else if (Keyboard.current.digit3Key.wasPressedThisFrame)
             {
                 _selectedFormationType = UnitFormationType.Column;
-            }
-        }
-
-        private void HandleTacticalModeInput()
-        {
-            if (Keyboard.current == null)
-                return;
-
-            if (Keyboard.current.digit4Key.wasPressedThisFrame)
-            {
-                _selectedTacticalMode = UnitFormationTacticalMode.Assault;
-            }
-            else if (Keyboard.current.digit5Key.wasPressedThisFrame)
-            {
-                _selectedTacticalMode = UnitFormationTacticalMode.Defend;
-            }
-            else if (Keyboard.current.digit6Key.wasPressedThisFrame)
-            {
-                _selectedTacticalMode = UnitFormationTacticalMode.HoldPosition;
-            }
-            else if (Keyboard.current.digit7Key.wasPressedThisFrame)
-            {
-                _selectedTacticalMode = UnitFormationTacticalMode.Withdraw;
-            }
-            else
-            {
-                return;
-            }
-
-            ApplyTacticalModeToSelectedGroups();
-        }
-
-        private void ApplyTacticalModeToSelectedGroups()
-        {
-            using NativeArray<Entity> entities =
-                _unitQuery.ToEntityArray(Allocator.Temp);
-
-            int updatedGroups = 0;
-
-            for (int i = 0; i < entities.Length; i++)
-            {
-                Entity unitEntity = entities[i];
-
-                UnitPlayerOrder order =
-                    _entityManager.GetComponentData<UnitPlayerOrder>(unitEntity);
-
-                if (order.IsSelected == 0 ||
-                    !_entityManager.HasComponent<UnitFormationMember>(unitEntity))
-                {
-                    continue;
-                }
-
-                UnitFormationMember member =
-                    _entityManager.GetComponentData<UnitFormationMember>(unitEntity);
-
-                if (!_entityManager.Exists(member.Group) ||
-                    !_entityManager.HasComponent<UnitFormationGroup>(member.Group))
-                {
-                    continue;
-                }
-
-                UnitFormationGroup group =
-                    _entityManager.GetComponentData<UnitFormationGroup>(member.Group);
-
-                if (group.TacticalMode == _selectedTacticalMode)
-                    continue;
-
-                group.TacticalMode = _selectedTacticalMode;
-                _entityManager.SetComponentData(member.Group, group);
-                updatedGroups++;
-            }
-
-            if (updatedGroups > 0)
-            {
-                UnityEngine.Debug.Log(
-                    "Тактический режим изменён. Обновлено групп: " +
-                    updatedGroups +
-                    ". Режим: " +
-                    GetTacticalModeName() +
-                    "."
-                );
-            }
-        }
-
-        private string GetTacticalModeName()
-        {
-            switch (_selectedTacticalMode)
-            {
-                case UnitFormationTacticalMode.Defend:
-                    return "Оборона";
-
-                case UnitFormationTacticalMode.HoldPosition:
-                    return "Удержание позиции";
-
-                case UnitFormationTacticalMode.Withdraw:
-                    return "Организованный отход";
-
-                default:
-                    return "Наступление";
             }
         }
 
@@ -554,9 +451,6 @@ namespace ModernWarfareRTS.Simulation.Units
             if (Keyboard.current == null)
                 return;
 
-            UnitPlayerOrderType orderType =
-                GetRequestedOrderType();
-
             float2 destination = GetMouseWorldPosition();
 
             using NativeArray<Entity> entities =
@@ -584,41 +478,6 @@ namespace ModernWarfareRTS.Simulation.Units
             if (selectedCount == 0)
                 return;
 
-            if (orderType == UnitPlayerOrderType.Hold)
-            {
-                for (int i = 0; i < entities.Length; i++)
-                {
-                    Entity entity = entities[i];
-
-                    UnitPlayerOrder order =
-                        _entityManager.GetComponentData<UnitPlayerOrder>(
-                            entity
-                        );
-
-                    if (order.IsSelected == 0)
-                        continue;
-
-                    DetachFromFormation(entity);
-
-                    order.OrderType = UnitPlayerOrderType.Hold;
-                    order.HasMoveOrder = 0;
-                    AdvanceOrderRevision(ref order);
-
-                    UnitAttackTargetOrder attackOrder =
-                        _entityManager.GetComponentData<UnitAttackTargetOrder>(
-                            entity
-                        );
-
-                    attackOrder.Target = Entity.Null;
-                    attackOrder.HasTarget = 0;
-
-                    _entityManager.SetComponentData(entity, order);
-                    _entityManager.SetComponentData(entity, attackOrder);
-                }
-
-                return;
-            }
-
             // Одиночный юнит получает прямой приказ без создания формации.
             // Это исключает зависимость движения от скорости виртуального центра группы.
             if (selectedCount == 1)
@@ -636,7 +495,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     DetachFromFormation(entity);
 
                     order.Destination = destination;
-                    order.OrderType = orderType;
+                    order.OrderType = UnitPlayerOrderType.Move;
                     order.HasMoveOrder = 1;
                     AdvanceOrderRevision(ref order);
 
@@ -692,7 +551,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 Rows = rows,
                 MemberCount = selectedCount,
                 FormationType = _selectedFormationType,
-                TacticalMode = _selectedTacticalMode,
                 IsMoving = 1
             };
 
@@ -737,7 +595,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         slotIndex
                     );
 
-                order.OrderType = orderType;
+                order.OrderType = UnitPlayerOrderType.Move;
                 order.HasMoveOrder = 1;
                 AdvanceOrderRevision(ref order);
 
@@ -833,28 +691,12 @@ namespace ModernWarfareRTS.Simulation.Units
             }
         }
 
-        private UnitPlayerOrderType GetRequestedOrderType()
-        {
-            if (Keyboard.current.rKey.isPressed)
-                return UnitPlayerOrderType.Retreat;
-
-            if (Keyboard.current.hKey.isPressed)
-                return UnitPlayerOrderType.Hold;
-
-            if (Keyboard.current.aKey.isPressed)
-                return UnitPlayerOrderType.Attack;
-
-            return UnitPlayerOrderType.Move;
-        }
-
         private void OnGUI()
         {
             GUI.Label(
                 new Rect(12f, 12f, 1100f, 24f),
                 "Формация: " + GetFormationTypeName() +
-                " | 1 — прямоугольник, 2 — линия, 3 — колонна" +
-                " | Тактика: " + GetTacticalModeName() +
-                " | 4 — наступление, 5 — оборона, 6 — удержание, 7 — отход"
+                " | 1 — прямоугольник, 2 — линия, 3 — колонна"
             );
 
             if (!_isDragging)

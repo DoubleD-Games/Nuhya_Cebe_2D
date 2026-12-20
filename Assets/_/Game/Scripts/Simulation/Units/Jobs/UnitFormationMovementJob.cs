@@ -55,7 +55,6 @@ namespace ModernWarfareRTS.Simulation.Units
             else
             {
                 float speedSum = 0f;
-                float2 velocitySum = float2.zero;
                 int validMemberCount = 0;
 
                 for (int i = 0; i < members.Length; i++)
@@ -71,7 +70,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     UnitMovement movement = MovementLookup[memberEntity];
                     float speed = math.max(0f, movement.Speed);
                     speedSum += speed;
-                    velocitySum += movement.Direction * speed;
                     validMemberCount++;
                 }
 
