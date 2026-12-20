@@ -80,7 +80,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     : bodyAngle;
 
                 float2 mountOffset = weapon.HasSeparateMount != 0
-                    ? Rotate(weapon.MountOffset, parentAngle)
+                    ? RotateSpriteLocal(weapon.MountOffset, parentAngle)
                     : float2.zero;
 
                 float2 weaponPivot = unitPosition.Value + mountOffset;
@@ -161,7 +161,7 @@ namespace ModernWarfareRTS.Simulation.Units
                         continue;
 
                     float2 muzzlePosition = weaponPivot +
-                        Rotate(firePoint.LocalPosition, weapon.CurrentAngleRadians);
+                        RotateSpriteLocal(firePoint.LocalPosition, weapon.CurrentAngleRadians);
 
                     float2 direction = CalculateInterceptDirection(
                         muzzlePosition,
@@ -358,8 +358,10 @@ namespace ModernWarfareRTS.Simulation.Units
             );
         }
 
-        private static float2 Rotate(float2 value, float angle)
+        private static float2 RotateSpriteLocal(float2 value, float worldAngle)
         {
+            // Локальная ось +Y спрайта считается направлением вперёд.
+            float angle = worldAngle - math.PI * 0.5f;
             math.sincos(angle, out float sin, out float cos);
 
             return new float2(
