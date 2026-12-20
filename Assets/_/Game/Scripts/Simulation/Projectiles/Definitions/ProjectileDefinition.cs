@@ -14,7 +14,7 @@ namespace ModernWarfareRTS.Simulation.Projectiles
         [Header("Основные характеристики")]
         public ProjectileType Type;
 
-        [Min(0.01f)]
+        [Min(0f)]
         public float Speed = 20f;
 
         [Min(0f)]
@@ -47,7 +47,7 @@ namespace ModernWarfareRTS.Simulation.Projectiles
 
         private void OnValidate()
         {
-            Speed = Mathf.Max(0.01f, Speed);
+            Speed = Mathf.Max(0f, Speed);
             MaxLifetime = Mathf.Max(0f, MaxLifetime);
             MaxTravelDistance = Mathf.Max(0f, MaxTravelDistance);
             SpreadAngleDegrees = Mathf.Clamp(SpreadAngleDegrees, 0f, 180f);
