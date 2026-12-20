@@ -115,9 +115,26 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 System.Text.StringBuilder snapshot = new System.Text.StringBuilder(
                     JsonUtility.ToJson(definition));
-                WeaponDefinition weapon = definition.DefaultWeapon;
+
+                WeaponDefinition fallbackWeapon = definition.DefaultWeapon;
                 snapshot.Append('|');
-                snapshot.Append(weapon == null ? "null" : JsonUtility.ToJson(weapon));
+                snapshot.Append(fallbackWeapon == null ? "null" : JsonUtility.ToJson(fallbackWeapon));
+
+                UnitWeaponAssignment[] assignments = definition.WeaponAssignments;
+                if (assignments != null)
+                {
+                    for (int assignmentIndex = 0; assignmentIndex < assignments.Length; assignmentIndex++)
+                    {
+                        UnitWeaponAssignment assignment = assignments[assignmentIndex];
+                        snapshot.Append('|');
+                        snapshot.Append(assignment == null ? "null" : assignment.SlotId);
+                        snapshot.Append('|');
+                        snapshot.Append(assignment == null || assignment.Weapon == null
+                            ? "null"
+                            : JsonUtility.ToJson(assignment.Weapon));
+                    }
+                }
+
                 snapshots[i] = snapshot.ToString();
             }
 
@@ -144,10 +161,12 @@ namespace ModernWarfareRTS.Presentation.Units
                 return;
 
             UnitDefinitionCatalogRuntime.Refresh(_entityManager, unitDefinitions);
+            UnitWeaponProfileCatalogRuntime.Refresh(_entityManager, unitDefinitions);
+            RefreshAllUnitWeaponConfigurations();
             _definitionSnapshots = currentSnapshots;
 
             if (showDebugMessages)
-                UnityEngine.Debug.Log("Каталог игровых профилей юнитов обновлён из ScriptableObject.");
+                UnityEngine.Debug.Log("Игровые профили и назначения вооружения обновлены для существующих юнитов.");
         }
 
         private string[] CaptureProfileSnapshots()
@@ -159,30 +178,7 @@ namespace ModernWarfareRTS.Presentation.Units
             for (int i = 0; i < profilesById.Length; i++)
             {
                 UnitVehicleVisualProfile profile = profilesById[i];
-                if (profile == null)
-                {
-                    snapshots[i] = null;
-                    continue;
-                }
-
-                System.Text.StringBuilder snapshot = new System.Text.StringBuilder(
-                    JsonUtility.ToJson(profile));
-
-                UnitWeaponVisualDefinition[] mounts = profile.WeaponVisuals;
-                if (mounts != null)
-                {
-                    for (int mountIndex = 0; mountIndex < mounts.Length; mountIndex++)
-                    {
-                        WeaponDefinition weapon = mounts[mountIndex] == null
-                            ? null
-                            : mounts[mountIndex].Weapon;
-
-                        snapshot.Append('|');
-                        snapshot.Append(weapon == null ? "null" : JsonUtility.ToJson(weapon));
-                    }
-                }
-
-                snapshots[i] = snapshot.ToString();
+                snapshots[i] = profile == null ? null : JsonUtility.ToJson(profile);
             }
 
             return snapshots;
@@ -205,48 +201,106 @@ namespace ModernWarfareRTS.Presentation.Units
             if (!hasChanges)
                 return;
 
-            // Сначала обновляем каталог: новые юниты сразу получат актуальную конфигурацию.
             UnitWeaponProfileCatalogRuntime.Refresh(_entityManager, unitDefinitions);
 
             using NativeArray<Entity> entities = _unitQuery.ToEntityArray(Allocator.Temp);
             for (int i = 0; i < entities.Length; i++)
             {
                 Entity entity = entities[i];
-                int profileId = _entityManager.GetComponentData<UnitVisualProfileId>(entity).Value;
+                int visualProfileId = _entityManager.GetComponentData<UnitVisualProfileId>(entity).Value;
 
-                if (profileId < 0 || profileId >= changed.Length || !changed[profileId])
+                if (visualProfileId < 0 || visualProfileId >= changed.Length || !changed[visualProfileId])
                     continue;
 
-                UnitVehicleVisualProfile profile = profilesById[profileId];
+                int definitionId = _entityManager.HasComponent<UnitDefinitionId>(entity)
+                    ? _entityManager.GetComponentData<UnitDefinitionId>(entity).Value
+                    : -1;
+                UnitDefinition definition = FindUnitDefinition(definitionId);
+                if (definition == null)
+                    continue;
+
+                UnitVehicleVisualProfile profile = profilesById[visualProfileId];
                 if (profile == null ||
                     !_entityManager.HasBuffer<UnitWeaponState>(entity) ||
                     !_entityManager.HasBuffer<UnitWeaponFirePointState>(entity))
                     continue;
 
-                float bodyAngle = 0f;
-                if (_entityManager.HasComponent<UnitMovementState>(entity))
-                {
-                    float2 heading = _entityManager.GetComponentData<UnitMovementState>(entity).Heading;
-                    if (math.lengthsq(heading) > 0.0001f)
-                        bodyAngle = math.atan2(heading.y, heading.x);
-                }
-
-                float turretAngle = bodyAngle;
-                if (_entityManager.HasComponent<UnitTurretState>(entity))
-                    turretAngle = _entityManager.GetComponentData<UnitTurretState>(entity).CurrentAngleRadians;
-
-                SyncUnitWeaponConfiguration(entity, profile, bodyAngle, turretAngle);
+                GetUnitPartAngles(entity, out float bodyAngle, out float turretAngle);
+                SyncUnitWeaponConfiguration(entity, profile, definition, bodyAngle, turretAngle);
             }
 
             _profileSnapshots = currentSnapshots;
 
             if (showDebugMessages)
-                UnityEngine.Debug.Log("Изменения профилей техники применены к существующим ECS-юнитам.");
+                UnityEngine.Debug.Log("Изменения геометрии визуальных установок применены к существующим юнитам.");
+        }
+
+        private void RefreshAllUnitWeaponConfigurations()
+        {
+            using NativeArray<Entity> entities = _unitQuery.ToEntityArray(Allocator.Temp);
+            for (int i = 0; i < entities.Length; i++)
+            {
+                Entity entity = entities[i];
+                if (!_entityManager.HasComponent<UnitDefinitionId>(entity) ||
+                    !_entityManager.HasBuffer<UnitWeaponState>(entity) ||
+                    !_entityManager.HasBuffer<UnitWeaponFirePointState>(entity))
+                    continue;
+
+                int definitionId = _entityManager.GetComponentData<UnitDefinitionId>(entity).Value;
+                UnitDefinition definition = FindUnitDefinition(definitionId);
+                if (definition == null)
+                    continue;
+
+                int visualProfileId = _entityManager.GetComponentData<UnitVisualProfileId>(entity).Value;
+                UnitVehicleVisualProfile profile = definition.VisualProfile;
+                if (profile == null && profilesById != null &&
+                    visualProfileId >= 0 && visualProfileId < profilesById.Length)
+                {
+                    profile = profilesById[visualProfileId];
+                }
+
+                if (profile == null)
+                    continue;
+
+                GetUnitPartAngles(entity, out float bodyAngle, out float turretAngle);
+                SyncUnitWeaponConfiguration(entity, profile, definition, bodyAngle, turretAngle);
+            }
+        }
+
+        private UnitDefinition FindUnitDefinition(int definitionId)
+        {
+            if (unitDefinitions == null || definitionId < 0)
+                return null;
+
+            for (int i = 0; i < unitDefinitions.Length; i++)
+            {
+                UnitDefinition definition = unitDefinitions[i];
+                if (definition != null && definition.DefinitionId == definitionId)
+                    return definition;
+            }
+
+            return null;
+        }
+
+        private void GetUnitPartAngles(Entity entity, out float bodyAngle, out float turretAngle)
+        {
+            bodyAngle = 0f;
+            if (_entityManager.HasComponent<UnitMovementState>(entity))
+            {
+                float2 heading = _entityManager.GetComponentData<UnitMovementState>(entity).Heading;
+                if (math.lengthsq(heading) > 0.0001f)
+                    bodyAngle = math.atan2(heading.y, heading.x);
+            }
+
+            turretAngle = bodyAngle;
+            if (_entityManager.HasComponent<UnitTurretState>(entity))
+                turretAngle = _entityManager.GetComponentData<UnitTurretState>(entity).CurrentAngleRadians;
         }
 
         private void SyncUnitWeaponConfiguration(
             Entity entity,
             UnitVehicleVisualProfile profile,
+            UnitDefinition unitDefinition,
             float bodyAngle,
             float turretAngle)
         {
@@ -255,31 +309,35 @@ namespace ModernWarfareRTS.Presentation.Units
             DynamicBuffer<UnitWeaponFirePointState> firePoints =
                 _entityManager.GetBuffer<UnitWeaponFirePointState>(entity);
 
-            UnitWeaponVisualDefinition[] definitions = profile.WeaponVisuals;
+            UnitWeaponVisualDefinition[] mounts = profile.WeaponVisuals;
             var validSlotIds = new HashSet<int>();
 
-            if (definitions != null)
+            if (mounts != null)
             {
-                for (int i = 0; i < definitions.Length; i++)
+                for (int i = 0; i < mounts.Length; i++)
                 {
-                    UnitWeaponVisualDefinition definition = definitions[i];
-                    if (definition == null || string.IsNullOrWhiteSpace(definition.SlotId))
+                    UnitWeaponVisualDefinition mount = mounts[i];
+                    if (mount == null || string.IsNullOrWhiteSpace(mount.SlotId))
                         continue;
 
-                    int slotId = GetStableSlotId(definition.SlotId);
+                    WeaponDefinition weapon =
+                        UnitWeaponProfileCatalogBuilder.FindAssignedWeapon(unitDefinition, mount.SlotId);
+                    if (weapon == null)
+                        continue;
+
+                    int slotId = GetStableSlotId(mount.SlotId);
                     if (!validSlotIds.Add(slotId))
                         continue;
 
-                    bool attachToTurret = definition.AttachToTurret;
+                    bool attachToTurret = mount.AttachToTurret;
                     UnitWeaponParentPart parentPart = attachToTurret
                         ? UnitWeaponParentPart.Turret
                         : UnitWeaponParentPart.Body;
                     float parentAngle = attachToTurret ? turretAngle : bodyAngle;
-                    float rotationOffsetRadians = math.radians(definition.RotationOffset);
-                    byte hasSeparateMount = (byte)(definition.HasSeparateSprite ? 1 : 0);
+                    float rotationOffsetRadians = math.radians(mount.RotationOffset);
+                    byte hasSeparateMount = (byte)(mount.HasSeparateSprite ? 1 : 0);
                     byte aimIndependently = (byte)(
-                        definition.HasSeparateSprite && definition.AimIndependently ? 1 : 0
-                    );
+                        mount.HasSeparateSprite && mount.AimIndependently ? 1 : 0);
 
                     int stateIndex = FindWeaponState(states, slotId);
                     UnitWeaponState state = stateIndex >= 0
@@ -289,9 +347,7 @@ namespace ModernWarfareRTS.Presentation.Units
                             SlotId = slotId,
                             CurrentAngleRadians = parentAngle + rotationOffsetRadians,
                             DesiredAngleRadians = parentAngle + rotationOffsetRadians,
-                            Target = Entity.Null,
-                            CooldownRemaining = 0f,
-                            ShotSequence = 0
+                            Target = Entity.Null
                         };
 
                     if (stateIndex >= 0 && state.AimIndependently == 0 && aimIndependently != 0)
@@ -301,18 +357,11 @@ namespace ModernWarfareRTS.Presentation.Units
                     }
 
                     state.ParentPart = parentPart;
-                    state.MountOffset = new float2(
-                        definition.MountOffset.x,
-                        definition.MountOffset.y
-                    );
+                    state.MountOffset = new float2(mount.MountOffset.x, mount.MountOffset.y);
                     state.RotationOffsetRadians = rotationOffsetRadians;
                     state.HasSeparateMount = hasSeparateMount;
                     state.AimIndependently = aimIndependently;
-                    state.TurnSpeedRadiansPerSecond = math.radians(definition.TurnSpeed);
-
-                    WeaponDefinition weapon = definition.Weapon;
-                    if (weapon == null)
-                        continue;
+                    state.TurnSpeedRadiansPerSecond = math.radians(mount.TurnSpeed);
 
                     state.Damage = weapon.Damage;
                     state.Range = weapon.Range;
@@ -325,6 +374,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     state.ExplosionRadius = weapon.ExplosionRadius;
                     state.FuseDelay = weapon.FuseDelay;
                     state.GravityScale = weapon.GravityScale;
+
                     byte previousBurstMode = state.UseBurstFire;
                     state.UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0);
                     state.BurstSizeMin = Mathf.Clamp(weapon.BurstSizeMin, 2, 10);
@@ -345,36 +395,33 @@ namespace ModernWarfareRTS.Presentation.Units
                         states[stateIndex] = state;
                     else
                         states.Add(state);
-
                 }
             }
 
-            // Удаляем установки, которых больше нет в профиле, не затрагивая состояние остальных.
             for (int i = states.Length - 1; i >= 0; i--)
             {
                 if (!validSlotIds.Contains(states[i].SlotId))
                     states.RemoveAt(i);
             }
 
-            // Точки вылета целиком пересобираются из текущего профиля.
             firePoints.Clear();
-            if (definitions == null)
+            if (mounts == null)
                 return;
 
-            for (int i = 0; i < definitions.Length; i++)
+            for (int i = 0; i < mounts.Length; i++)
             {
-                UnitWeaponVisualDefinition definition = definitions[i];
-                if (definition == null || string.IsNullOrWhiteSpace(definition.SlotId) ||
-                    definition.FirePoints == null)
+                UnitWeaponVisualDefinition mount = mounts[i];
+                if (mount == null || string.IsNullOrWhiteSpace(mount.SlotId) ||
+                    mount.FirePoints == null)
                     continue;
 
-                int slotId = GetStableSlotId(definition.SlotId);
+                int slotId = GetStableSlotId(mount.SlotId);
                 if (!validSlotIds.Contains(slotId))
                     continue;
 
-                for (int pointIndex = 0; pointIndex < definition.FirePoints.Length; pointIndex++)
+                for (int pointIndex = 0; pointIndex < mount.FirePoints.Length; pointIndex++)
                 {
-                    UnitWeaponFirePoint point = definition.FirePoints[pointIndex];
+                    UnitWeaponFirePoint point = mount.FirePoints[pointIndex];
                     if (point == null)
                         continue;
 
@@ -386,10 +433,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     {
                         SlotId = slotId,
                         PointId = GetStableSlotId(pointName),
-                        LocalPosition = new float2(
-                            point.LocalPosition.x,
-                            point.LocalPosition.y
-                        )
+                        LocalPosition = new float2(point.LocalPosition.x, point.LocalPosition.y)
                     });
                 }
             }
