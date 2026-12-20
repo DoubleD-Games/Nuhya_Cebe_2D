@@ -55,7 +55,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 ExplosionRadius = definition.ExplosionRadius,
                 FuseDelay = definition.FuseDelay,
 
-                GravityScale = definition.GravityScale
             };
         }
     }
