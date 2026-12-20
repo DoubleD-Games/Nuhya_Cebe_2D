@@ -26,8 +26,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 ComponentType.ReadOnly<UnitDefinitionId>(),
                 ComponentType.ReadWrite<UnitMovementConfiguration>(),
                 ComponentType.ReadWrite<UnitDetectionRange>(),
-                ComponentType.ReadWrite<UnitHealth>(),
-                ComponentType.ReadWrite<UnitWeaponState>());
+                ComponentType.ReadWrite<UnitHealth>());
         }
 
         public void OnUpdate(ref SystemState state)
@@ -61,6 +60,9 @@ namespace ModernWarfareRTS.Simulation.Units
                 if (health.Current > health.Max)
                     health.Current = health.Max;
                 entityManager.SetComponentData(entity, health);
+
+                if (!entityManager.HasBuffer<UnitWeaponState>(entity))
+                    continue;
 
                 DynamicBuffer<UnitWeaponState> weapons = entityManager.GetBuffer<UnitWeaponState>(entity);
                 int fallbackIndex = -1;
