@@ -128,11 +128,28 @@ namespace ModernWarfareRTS.Simulation.Units
                     weapon.CooldownRemaining - deltaTime
                 );
 
+                if (weapon.UseBurstFire == 0)
+                {
+                    weapon.BurstShotsRemaining = 0;
+                    weapon.BurstShotsTotal = 0;
+                }
+
                 if (!hasValidTarget || weapon.CooldownRemaining > 0f ||
                     weapon.ProjectileSpeed <= EPSILON || firePoints.Length == 0)
                 {
                     weapons[weaponIndex] = weapon;
                     continue;
+                }
+
+                if (weapon.UseBurstFire != 0 && weapon.BurstShotsRemaining <= 0)
+                {
+                    int burstSize = GetBurstSize(
+                        weapon,
+                        entity.Index,
+                        weapon.ShotSequence
+                    );
+                    weapon.BurstShotsRemaining = burstSize;
+                    weapon.BurstShotsTotal = burstSize;
                 }
 
                 float2 targetPosition = PositionLookup[target].Value;
@@ -192,11 +209,107 @@ namespace ModernWarfareRTS.Simulation.Units
                 if (spawnedProjectiles > 0)
                 {
                     weapon.ShotSequence++;
-                    weapon.CooldownRemaining = math.max(0.01f, weapon.ReloadTime);
+
+                    if (weapon.UseBurstFire != 0)
+                    {
+                        weapon.BurstShotsRemaining = math.max(
+                            0,
+                            weapon.BurstShotsRemaining - 1
+                        );
+
+                        if (weapon.BurstShotsRemaining > 0)
+                        {
+                            weapon.CooldownRemaining = math.max(
+                                0.01f,
+                                weapon.BurstShotInterval
+                            );
+                        }
+                        else
+                        {
+                            int completedBurstSize = weapon.BurstShotsTotal;
+                            weapon.CooldownRemaining = GetBurstPause(
+                                weapon,
+                                completedBurstSize,
+                                entity.Index,
+                                weapon.ShotSequence
+                            );
+                            weapon.BurstShotsTotal = 0;
+                        }
+                    }
+                    else
+                    {
+                        weapon.CooldownRemaining = math.max(0.01f, weapon.ReloadTime);
+                    }
                 }
 
                 weapons[weaponIndex] = weapon;
             }
+        }
+
+        private static int GetBurstSize(
+            UnitWeaponState weapon,
+            int entityIndex,
+            uint shotSequence)
+        {
+            int minimum = math.clamp(weapon.BurstSizeMin, 2, 10);
+            int maximum = math.clamp(weapon.BurstSizeMax, minimum, 10);
+            if (minimum == maximum)
+                return minimum;
+
+            float randomValue = GetDeterministicRandom(
+                entityIndex,
+                weapon.SlotId,
+                shotSequence,
+                0xA511E9B3u
+            );
+            randomValue = math.min(randomValue, 0.99999994f);
+
+            return minimum + (int)math.floor(randomValue * (maximum - minimum + 1));
+        }
+
+        private static float GetBurstPause(
+            UnitWeaponState weapon,
+            int completedBurstSize,
+            int entityIndex,
+            uint shotSequence)
+        {
+            float minimum = math.max(0f, weapon.BurstPauseMin);
+            float maximum = math.max(minimum, weapon.BurstPauseMax);
+
+            // Короткие очереди получают паузу в нижней части заданного диапазона.
+            if (completedBurstSize <= 3)
+            {
+                float factor = math.clamp(weapon.ShortBurstPauseMaxFactor, 0f, 1f);
+                maximum = minimum + (maximum - minimum) * factor;
+            }
+
+            float randomValue = GetDeterministicRandom(
+                entityIndex,
+                weapon.SlotId,
+                shotSequence,
+                0x63D83595u
+            );
+
+            return math.lerp(minimum, maximum, randomValue);
+        }
+
+        private static float GetDeterministicRandom(
+            int entityIndex,
+            int slotId,
+            uint sequence,
+            uint salt)
+        {
+            uint value = (uint)entityIndex;
+            value ^= (uint)slotId * 0x9E3779B9u;
+            value ^= sequence * 0x85EBCA6Bu;
+            value ^= salt;
+            value ^= value >> 16;
+            value *= 0x7FEB352Du;
+            value ^= value >> 15;
+            value *= 0x846CA68Bu;
+            value ^= value >> 16;
+
+            return (value & 0x00FFFFFFu) / 16777215f;
         }
 
         private bool IsValidEnemy(Entity target, int ownTeam)
