@@ -17,12 +17,16 @@ namespace ModernWarfareRTS.Simulation.Units
 
         private bool _hasSpawned;
         private EntityQuery _testLabModeQuery;
+        private EntityQuery _weaponProfileCatalogQuery;
 
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<DefaultProjectileDefinitionTag>();
             _testLabModeQuery = state.GetEntityQuery(
                 ComponentType.ReadOnly<UnitTestLabModeTag>()
+            );
+            _weaponProfileCatalogQuery = state.GetEntityQuery(
+                ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
             );
         }
 
@@ -71,6 +75,23 @@ namespace ModernWarfareRTS.Simulation.Units
             }
 
             EntityManager entityManager = state.EntityManager;
+
+            bool hasWeaponProfileCatalog = !_weaponProfileCatalogQuery.IsEmptyIgnoreFilter;
+            DynamicBuffer<UnitWeaponProfileData> weaponProfiles = default;
+            DynamicBuffer<UnitWeaponProfileFirePointData> profileFirePoints = default;
+
+            if (hasWeaponProfileCatalog)
+            {
+                Entity weaponCatalogEntity = _weaponProfileCatalogQuery.GetSingletonEntity();
+                weaponProfiles = entityManager.GetBuffer<UnitWeaponProfileData>(
+                    weaponCatalogEntity,
+                    true
+                );
+                profileFirePoints = entityManager.GetBuffer<UnitWeaponProfileFirePointData>(
+                    weaponCatalogEntity,
+                    true
+                );
+            }
 
             EntityArchetype archetype =
                 entityManager.CreateArchetype(
@@ -186,8 +207,21 @@ namespace ModernWarfareRTS.Simulation.Units
                     new UnitTeam { Value = team });
                 entityManager.SetComponentData(entities[i],
                     new UnitRoleComponent { Value = role });
+                int visualProfileId = (int)role;
                 entityManager.SetComponentData(entities[i],
-                    new UnitVisualProfileId { Value = (int)role });
+                    new UnitVisualProfileId { Value = visualProfileId });
+
+                if (hasWeaponProfileCatalog)
+                {
+                    CopyWeaponProfileToUnit(
+                        entityManager,
+                        entities[i],
+                        visualProfileId,
+                        initialTurretAngle,
+                        weaponProfiles,
+                        profileFirePoints
+                    );
+                }
                 entityManager.SetComponentData(entities[i],
                     new UnitCurrentTarget { Value = Entity.Null });
                 entityManager.SetComponentData(entities[i],
@@ -225,6 +259,72 @@ namespace ModernWarfareRTS.Simulation.Units
                 $"Огневая поддержка: {roleCounts[(int)UnitRole.FireSupport]}. " +
                 $"Поддержка: {roleCounts[(int)UnitRole.Support]}."
             );
+        }
+
+
+        private static void CopyWeaponProfileToUnit(
+            EntityManager entityManager,
+            Entity unit,
+            int profileId,
+            float initialParentAngle,
+            DynamicBuffer<UnitWeaponProfileData> profiles,
+            DynamicBuffer<UnitWeaponProfileFirePointData> firePoints)
+        {
+            DynamicBuffer<UnitWeaponState> weaponStates =
+                entityManager.GetBuffer<UnitWeaponState>(unit);
+            DynamicBuffer<UnitWeaponFirePointState> unitFirePoints =
+                entityManager.GetBuffer<UnitWeaponFirePointState>(unit);
+
+            for (int i = 0; i < profiles.Length; i++)
+            {
+                UnitWeaponProfileData profile = profiles[i];
+                if (profile.ProfileId != profileId)
+                    continue;
+
+                float initialWeaponAngle =
+                    initialParentAngle + profile.RotationOffsetRadians;
+
+                weaponStates.Add(new UnitWeaponState
+                {
+                    SlotId = profile.SlotId,
+                    ParentPart = profile.ParentPart,
+                    MountOffset = profile.MountOffset,
+                    RotationOffsetRadians = profile.RotationOffsetRadians,
+                    HasSeparateMount = profile.HasSeparateMount,
+                    AimIndependently = profile.AimIndependently,
+                    TurnSpeedRadiansPerSecond = profile.TurnSpeedRadiansPerSecond,
+                    CurrentAngleRadians = initialWeaponAngle,
+                    DesiredAngleRadians = initialWeaponAngle,
+                    Target = Entity.Null,
+                    CooldownRemaining = 0f,
+                    ShotSequence = 0,
+                    Damage = profile.Damage,
+                    Range = profile.Range,
+                    ReloadTime = profile.ReloadTime,
+                    ProjectileSpeed = profile.ProjectileSpeed,
+                    ProjectileType = profile.ProjectileType,
+                    MaxLifetime = profile.MaxLifetime,
+                    MaxTravelDistance = profile.MaxTravelDistance,
+                    SpreadAngleRadians = profile.SpreadAngleRadians,
+                    ExplosionRadius = profile.ExplosionRadius,
+                    FuseDelay = profile.FuseDelay,
+                    GravityScale = profile.GravityScale
+                });
+
+                for (int pointIndex = 0; pointIndex < firePoints.Length; pointIndex++)
+                {
+                    UnitWeaponProfileFirePointData firePoint = firePoints[pointIndex];
+                    if (firePoint.ProfileId != profileId || firePoint.SlotId != profile.SlotId)
+                        continue;
+
+                    unitFirePoints.Add(new UnitWeaponFirePointState
+                    {
+                        SlotId = firePoint.SlotId,
+                        PointId = firePoint.PointId,
+                        LocalPosition = firePoint.LocalPosition
+                    });
+                }
+            }
         }
 
         private static int GetProjectileTypeForRole(UnitRole role)
