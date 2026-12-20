@@ -28,4 +28,9 @@ MonoBehaviour:
   wheelBase: 0
   maxSteeringAngleDegrees: 0
   canPivotTurn: 1
-  weaponAssignments:\n  - SlotId: main_cannon\n    Weapon: {fileID: 11400000, guid: 6f9c1e4a8b2d4570a3f6c9e1d4b72850, type: 2}\n  - SlotId: coaxial_mount\n    Weapon: {fileID: 11400000, guid: b7e20a4f8d3c4b6192e5f0a7d4c83619, type: 2}\n  defaultWeapon: {fileID: 11400000, guid: 6f9c1e4a8b2d4570a3f6c9e1d4b72850, type: 2}
+  weaponAssignments:
+  - SlotId: main_cannon
+    Weapon: {fileID: 11400000, guid: 6f9c1e4a8b2d4570a3f6c9e1d4b72850, type: 2}
+  - SlotId: coaxial_mount
+    Weapon: {fileID: 11400000, guid: b7e20a4f8d3c4b6192e5f0a7d4c83619, type: 2}
+  defaultWeapon: {fileID: 11400000, guid: 6f9c1e4a8b2d4570a3f6c9e1d4b72850, type: 2}
