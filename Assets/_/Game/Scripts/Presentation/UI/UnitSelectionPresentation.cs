@@ -1602,7 +1602,11 @@ namespace ModernWarfareRTS.Presentation.UI
             if (ammoIndex < 0 || ammoIndex >= ammoStates.Length)
                 return "Боеприпас недоступен";
 
-            return ammoStates[ammoIndex].AmmoId.ToString();
+            UnitWeaponAmmoState ammo = ammoStates[ammoIndex];
+            string name = ammo.AmmoId.ToString();
+            return ammo.RoundsRemaining == 0
+                ? name + " (пусто, авто-подбор)"
+                : name;
         }
 
         private static string GetMovementTypeName(UnitMovementType type)

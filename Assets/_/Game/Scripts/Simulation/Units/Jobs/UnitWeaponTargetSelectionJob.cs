@@ -133,12 +133,16 @@ namespace ModernWarfareRTS.Simulation.Units
                     return false;
 
                 UnitWeaponAmmoState manualAmmo = ammoStates[manualIndex];
-                if (manualAmmo.RoundsRemaining == 0 ||
-                    (manualAmmo.TargetMask & targetMask) == 0)
+                if ((manualAmmo.TargetMask & targetMask) == 0)
                     return false;
 
-                selectedIndex = manualIndex;
-                return true;
+                if (manualAmmo.RoundsRemaining != 0)
+                {
+                    selectedIndex = manualIndex;
+                    return true;
+                }
+
+                // Если выбранный вручную тип закончился, автоматически ищем совместимую замену.
             }
 
             // Порядок в боекомплекте задаёт приоритет выбора при совпадении нескольких масок.
