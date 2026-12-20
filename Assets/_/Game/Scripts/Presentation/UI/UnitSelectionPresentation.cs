@@ -452,19 +452,7 @@ namespace ModernWarfareRTS.Presentation.UI
                 UnitFormationGroup group =
                     _entityManager.GetComponentData<UnitFormationGroup>(member.Group);
 
-                UnitFormationCombatState combatState = default;
-                bool hasCombatState =
-                    _entityManager.HasComponent<UnitFormationCombatState>(member.Group);
-
-                if (hasCombatState)
-                {
-                    combatState =
-                        _entityManager.GetComponentData<UnitFormationCombatState>(
-                            member.Group
-                        );
-                }
-
-                AddFormationOverlay(group, combatState, hasCombatState);
+                AddFormationOverlay(group);
             }
 
             if (_selectedCount == 1 && selectedEntity != Entity.Null)
@@ -1039,10 +1027,7 @@ namespace ModernWarfareRTS.Presentation.UI
             _selectionInstanceCount++;
         }
 
-        private void AddFormationOverlay(
-            UnitFormationGroup group,
-            UnitFormationCombatState combatState,
-            bool hasCombatState)
+        private void AddFormationOverlay(UnitFormationGroup group)
         {
             int memberCount = math.max(0, group.MemberCount);
             if (memberCount == 0)
@@ -1118,46 +1103,17 @@ namespace ModernWarfareRTS.Presentation.UI
                 FORMATION_LINE_WIDTH
             );
 
-            AddFormationDestinationOverlay(
-                group,
-                combatState,
-                hasCombatState
-            );
+            AddFormationDestinationOverlay(group);
 
             _formationGroupCount++;
         }
 
-        private void AddFormationDestinationOverlay(
-            UnitFormationGroup group,
-            UnitFormationCombatState combatState,
-            bool hasCombatState)
+        private void AddFormationDestinationOverlay(UnitFormationGroup group)
         {
             if (group.IsMoving == 0)
                 return;
 
             float2 destination = group.Destination;
-            bool hasDestination = true;
-
-            if (group.TacticalMode == UnitFormationTacticalMode.Assault &&
-                hasCombatState)
-            {
-                if (combatState.HasTacticalDestination != 0)
-                {
-                    destination = combatState.TacticalDestination;
-                }
-                else if (combatState.IsSearching != 0 &&
-                         combatState.HasSearchDestination != 0)
-                {
-                    destination = combatState.SearchDestination;
-                }
-                else if (combatState.IsSearching != 0)
-                {
-                    hasDestination = false;
-                }
-            }
-
-            if (!hasDestination)
-                return;
 
             float2 toDestination = destination - group.CurrentPosition;
 
