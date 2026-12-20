@@ -4,12 +4,12 @@ using Unity.Entities;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Подготавливает намерения движения перед запуском систем поведения.
+    /// Подготавливает намерения движения перед обработкой приказов игрока.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(UnitTargetSelectionSystem))]
-    [UpdateBefore(typeof(UnitCombatSteeringSystem))]
+    [UpdateBefore(typeof(UnitMoveOrderSystem))]
     public partial struct UnitMovementIntentResetSystem : ISystem
     {
         public void OnCreate(ref SystemState state)

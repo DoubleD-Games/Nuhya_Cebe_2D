@@ -1,9 +1,9 @@
-﻿using Unity.Entities;
+using Unity.Entities;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(UnitCombatSteeringSystem))]
+    [UpdateAfter(typeof(UnitMovementIntentResetSystem))]
     public partial struct UnitMoveOrderSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
@@ -15,15 +15,11 @@ namespace ModernWarfareRTS.Simulation.Units
         {
             UnitMoveOrderJob job = new UnitMoveOrderJob
             {
-                HealthLookup =
-                    SystemAPI.GetComponentLookup<UnitHealth>(true),
-
                 FormationMemberLookup =
                     SystemAPI.GetComponentLookup<UnitFormationMember>(true)
             };
 
-            state.Dependency =
-                job.ScheduleParallel(state.Dependency);
+            state.Dependency = job.ScheduleParallel(state.Dependency);
         }
     }
 }

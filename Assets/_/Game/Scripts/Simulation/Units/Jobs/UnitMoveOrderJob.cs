@@ -13,15 +13,11 @@ namespace ModernWarfareRTS.Simulation.Units
         private const float WHEELED_ARRIVAL_BUFFER = 0.35f;
 
         [ReadOnly]
-        public ComponentLookup<UnitHealth> HealthLookup;
-
-        [ReadOnly]
         public ComponentLookup<UnitFormationMember> FormationMemberLookup;
 
         public void Execute(
             Entity entity,
             in UnitPosition position,
-            in UnitCurrentTarget currentTarget,
             in UnitMovementConfiguration movementConfiguration,
             in UnitMovementState movementState,
             in UnitMovementPlanState movementPlanState,
@@ -47,22 +43,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
-            Entity target = currentTarget.Value;
-
-            // Обычное движение и атака с продвижением уступают
-            // боевому преследованию только у юнитов вне формаций.
-            // Участники группы продолжают выполнять движение к своим слотам.
-            if (playerOrder.OrderType != UnitPlayerOrderType.Retreat &&
-                !FormationMemberLookup.HasComponent(entity) &&
-                target != Entity.Null &&
-                HealthLookup.HasComponent(target) &&
-                HealthLookup[target].Current > 0f)
-            {
-                return;
-            }
-
-            // Для колёсной техники с готовым маршрутом управление передаётся
-            // контроллеру waypoint, а не прямому наведению на точку назначения.
+            // Колёсная техника с готовым маршрутом управляется контроллером waypoint.
             if (movementConfiguration.Type == UnitMovementType.Wheeled &&
                 movementPlanState.Status == UnitMovementPlanStatus.Planned)
             {
@@ -74,8 +55,7 @@ namespace ModernWarfareRTS.Simulation.Units
             float distance = math.sqrt(distanceSq);
             float arrivalDistance = ARRIVAL_DISTANCE;
 
-            // Одиночная колёсная машина начинает завершать приказ с учётом
-            // фактического тормозного пути, чтобы не проскочить точку и не кружить вокруг неё.
+            // Учитываем тормозной путь колёсной машины, чтобы она не проскочила точку.
             if (movementConfiguration.Type == UnitMovementType.Wheeled &&
                 !FormationMemberLookup.HasComponent(entity))
             {
@@ -89,22 +69,12 @@ namespace ModernWarfareRTS.Simulation.Units
                 );
             }
 
-            // Завершаем приказ до точки, если текущей скорости уже требуется
-            // тормозной путь для безопасной остановки.
             if (distanceSq <= arrivalDistance * arrivalDistance)
             {
                 intent.Direction = float2.zero;
                 intent.DesiredDistance = 0f;
                 intent.Priority = UnitMovementIntent.PriorityPlayerOrder;
                 playerOrder.HasMoveOrder = 0;
-
-                // После отхода юнит удерживает достигнутую позицию.
-                if (playerOrder.OrderType == UnitPlayerOrderType.Retreat)
-                {
-                    playerOrder.OrderType = UnitPlayerOrderType.Hold;
-                    intent.Priority = UnitMovementIntent.PriorityHold;
-                }
-
                 return;
             }
 

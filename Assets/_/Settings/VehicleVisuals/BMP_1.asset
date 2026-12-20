@@ -35,9 +35,10 @@ MonoBehaviour:
     MountOffset: {x: 0.063, y: -0.2165}
     RotationOffset: 0
     AimIndependently: 1
-    TurnSpeed: 0
+    TurnSpeed: 180
     weaponDefinition: {fileID: 11400000, guid: b7e20a4f8d3c4b6192e5f0a7d4c83619, type: 2}
     FirePoints: []
   legacyBodyFrames: []
   legacyTurretFrames: []
   legacyBodyTurretMountOffsets: []
+}

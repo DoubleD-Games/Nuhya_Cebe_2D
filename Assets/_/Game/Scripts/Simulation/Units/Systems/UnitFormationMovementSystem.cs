@@ -4,7 +4,7 @@ using Unity.Entities;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Поддерживает движение и поворот динамических формаций.
+    /// Поддерживает движение и поворот формаций по приказам игрока.
     /// </summary>
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
@@ -28,9 +28,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 MovementLookup =
                     SystemAPI.GetComponentLookup<UnitMovement>(true),
 
-                CombatStateLookup =
-                    SystemAPI.GetComponentLookup<UnitFormationCombatState>(true),
-
                 FormationMemberLookup =
                     SystemAPI.GetComponentLookup<UnitFormationMember>(true),
 
@@ -40,8 +37,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 DeltaTime = SystemAPI.Time.DeltaTime
             };
 
-            state.Dependency =
-                job.ScheduleParallel(state.Dependency);
+            state.Dependency = job.ScheduleParallel(state.Dependency);
         }
     }
 }
