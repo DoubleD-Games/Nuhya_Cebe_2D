@@ -29,7 +29,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 if (!usedIds.Add(definition.DefinitionId))
                 {
-                    Debug.LogError(
+                    UnityEngine.Debug.LogError(
                         $"В каталоге игровых профилей обнаружен повторяющийся DefinitionId: {definition.DefinitionId}.",
                         definition
                     );
