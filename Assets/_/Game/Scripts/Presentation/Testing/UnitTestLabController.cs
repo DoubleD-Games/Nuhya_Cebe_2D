@@ -321,7 +321,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 BLUE_TEAM,
                 _spawnCount,
                 new float2(-4f, 0f),
-                BMP_VISUAL_PROFILE_ID
+                BMP_DEFINITION_ID
             );
 
             int redCreated = SpawnUnits(
@@ -329,7 +329,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 RED_TEAM,
                 _spawnCount,
                 new float2(4f, 0f),
-                BMP_VISUAL_PROFILE_ID
+                BMP_DEFINITION_ID
             );
 
             _statusMessage =
@@ -555,7 +555,7 @@ namespace ModernWarfareRTS.Presentation.Testing
         private static void CopyWeaponProfileToUnit(
             EntityManager entityManager,
             Entity unit,
-            int profileId,
+            int definitionId,
             float initialParentAngle,
             DynamicBuffer<UnitWeaponProfileData> profiles,
             DynamicBuffer<UnitWeaponProfileFirePointData> firePoints)
