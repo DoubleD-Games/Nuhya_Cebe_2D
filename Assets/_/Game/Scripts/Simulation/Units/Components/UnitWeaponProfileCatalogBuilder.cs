@@ -1,38 +1,41 @@
 using System.Collections.Generic;
-using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
-using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Преобразует визуальные профили техники и связанные WeaponDefinition в ECS-каталог.
+    /// Собирает боевые назначения оружия из UnitDefinition и геометрию установок из визуальных профилей.
     /// </summary>
     public static class UnitWeaponProfileCatalogBuilder
     {
         public static void Build(
-            UnitVehicleVisualProfile[] profiles,
-            out List<UnitWeaponProfileData> weapons,
-            out List<UnitWeaponProfileFirePointData> firePoints)
+            UnitDefinition[] definitions,
+            out List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData> weapons,
+            out List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData> firePoints)
         {
-            weapons = new List<UnitWeaponProfileData>();
-            firePoints = new List<UnitWeaponProfileFirePointData>();
+            weapons = new List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData>();
+            firePoints = new List<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData>();
 
-            if (profiles == null)
+            if (definitions == null)
                 return;
 
-            for (int profileId = 0; profileId < profiles.Length; profileId++)
+            for (int definitionIndex = 0; definitionIndex < definitions.Length; definitionIndex++)
             {
-                UnitVehicleVisualProfile profile = profiles[profileId];
-                if (profile == null || profile.WeaponVisuals == null)
+                UnitDefinition definition = definitions[definitionIndex];
+                if (definition == null || definition.VisualProfile == null)
+                    continue;
+
+                UnitVehicleVisualProfile visualProfile = definition.VisualProfile;
+                UnitWeaponVisualDefinition[] mounts = visualProfile.WeaponVisuals;
+                if (mounts == null)
                     continue;
 
                 HashSet<int> usedSlotIds = new HashSet<int>();
 
-                for (int weaponIndex = 0; weaponIndex < profile.WeaponVisuals.Length; weaponIndex++)
+                for (int mountIndex = 0; mountIndex < mounts.Length; mountIndex++)
                 {
-                    UnitWeaponVisualDefinition mount = profile.WeaponVisuals[weaponIndex];
+                    UnitWeaponVisualDefinition mount = mounts[mountIndex];
                     if (mount == null)
                         continue;
 
@@ -42,37 +45,31 @@ namespace ModernWarfareRTS.Presentation.Units
 
                     if (slotName.Length == 0)
                     {
-                        UnityEngine.Debug.LogError(
-                            $"В профиле «{profile.name}» у установки №{weaponIndex} не задан SlotId.",
-                            profile);
+                        Debug.LogError($"В визуальном профиле «{visualProfile.name}» у установки №{mountIndex} не задан SlotId.", visualProfile);
                         continue;
                     }
 
                     int slotId = GetStableId(slotName);
                     if (!usedSlotIds.Add(slotId))
                     {
-                        UnityEngine.Debug.LogError(
-                            $"В профиле «{profile.name}» обнаружен повторяющийся SlotId: {slotName}.",
-                            profile);
+                        Debug.LogError($"В визуальном профиле «{visualProfile.name}» повторяется SlotId: {slotName}.", visualProfile);
                         continue;
                     }
 
-                    WeaponDefinition weapon = mount.Weapon;
+                    WeaponDefinition weapon = FindAssignedWeapon(definition, slotName);
                     if (weapon == null)
                     {
-                        UnityEngine.Debug.LogError(
-                            $"Для установки «{slotName}» профиля «{profile.name}» не назначен WeaponDefinition.",
-                            profile);
+                        Debug.LogError($"Для установки «{slotName}» игрового профиля «{definition.name}» не назначен WeaponDefinition.", definition);
                         continue;
                     }
 
-                    weapons.Add(new UnitWeaponProfileData
+                    weapons.Add(new ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData
                     {
-                        ProfileId = profileId,
+                        DefinitionId = definition.DefinitionId,
                         SlotId = slotId,
                         ParentPart = mount.AttachToTurret
-                            ? UnitWeaponParentPart.Turret
-                            : UnitWeaponParentPart.Body,
+                            ? ModernWarfareRTS.Simulation.Units.UnitWeaponParentPart.Turret
+                            : ModernWarfareRTS.Simulation.Units.UnitWeaponParentPart.Body,
                         MountOffset = new float2(mount.MountOffset.x, mount.MountOffset.y),
                         RotationOffsetRadians = math.radians(mount.RotationOffset),
                         HasSeparateMount = (byte)(mount.HasSeparateSprite ? 1 : 0),
@@ -103,26 +100,46 @@ namespace ModernWarfareRTS.Presentation.Units
 
                     for (int pointIndex = 0; pointIndex < mount.FirePoints.Length; pointIndex++)
                     {
-                        UnitWeaponFirePoint firePoint = mount.FirePoints[pointIndex];
-                        if (firePoint == null)
+                        UnitWeaponFirePoint point = mount.FirePoints[pointIndex];
+                        if (point == null)
                             continue;
 
-                        string pointName = string.IsNullOrWhiteSpace(firePoint.PointId)
+                        string pointName = string.IsNullOrWhiteSpace(point.PointId)
                             ? $"point_{pointIndex}"
-                            : firePoint.PointId.Trim();
+                            : point.PointId.Trim();
 
-                        firePoints.Add(new UnitWeaponProfileFirePointData
+                        firePoints.Add(new ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData
                         {
-                            ProfileId = profileId,
+                            DefinitionId = definition.DefinitionId,
                             SlotId = slotId,
                             PointId = GetStableId(pointName),
-                            LocalPosition = new float2(
-                                firePoint.LocalPosition.x,
-                                firePoint.LocalPosition.y)
+                            LocalPosition = new float2(point.LocalPosition.x, point.LocalPosition.y)
                         });
                     }
                 }
             }
+        }
+
+        public static WeaponDefinition FindAssignedWeapon(UnitDefinition definition, string slotId)
+        {
+            if (definition == null || string.IsNullOrWhiteSpace(slotId))
+                return null;
+
+            UnitWeaponAssignment[] assignments = definition.WeaponAssignments;
+            if (assignments == null)
+                return null;
+
+            for (int i = 0; i < assignments.Length; i++)
+            {
+                UnitWeaponAssignment assignment = assignments[i];
+                if (assignment == null || string.IsNullOrWhiteSpace(assignment.SlotId))
+                    continue;
+
+                if (string.Equals(assignment.SlotId.Trim(), slotId.Trim(), System.StringComparison.OrdinalIgnoreCase))
+                    return assignment.Weapon;
+            }
+
+            return null;
         }
 
         private static int GetStableId(string value)
