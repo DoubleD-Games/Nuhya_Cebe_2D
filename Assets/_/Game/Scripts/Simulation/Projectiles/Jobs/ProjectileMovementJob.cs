@@ -186,8 +186,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                     if (fuseDelay > 0f)
                     {
                         projectilePosition.Value = impactPosition;
-                        flightState.Height = 0f;
-                        flightState.VerticalVelocity = 0f;
                         flightState.HasImpacted = 1;
                         flightState.FuseRemaining = fuseDelay;
                         return;
@@ -240,11 +238,7 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 return;
             }
 
-            // Снаряд движется только по игровой плоскости: высота и гравитация
-            // больше не участвуют в расчёте его траектории.
             projectilePosition.Value = endPosition;
-            flightState.Height = 0f;
-            flightState.VerticalVelocity = 0f;
 
             flightState.ElapsedTime += deltaTime;
             flightState.TraveledDistance += travelDistance;
