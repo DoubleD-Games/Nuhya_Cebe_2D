@@ -36,7 +36,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     string slotName = weapon.SlotId == null ? string.Empty : weapon.SlotId.Trim();
                     if (slotName.Length == 0)
                     {
-                        Debug.LogError(
+                        UnityEngine.Debug.LogError(
                             $"В профиле «{profile.name}» у установки №{weaponIndex} не задан SlotId.",
                             profile
                         );
@@ -46,7 +46,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     int slotId = GetStableId(slotName);
                     if (!usedSlotIds.Add(slotId))
                     {
-                        Debug.LogError(
+                        UnityEngine.Debug.LogError(
                             $"В профиле «{profile.name}» обнаружен повторяющийся или конфликтующий SlotId: {slotName}.",
                             profile
                         );
