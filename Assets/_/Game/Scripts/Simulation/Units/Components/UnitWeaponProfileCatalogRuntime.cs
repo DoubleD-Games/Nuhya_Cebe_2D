@@ -4,92 +4,71 @@ using ModernWarfareRTS.Simulation.Units;
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Создаёт ECS-каталог профилей в обычной сцене, не требующей SubScene.
+    /// Создаёт и обновляет ECS-каталог вооружения на основе игровых профилей юнитов.
     /// </summary>
     public static class UnitWeaponProfileCatalogRuntime
     {
-        public static void Ensure(
-            EntityManager entityManager,
-            UnitDefinition[] definitions)
+        public static void Ensure(EntityManager entityManager, UnitDefinition[] definitions)
         {
             using EntityQuery query = entityManager.CreateEntityQuery(
-                ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
-            );
+                ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>());
 
             if (!query.IsEmptyIgnoreFilter)
                 return;
 
-            Entity catalogEntity = entityManager.CreateEntity(
-                typeof(UnitWeaponProfileCatalogTag)
-            );
-
-            UnitWeaponProfileCatalogBuilder.Build(
-                definitions,
-                out var weapons,
-                out var firePoints
-            );
-
-            // Каждый буфер создаётся и заполняется отдельно.
-            // AddBuffer может вызвать structural change, поэтому нельзя
-            // заранее получать и удерживать ссылки сразу на оба буфера.
-            DynamicBuffer<UnitWeaponProfileData> weaponBuffer =
-                entityManager.AddBuffer<UnitWeaponProfileData>(catalogEntity);
-
-            for (int i = 0; i < weapons.Count; i++)
-                weaponBuffer.Add(weapons[i]);
-
-            DynamicBuffer<UnitWeaponProfileFirePointData> firePointBuffer =
-                entityManager.AddBuffer<UnitWeaponProfileFirePointData>(catalogEntity);
-
-            for (int i = 0; i < firePoints.Count; i++)
-                firePointBuffer.Add(firePoints[i]);
+            WriteCatalog(entityManager, Entity.Null, definitions);
         }
 
-        /// <summary>
-        /// Перестраивает ECS-каталог после изменения ScriptableObject в Inspector.
-        /// </summary>
-        public static void Refresh(
+        public static void Refresh(EntityManager entityManager, UnitDefinition[] definitions)
+        {
+            using EntityQuery query = entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>());
+
+            Entity catalogEntity = query.IsEmptyIgnoreFilter
+                ? Entity.Null
+                : query.GetSingletonEntity();
+
+            WriteCatalog(entityManager, catalogEntity, definitions);
+        }
+
+        private static void WriteCatalog(
             EntityManager entityManager,
-            UnitVehicleVisualProfile[] profiles)
+            Entity catalogEntity,
+            UnitDefinition[] definitions)
         {
             UnitWeaponProfileCatalogBuilder.Build(
                 definitions,
                 out var weapons,
-                out var firePoints
-            );
+                out var firePoints);
 
-            using EntityQuery query = entityManager.CreateEntityQuery(
-                ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
-            );
-
-            Entity catalogEntity;
-            if (query.IsEmptyIgnoreFilter)
-            {
+            if (catalogEntity == Entity.Null)
                 catalogEntity = entityManager.CreateEntity(typeof(UnitWeaponProfileCatalogTag));
-                DynamicBuffer<UnitWeaponProfileData> newWeaponBuffer =
-                    entityManager.AddBuffer<UnitWeaponProfileData>(catalogEntity);
-                for (int i = 0; i < weapons.Count; i++)
-                    newWeaponBuffer.Add(weapons[i]);
 
-                DynamicBuffer<UnitWeaponProfileFirePointData> newFirePointBuffer =
-                    entityManager.AddBuffer<UnitWeaponProfileFirePointData>(catalogEntity);
-                for (int i = 0; i < firePoints.Count; i++)
-                    newFirePointBuffer.Add(firePoints[i]);
-
-                return;
+            DynamicBuffer<UnitWeaponProfileData> weaponBuffer;
+            if (entityManager.HasBuffer<UnitWeaponProfileData>(catalogEntity))
+            {
+                weaponBuffer = entityManager.GetBuffer<UnitWeaponProfileData>(catalogEntity);
+                weaponBuffer.Clear();
+            }
+            else
+            {
+                weaponBuffer = entityManager.AddBuffer<UnitWeaponProfileData>(catalogEntity);
             }
 
-            catalogEntity = query.GetSingletonEntity();
-
-            DynamicBuffer<UnitWeaponProfileData> weaponBuffer =
-                entityManager.GetBuffer<UnitWeaponProfileData>(catalogEntity);
-            weaponBuffer.Clear();
             for (int i = 0; i < weapons.Count; i++)
                 weaponBuffer.Add(weapons[i]);
 
-            DynamicBuffer<UnitWeaponProfileFirePointData> firePointBuffer =
-                entityManager.GetBuffer<UnitWeaponProfileFirePointData>(catalogEntity);
-            firePointBuffer.Clear();
+            DynamicBuffer<UnitWeaponProfileFirePointData> firePointBuffer;
+            if (entityManager.HasBuffer<UnitWeaponProfileFirePointData>(catalogEntity))
+            {
+                firePointBuffer = entityManager.GetBuffer<UnitWeaponProfileFirePointData>(catalogEntity);
+                firePointBuffer.Clear();
+            }
+            else
+            {
+                firePointBuffer = entityManager.AddBuffer<UnitWeaponProfileFirePointData>(catalogEntity);
+            }
+
             for (int i = 0; i < firePoints.Count; i++)
                 firePointBuffer.Add(firePoints[i]);
         }
