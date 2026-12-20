@@ -20,21 +20,23 @@ MonoBehaviour:
   bodyTurretMountOffset: {x: 0, y: 0}
   turretTurnSpeed: 180
   weaponVisuals:
-  - SlotId: 1
+  - SlotId: main_cannon
     Sprite: {fileID: 1838297256, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
     AttachToTurret: 1
     MountOffset: {x: -0.063, y: 0.625}
     RotationOffset: 0
     AimIndependently: 0
     TurnSpeed: 0
+    weaponDefinition: {fileID: 11400000, guid: b7e20a4f8d3c4b6192e5f0a7d4c83619, type: 2}
     FirePoints: []
-  - SlotId: 1
+  - SlotId: coaxial_mount
     Sprite: {fileID: 736943083, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
     AttachToTurret: 1
     MountOffset: {x: 0.063, y: -0.2165}
     RotationOffset: 0
     AimIndependently: 1
     TurnSpeed: 0
+    weaponDefinition: {fileID: 11400000, guid: b7e20a4f8d3c4b6192e5f0a7d4c83619, type: 2}
     FirePoints: []
   legacyBodyFrames: []
   legacyTurretFrames: []

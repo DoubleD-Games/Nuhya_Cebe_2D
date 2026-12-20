@@ -2,14 +2,11 @@ using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
-using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
-    /// Преобразует ScriptableObject-профили в неизменяемые ECS-данные.
-    /// Сначала формирует обычные управляемые списки, затем вызывающий код
-    /// записывает каждый ECS-буфер отдельно, не удерживая устаревающие ссылки.
+    /// Преобразует визуальные профили техники и связанные WeaponDefinition в ECS-каталог.
     /// </summary>
     public static class UnitWeaponProfileCatalogBuilder
     {
@@ -34,17 +31,19 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 for (int weaponIndex = 0; weaponIndex < profile.WeaponVisuals.Length; weaponIndex++)
                 {
-                    UnitWeaponVisualDefinition weapon = profile.WeaponVisuals[weaponIndex];
-                    if (weapon == null)
+                    UnitWeaponVisualDefinition mount = profile.WeaponVisuals[weaponIndex];
+                    if (mount == null)
                         continue;
 
-                    string slotName = weapon.SlotId == null ? string.Empty : weapon.SlotId.Trim();
+                    string slotName = string.IsNullOrWhiteSpace(mount.SlotId)
+                        ? string.Empty
+                        : mount.SlotId.Trim();
+
                     if (slotName.Length == 0)
                     {
                         UnityEngine.Debug.LogError(
                             $"В профиле «{profile.name}» у установки №{weaponIndex} не задан SlotId.",
-                            profile
-                        );
+                            profile);
                         continue;
                     }
 
@@ -52,9 +51,17 @@ namespace ModernWarfareRTS.Presentation.Units
                     if (!usedSlotIds.Add(slotId))
                     {
                         UnityEngine.Debug.LogError(
-                            $"В профиле «{profile.name}» обнаружен повторяющийся или конфликтующий SlotId: {slotName}.",
-                            profile
-                        );
+                            $"В профиле «{profile.name}» обнаружен повторяющийся SlotId: {slotName}.",
+                            profile);
+                        continue;
+                    }
+
+                    WeaponDefinition weapon = mount.Weapon;
+                    if (weapon == null)
+                    {
+                        UnityEngine.Debug.LogError(
+                            $"Для установки «{slotName}» профиля «{profile.name}» не назначен WeaponDefinition.",
+                            profile);
                         continue;
                     }
 
@@ -62,14 +69,14 @@ namespace ModernWarfareRTS.Presentation.Units
                     {
                         ProfileId = profileId,
                         SlotId = slotId,
-                        ParentPart = weapon.AttachToTurret
+                        ParentPart = mount.AttachToTurret
                             ? UnitWeaponParentPart.Turret
                             : UnitWeaponParentPart.Body,
-                        MountOffset = new float2(weapon.MountOffset.x, weapon.MountOffset.y),
-                        RotationOffsetRadians = math.radians(weapon.RotationOffset),
-                        HasSeparateMount = (byte)(weapon.HasSeparateSprite ? 1 : 0),
-                        AimIndependently = (byte)(weapon.HasSeparateSprite && weapon.AimIndependently ? 1 : 0),
-                        TurnSpeedRadiansPerSecond = math.radians(weapon.TurnSpeed),
+                        MountOffset = new float2(mount.MountOffset.x, mount.MountOffset.y),
+                        RotationOffsetRadians = math.radians(mount.RotationOffset),
+                        HasSeparateMount = (byte)(mount.HasSeparateSprite ? 1 : 0),
+                        AimIndependently = (byte)(mount.HasSeparateSprite && mount.AimIndependently ? 1 : 0),
+                        TurnSpeedRadiansPerSecond = math.radians(mount.TurnSpeed),
                         Damage = weapon.Damage,
                         Range = weapon.Range,
                         ReloadTime = weapon.ReloadTime,
@@ -90,12 +97,12 @@ namespace ModernWarfareRTS.Presentation.Units
                         ShortBurstPauseMaxFactor = math.clamp(weapon.ShortBurstPauseMaxFactor, 0f, 1f)
                     });
 
-                    if (weapon.FirePoints == null)
+                    if (mount.FirePoints == null)
                         continue;
 
-                    for (int pointIndex = 0; pointIndex < weapon.FirePoints.Length; pointIndex++)
+                    for (int pointIndex = 0; pointIndex < mount.FirePoints.Length; pointIndex++)
                     {
-                        UnitWeaponFirePoint firePoint = weapon.FirePoints[pointIndex];
+                        UnitWeaponFirePoint firePoint = mount.FirePoints[pointIndex];
                         if (firePoint == null)
                             continue;
 
@@ -110,8 +117,7 @@ namespace ModernWarfareRTS.Presentation.Units
                             PointId = GetStableId(pointName),
                             LocalPosition = new float2(
                                 firePoint.LocalPosition.x,
-                                firePoint.LocalPosition.y
-                            )
+                                firePoint.LocalPosition.y)
                         });
                     }
                 }

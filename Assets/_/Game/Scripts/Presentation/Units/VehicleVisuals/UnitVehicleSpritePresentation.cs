@@ -275,25 +275,30 @@ namespace ModernWarfareRTS.Presentation.Units
                     state.HasSeparateMount = hasSeparateMount;
                     state.AimIndependently = aimIndependently;
                     state.TurnSpeedRadiansPerSecond = math.radians(definition.TurnSpeed);
-                    state.Damage = definition.Damage;
-                    state.Range = definition.Range;
-                    state.ReloadTime = definition.ReloadTime;
-                    state.ProjectileSpeed = definition.ProjectileSpeed;
-                    state.ProjectileType = (int)definition.ProjectileType;
-                    state.MaxLifetime = definition.MaxLifetime;
-                    state.MaxTravelDistance = definition.MaxTravelDistance;
-                    state.SpreadAngleRadians = math.radians(definition.SpreadAngleDegrees);
-                    state.ExplosionRadius = definition.ExplosionRadius;
-                    state.FuseDelay = definition.FuseDelay;
-                    state.GravityScale = definition.GravityScale;
+
+                    WeaponDefinition weapon = definition.Weapon;
+                    if (weapon == null)
+                        continue;
+
+                    state.Damage = weapon.Damage;
+                    state.Range = weapon.Range;
+                    state.ReloadTime = weapon.ReloadTime;
+                    state.ProjectileSpeed = weapon.ProjectileSpeed;
+                    state.ProjectileType = (int)weapon.ProjectileType;
+                    state.MaxLifetime = weapon.MaxLifetime;
+                    state.MaxTravelDistance = weapon.MaxTravelDistance;
+                    state.SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees);
+                    state.ExplosionRadius = weapon.ExplosionRadius;
+                    state.FuseDelay = weapon.FuseDelay;
+                    state.GravityScale = weapon.GravityScale;
                     byte previousBurstMode = state.UseBurstFire;
-                    state.UseBurstFire = (byte)(definition.UseBurstFire ? 1 : 0);
-                    state.BurstSizeMin = Mathf.Clamp(definition.BurstSizeMin, 2, 10);
-                    state.BurstSizeMax = Mathf.Clamp(definition.BurstSizeMax, state.BurstSizeMin, 10);
-                    state.BurstShotInterval = Mathf.Max(0.01f, definition.BurstShotInterval);
-                    state.BurstPauseMin = Mathf.Max(0f, definition.BurstPauseMin);
-                    state.BurstPauseMax = Mathf.Max(state.BurstPauseMin, definition.BurstPauseMax);
-                    state.ShortBurstPauseMaxFactor = Mathf.Clamp01(definition.ShortBurstPauseMaxFactor);
+                    state.UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0);
+                    state.BurstSizeMin = Mathf.Clamp(weapon.BurstSizeMin, 2, 10);
+                    state.BurstSizeMax = Mathf.Clamp(weapon.BurstSizeMax, state.BurstSizeMin, 10);
+                    state.BurstShotInterval = Mathf.Max(0.01f, weapon.BurstShotInterval);
+                    state.BurstPauseMin = Mathf.Max(0f, weapon.BurstPauseMin);
+                    state.BurstPauseMax = Mathf.Max(state.BurstPauseMin, weapon.BurstPauseMax);
+                    state.ShortBurstPauseMaxFactor = Mathf.Clamp01(weapon.ShortBurstPauseMaxFactor);
 
                     if (previousBurstMode != state.UseBurstFire)
                     {
