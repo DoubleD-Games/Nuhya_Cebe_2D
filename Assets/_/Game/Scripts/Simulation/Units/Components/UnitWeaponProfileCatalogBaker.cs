@@ -30,14 +30,14 @@ namespace ModernWarfareRTS.Presentation.Units
             DynamicBuffer<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData> weaponBuffer =
                 AddBuffer<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileData>(catalogEntity);
 
-            if (weapons.Count > 0)
-                weaponBuffer.AddRange(weapons.ToArray());
+            for (int i = 0; i < weapons.Count; i++)
+                weaponBuffer.Add(weapons[i]);
 
             DynamicBuffer<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData> firePointBuffer =
                 AddBuffer<ModernWarfareRTS.Simulation.Units.UnitWeaponProfileFirePointData>(catalogEntity);
 
-            if (firePoints.Count > 0)
-                firePointBuffer.AddRange(firePoints.ToArray());
+            for (int i = 0; i < firePoints.Count; i++)
+                firePointBuffer.Add(firePoints[i]);
         }
     }
 }
