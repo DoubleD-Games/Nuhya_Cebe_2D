@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using ModernWarfareRTS.Simulation.Units;
 
 namespace ModernWarfareRTS.Presentation.Units
 {
@@ -103,7 +104,7 @@ namespace ModernWarfareRTS.Presentation.Units
                         {
                             ProfileId = profileId,
                             SlotId = slotId,
-                            PointId = firePoint.PointId,
+                            PointId = GetStableSlotId(string.IsNullOrWhiteSpace(firePoint.PointId) ? $"point_{pointIndex}" : firePoint.PointId.Trim()),
                             LocalPosition = new float2(
                                 firePoint.LocalPosition.x,
                                 firePoint.LocalPosition.y
