@@ -1565,6 +1565,24 @@ namespace ModernWarfareRTS.Presentation.UI
                     continue;
 
                 GUILayout.Label("Орудие " + (weaponIndex + 1));
+
+                int totalRounds = 0;
+                bool unlimitedAmmo = false;
+                int ammoStart = math.max(0, weapon.AmmoStartIndex);
+                int ammoEnd = math.min(ammoStates.Length, ammoStart + math.max(0, weapon.AmmoCount));
+                for (int stockIndex = ammoStart; stockIndex < ammoEnd; stockIndex++)
+                {
+                    int roundsRemaining = ammoStates[stockIndex].RoundsRemaining;
+                    if (roundsRemaining < 0)
+                        unlimitedAmmo = true;
+                    else
+                        totalRounds += roundsRemaining;
+                }
+
+                string capacityText = weapon.AmmoCapacity > 0
+                    ? " / " + weapon.AmmoCapacity
+                    : string.Empty;
+                GUILayout.Label("Остаток: " + (unlimitedAmmo ? "∞" : totalRounds.ToString()) + capacityText);
                 string selectedName = weapon.ManualAmmoIndex < 0
                     ? "Автоматический выбор"
                     : GetAmmoDisplayName(ammoStates, weapon.ManualAmmoIndex);

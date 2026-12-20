@@ -106,6 +106,7 @@ namespace ModernWarfareRTS.Presentation.Units
                         ReloadTime = weapon.ReloadTime,
                         AmmoStartIndex = ammoStartIndex,
                         AmmoCount = ammoCount,
+                        AmmoCapacity = math.max(1, weapon.AmmoCapacity),
                         ProjectileSpeed = firstAmmo.ProjectileSpeed,
                         ProjectileType = firstAmmo.ProjectileType,
                         MaxLifetime = firstAmmo.MaxLifetime,
@@ -154,25 +155,38 @@ namespace ModernWarfareRTS.Presentation.Units
             List<UnitWeaponProfileAmmoData> output)
         {
             int startCount = output.Count;
-            WeaponAmmoDefinition[] loadout = weapon.AmmoLoadout;
+            WeaponAmmoLoadoutEntry[] loadout = weapon.AmmoLoadout;
 
             if (loadout != null && loadout.Length > 0)
             {
+                int remainingCapacity = math.max(1, weapon.AmmoCapacity);
                 for (int i = 0; i < loadout.Length; i++)
                 {
-                    WeaponAmmoDefinition ammo = loadout[i];
+                    WeaponAmmoLoadoutEntry entry = loadout[i];
+                    WeaponAmmoDefinition ammo = entry != null ? entry.Ammo : null;
                     if (ammo == null || ammo.Projectile == null)
                     {
                         UnityEngine.Debug.LogError($"В оружии «{weapon.name}» вариант боеприпаса №{i} не имеет Projectile Definition.", weapon);
                         continue;
                     }
 
+                    int requestedRounds = math.max(0, entry.StartingRounds);
+                    int loadedRounds = math.min(requestedRounds, remainingCapacity);
+                    if (loadedRounds != requestedRounds)
+                    {
+                        UnityEngine.Debug.LogError(
+                            $"Боекомплект оружия «{weapon.name}» превышает вместимость {weapon.AmmoCapacity}. Лишние снаряды не загружены.",
+                            weapon
+                        );
+                    }
+
+                    remainingCapacity -= loadedRounds;
                     output.Add(CreateAmmoData(
                         definition.DefinitionId,
                         slotId,
                         ammo.Projectile,
                         ammo.AmmoId,
-                        ammo.InitialRounds,
+                        loadedRounds,
                         ammo.TargetMask,
                         ammo.Damage >= 0f ? ammo.Damage : weapon.Damage
                     ));
@@ -185,7 +199,7 @@ namespace ModernWarfareRTS.Presentation.Units
                     slotId,
                     weapon.ProjectileDefinition,
                     "default",
-                    -1,
+                    math.max(1, weapon.AmmoCapacity),
                     WeaponAmmoTargetMask.All,
                     weapon.Damage
                 ));
@@ -199,7 +213,7 @@ namespace ModernWarfareRTS.Presentation.Units
             int slotId,
             ProjectileDefinition projectile,
             string ammoId,
-            int initialRounds,
+            int startingRounds,
             WeaponAmmoTargetMask targetMask,
             float damage)
         {
@@ -208,7 +222,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 DefinitionId = definitionId,
                 SlotId = slotId,
                 AmmoId = new Unity.Collections.FixedString64Bytes(string.IsNullOrWhiteSpace(ammoId) ? "default" : ammoId.Trim()),
-                InitialRounds = initialRounds < 0 ? -1 : initialRounds,
+                StartingRounds = math.max(0, startingRounds),
                 TargetMask = targetMask,
                 Damage = math.max(0f, damage),
                 ProjectileSpeed = math.max(0f, projectile.Speed),

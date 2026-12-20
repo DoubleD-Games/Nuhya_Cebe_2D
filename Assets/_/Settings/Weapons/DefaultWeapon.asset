@@ -15,6 +15,7 @@ MonoBehaviour:
   damage: 10
   range: 4
   reloadTime: 1
+  ammoCapacity: 2000
   projectileDefinition: {fileID: 11400000, guid: 5835edf3048566c41a5b28be9a7ef922, type: 2}
   useBurstFire: 0
   burstSizeMin: 2

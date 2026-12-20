@@ -12,7 +12,7 @@ namespace ModernWarfareRTS.Simulation.Units
         public int DefinitionId;
         public int SlotId;
         public FixedString64Bytes AmmoId;
-        public int InitialRounds;
+        public int StartingRounds;
         public WeaponAmmoTargetMask TargetMask;
         public float Damage;
         public float ProjectileSpeed;
