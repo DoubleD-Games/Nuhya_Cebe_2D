@@ -5,7 +5,7 @@ namespace ModernWarfareRTS.Presentation.Units
 {
     /// <summary>
     /// Визуальная конфигурация установки: спрайт, крепление, наведение и точки вылета.
-    /// Боевые характеристики находятся в отдельном WeaponDefinition.
+    /// Боевые характеристики назначаются UnitDefinition по SlotId.
     /// </summary>
     [Serializable]
     public sealed class UnitWeaponVisualDefinition
@@ -30,10 +30,6 @@ namespace ModernWarfareRTS.Presentation.Units
 
         [Tooltip("Скорость независимого поворота отдельного спрайта в градусах в секунду.")]
         [Min(0f)] public float TurnSpeed = 180f;
-
-        [Header("Игровой профиль оружия")]
-        [SerializeField] private WeaponDefinition weaponDefinition;
-        public WeaponDefinition Weapon => weaponDefinition;
 
         [Header("Точки вылета")]
         [Tooltip("Одна или несколько точек вылета снарядов этой установки.")]
