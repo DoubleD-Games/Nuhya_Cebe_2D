@@ -54,3 +54,13 @@ MonoBehaviour:
   turretPivotOffset: {x: 0, y: 0}
   turretMountOffset: {x: 0, y: 0}
   turretTurnSpeed: 180
+  weaponVisuals:
+  - SlotId: integrated_cannon
+    Sprite: {fileID: 0}
+    AttachToTurret: 0
+    MountOffset: {x: 0, y: 0}
+    RotationOffset: 0
+    AimIndependently: 0
+    TurnSpeed: 180
+    weaponDefinition: {fileID: 11400000, guid: 4d7a9c2e6b1f4385a0d3e7c9b2f61480, type: 2}
+    FirePoints: []

@@ -135,7 +135,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 }
 
                 if (!hasValidTarget || weapon.CooldownRemaining > 0f ||
-                    weapon.ProjectileSpeed <= EPSILON || firePoints.Length == 0)
+                    weapon.ProjectileSpeed <= EPSILON)
                 {
                     weapons[weaponIndex] = weapon;
                     continue;
@@ -204,6 +204,37 @@ namespace ModernWarfareRTS.Simulation.Units
                     );
 
                     spawnedProjectiles++;
+                }
+
+                // Если для установки не заданы отдельные точки вылета,
+                // используем Pivot установки как временную точку вылета.
+                if (spawnedProjectiles == 0)
+                {
+                    float2 muzzlePosition = weaponPivot;
+                    float2 direction = CalculateInterceptDirection(
+                        muzzlePosition,
+                        targetPosition,
+                        targetVelocity,
+                        weapon.ProjectileSpeed
+                    );
+
+                    direction = ApplySpread(
+                        direction,
+                        weapon.SpreadAngleRadians,
+                        entity.Index,
+                        weapon.ShotSequence
+                    );
+
+                    CreateProjectile(
+                        sortKey,
+                        muzzlePosition,
+                        direction,
+                        target,
+                        unitTeam.Value,
+                        weapon
+                    );
+
+                    spawnedProjectiles = 1;
                 }
 
                 if (spawnedProjectiles > 0)
@@ -387,7 +418,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     SpreadAngleDegrees = math.degrees(weapon.SpreadAngleRadians),
                     ExplosionRadius = weapon.ExplosionRadius,
                     FuseDelay = weapon.FuseDelay,
-                    GravityScale = 0f
+                    GravityScale = weapon.GravityScale
                 }
             );
         }

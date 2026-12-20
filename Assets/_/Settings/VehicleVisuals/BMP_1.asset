@@ -27,7 +27,7 @@ MonoBehaviour:
     RotationOffset: 0
     AimIndependently: 0
     TurnSpeed: 0
-    weaponDefinition: {fileID: 11400000, guid: b7e20a4f8d3c4b6192e5f0a7d4c83619, type: 2}
+    weaponDefinition: {fileID: 11400000, guid: 6f9c1e4a8b2d4570a3f6c9e1d4b72850, type: 2}
     FirePoints: []
   - SlotId: coaxial_mount
     Sprite: {fileID: 736943083, guid: 1640f9ca911627345a26935e2d27d525, type: 3}

@@ -148,7 +148,30 @@ namespace ModernWarfareRTS.Presentation.Units
             for (int i = 0; i < profilesById.Length; i++)
             {
                 UnitVehicleVisualProfile profile = profilesById[i];
-                snapshots[i] = profile == null ? null : JsonUtility.ToJson(profile);
+                if (profile == null)
+                {
+                    snapshots[i] = null;
+                    continue;
+                }
+
+                System.Text.StringBuilder snapshot = new System.Text.StringBuilder(
+                    JsonUtility.ToJson(profile));
+
+                UnitWeaponVisualDefinition[] mounts = profile.WeaponVisuals;
+                if (mounts != null)
+                {
+                    for (int mountIndex = 0; mountIndex < mounts.Length; mountIndex++)
+                    {
+                        WeaponDefinition weapon = mounts[mountIndex] == null
+                            ? null
+                            : mounts[mountIndex].Weapon;
+
+                        snapshot.Append('|');
+                        snapshot.Append(weapon == null ? "null" : JsonUtility.ToJson(weapon));
+                    }
+                }
+
+                snapshots[i] = snapshot.ToString();
             }
 
             return snapshots;
