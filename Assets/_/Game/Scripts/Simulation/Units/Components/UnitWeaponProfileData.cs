@@ -27,5 +27,12 @@ namespace ModernWarfareRTS.Simulation.Units
         public float ExplosionRadius;
         public float FuseDelay;
         public float GravityScale;
+        public byte UseBurstFire;
+        public int BurstSizeMin;
+        public int BurstSizeMax;
+        public float BurstShotInterval;
+        public float BurstPauseMin;
+        public float BurstPauseMax;
+        public float ShortBurstPauseMaxFactor;
     }
 }
