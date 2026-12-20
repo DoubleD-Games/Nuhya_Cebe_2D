@@ -43,7 +43,6 @@ namespace ModernWarfareRTS.Simulation.Units
         public float SpreadAngleRadians;
         public float ExplosionRadius;
         public float FuseDelay;
-        public float GravityScale;
         // Настройки очередей. Общие для любой сущности с UnitWeaponState, включая будущую пехоту.
         public byte UseBurstFire;
         public int BurstSizeMin;
