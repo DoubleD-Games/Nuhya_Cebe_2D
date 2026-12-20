@@ -178,7 +178,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     new UnitDefinitionId { Value = unitDefinition.DefinitionId });
                 int visualProfileId = unitDefinition.VisualProfileId >= 0
                     ? unitDefinition.VisualProfileId
-                    : (int)role;
+                    : (int)UnitRole.InfantryFightingVehicle;
                 entityManager.SetComponentData(entities[i],
                     new UnitVisualProfileId { Value = visualProfileId });
 
