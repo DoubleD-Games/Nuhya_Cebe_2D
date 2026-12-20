@@ -1,0 +1,31 @@
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace ModernWarfareRTS.Simulation.Units
+{
+    /// <summary>
+    /// Неизменяемая конфигурация оружейной установки, перенесённая из профиля техники.
+    /// </summary>
+    public struct UnitWeaponProfileData : IBufferElementData
+    {
+        public int ProfileId;
+        public int SlotId;
+        public UnitWeaponParentPart ParentPart;
+        public float2 MountOffset;
+        public float RotationOffsetRadians;
+        public byte HasSeparateMount;
+        public byte AimIndependently;
+        public float TurnSpeedRadiansPerSecond;
+        public float Damage;
+        public float Range;
+        public float ReloadTime;
+        public float ProjectileSpeed;
+        public int ProjectileType;
+        public float MaxLifetime;
+        public float MaxTravelDistance;
+        public float SpreadAngleRadians;
+        public float ExplosionRadius;
+        public float FuseDelay;
+        public float GravityScale;
+    }
+}
