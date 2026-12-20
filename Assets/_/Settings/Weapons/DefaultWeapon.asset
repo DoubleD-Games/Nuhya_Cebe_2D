@@ -13,8 +13,16 @@ MonoBehaviour:
   m_Name: DefaultWeapon
   m_EditorClassIdentifier: 
   damage: 10
+  minRange: 0
   range: 4
   reloadTime: 1
+  targetPriority: 0
+  requireStationary: 0
+  ammoLoadout:
+  - AmmoId: 
+    Projectile: {fileID: 0}
+    TargetMask: 0
+    Damage: 0
   projectileDefinition: {fileID: 11400000, guid: 5835edf3048566c41a5b28be9a7ef922, type: 2}
   useBurstFire: 0
   burstSizeMin: 2
