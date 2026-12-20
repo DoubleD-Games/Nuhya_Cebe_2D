@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
@@ -29,25 +28,7 @@ namespace ModernWarfareRTS.Presentation.Units
         private readonly Dictionary<Sprite, List<Matrix4x4>> _weaponInstancesBySprite = new();
         private readonly Dictionary<Sprite, Mesh> _meshesBySprite = new();
         private readonly Dictionary<Texture2D, Material> _materialsByTexture = new();
-        private readonly Dictionary<Entity, float> _turretAnglesByEntity = new();
-        private readonly Dictionary<WeaponAngleKey, float> _weaponAngles = new();
-        private readonly HashSet<Entity> _activeEntities = new();
         private readonly Matrix4x4[] _batchMatrices = new Matrix4x4[MAX_BATCH_SIZE];
-
-        private struct WeaponAngleKey : IEquatable<WeaponAngleKey>
-        {
-            public Entity Entity;
-            public int SlotIndex;
-
-            public bool Equals(WeaponAngleKey other) =>
-                Entity.Equals(other.Entity) && SlotIndex == other.SlotIndex;
-
-            public override bool Equals(object obj) =>
-                obj is WeaponAngleKey other && Equals(other);
-
-            public override int GetHashCode() =>
-                (Entity.GetHashCode() * 397) ^ SlotIndex;
-        }
 
         private EntityManager _entityManager;
         private EntityQuery _unitQuery;
@@ -102,7 +83,6 @@ namespace ModernWarfareRTS.Presentation.Units
             ClearInstanceLists(_bodyInstancesBySprite);
             ClearInstanceLists(_turretInstancesBySprite);
             ClearInstanceLists(_weaponInstancesBySprite);
-            _activeEntities.Clear();
             _diagnosticEntityCount = _diagnosticProfileCount = _diagnosticBodyCount = _diagnosticTurretCount = 0;
 
             using NativeArray<Entity> entities = _unitQuery.ToEntityArray(Allocator.Temp);
@@ -111,7 +91,6 @@ namespace ModernWarfareRTS.Presentation.Units
             for (int i = 0; i < entities.Length; i++)
             {
                 Entity entity = entities[i];
-                _activeEntities.Add(entity);
 
                 int profileIndex = _entityManager.GetComponentData<UnitVisualProfileId>(entity).Value;
                 if (profilesById == null || profileIndex < 0 || profileIndex >= profilesById.Length)
@@ -147,8 +126,16 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 if (profile.HasTurret)
                 {
-                    turretAngle = GetTurretRotationAngle(
-                        entity, heading, profile, position.Value);
+                    if (_entityManager.HasComponent<UnitTurretState>(entity))
+                    {
+                        UnitTurretState turretState =
+                            _entityManager.GetComponentData<UnitTurretState>(entity);
+
+                        turretAngle = GetSpriteRotationAngle(
+                            turretState.CurrentAngleRadians,
+                            profile.TurretRotationOffset
+                        );
+                    }
 
                     turretPivot = bodyCenter +
                         Rotate(profile.BodyTurretMountOffset, bodyAngle) * visualScale;
@@ -165,34 +152,6 @@ namespace ModernWarfareRTS.Presentation.Units
                 CollectWeaponInstances(
                     entity, profile, bodyPivot, bodyAngle, turretPivot, turretAngle);
             }
-
-            if (_turretAnglesByEntity.Count > _activeEntities.Count)
-            {
-                List<Entity> stale = null;
-                foreach (Entity cached in _turretAnglesByEntity.Keys)
-                {
-                    if (_activeEntities.Contains(cached)) continue;
-                    stale ??= new List<Entity>();
-                    stale.Add(cached);
-                }
-                if (stale != null)
-                    for (int i = 0; i < stale.Count; i++) _turretAnglesByEntity.Remove(stale[i]);
-            }
-
-            if (_weaponAngles.Count > 0)
-            {
-                List<WeaponAngleKey> staleWeaponKeys = null;
-                foreach (WeaponAngleKey key in _weaponAngles.Keys)
-                {
-                    if (_activeEntities.Contains(key.Entity)) continue;
-                    staleWeaponKeys ??= new List<WeaponAngleKey>();
-                    staleWeaponKeys.Add(key);
-                }
-
-                if (staleWeaponKeys != null)
-                    for (int i = 0; i < staleWeaponKeys.Count; i++)
-                        _weaponAngles.Remove(staleWeaponKeys[i]);
-            }
         }
 
         private void CollectWeaponInstances(
@@ -204,113 +163,100 @@ namespace ModernWarfareRTS.Presentation.Units
             float turretAngle)
         {
             UnitWeaponVisualDefinition[] weapons = profile.WeaponVisuals;
-            if (weapons == null) return;
-
-            bool hasTarget = false;
-            Vector2 targetPosition = Vector2.zero;
-
-            if (_entityManager.HasComponent<UnitCurrentTarget>(entity))
+            if (weapons == null || weapons.Length == 0 ||
+                !_entityManager.HasBuffer<UnitWeaponState>(entity))
             {
-                Entity target = _entityManager.GetComponentData<UnitCurrentTarget>(entity).Value;
-                if (target != Entity.Null &&
-                    _entityManager.Exists(target) &&
-                    _entityManager.HasComponent<UnitPosition>(target))
-                {
-                    float2 targetValue = _entityManager.GetComponentData<UnitPosition>(target).Value;
-                    targetPosition = new Vector2(targetValue.x, targetValue.y);
-                    hasTarget = true;
-                }
+                return;
             }
+
+            DynamicBuffer<UnitWeaponState> weaponStates =
+                _entityManager.GetBuffer<UnitWeaponState>(entity, true);
 
             for (int i = 0; i < weapons.Length; i++)
             {
                 UnitWeaponVisualDefinition weapon = weapons[i];
-                if (weapon == null || weapon.Sprite == null) continue;
+                if (weapon == null || weapon.Sprite == null)
+                    continue;
+
+                int slotId = GetStableSlotId(weapon.SlotId);
+                int stateIndex = FindWeaponState(weaponStates, slotId);
+
+                if (stateIndex < 0)
+                    continue;
+
+                UnitWeaponState weaponState = weaponStates[stateIndex];
 
                 Vector2 parentPivot = weapon.AttachToTurret ? turretPivot : bodyPivot;
                 float parentAngle = weapon.AttachToTurret ? turretAngle : bodyAngle;
+
+                Vector2 mountOffset = weaponState.HasSeparateMount != 0
+                    ? new Vector2(weaponState.MountOffset.x, weaponState.MountOffset.y)
+                    : Vector2.zero;
+
                 Vector2 weaponPivot = parentPivot +
-                    Rotate(weapon.MountOffset, parentAngle) * visualScale;
+                    Rotate(mountOffset, parentAngle) * visualScale;
 
-                float desiredAngle = parentAngle + weapon.RotationOffset;
-                if (weapon.AimIndependently && hasTarget)
-                {
-                    Vector2 aim = targetPosition - weaponPivot;
-                    if (aim.sqrMagnitude > 0.0001f)
-                        desiredAngle = GetSpriteRotationAngle(
-                            aim.normalized, weapon.RotationOffset);
-                }
-
-                WeaponAngleKey key = new WeaponAngleKey
-                {
-                    Entity = entity,
-                    SlotIndex = i
-                };
-
-                float currentAngle;
-
-                if (!weapon.AimIndependently)
-                {
-                    // Оружие без независимого наведения точно повторяет угол родительской части.
-                    currentAngle = desiredAngle;
-                }
-                else
-                {
-                    if (!_weaponAngles.TryGetValue(key, out currentAngle))
-                        currentAngle = desiredAngle;
-
-                    currentAngle = Mathf.MoveTowardsAngle(
-                        currentAngle,
-                        desiredAngle,
-                        weapon.TurnSpeed * Time.deltaTime);
-                }
-
-                _weaponAngles[key] = currentAngle;
+                // ECS хранит мировой угол от оси +X; спрайт ориентирован локальной осью +Y.
+                float spriteAngle = math.degrees(weaponState.CurrentAngleRadians) - 90f;
 
                 Matrix4x4 weaponMatrix = Matrix4x4.TRS(
                     new Vector3(weaponPivot.x, weaponPivot.y, DRAW_Z - 0.002f),
-                    Quaternion.Euler(0f, 0f, currentAngle),
+                    Quaternion.Euler(0f, 0f, spriteAngle),
                     Vector3.one * visualScale);
 
                 AddInstance(_weaponInstancesBySprite, weapon.Sprite, weaponMatrix);
             }
         }
 
-        private float GetTurretRotationAngle(
-            Entity entity, Vector2 bodyHeading, UnitVehicleVisualProfile profile,
-            float2 unitPosition)
+        private static int FindWeaponState(
+            DynamicBuffer<UnitWeaponState> weaponStates,
+            int slotId)
         {
-            float desiredAngle = GetSpriteRotationAngle(bodyHeading, profile.TurretRotationOffset);
-
-            if (_entityManager.HasComponent<UnitCurrentTarget>(entity))
+            for (int i = 0; i < weaponStates.Length; i++)
             {
-                Entity target = _entityManager.GetComponentData<UnitCurrentTarget>(entity).Value;
-                if (target != Entity.Null &&
-                    _entityManager.Exists(target) &&
-                    _entityManager.HasComponent<UnitPosition>(target))
-                {
-                    float2 targetPosition = _entityManager.GetComponentData<UnitPosition>(target).Value;
-                    Vector2 aim = new Vector2(
-                        targetPosition.x - unitPosition.x,
-                        targetPosition.y - unitPosition.y);
-                    if (aim.sqrMagnitude > 0.0001f)
-                        desiredAngle = GetSpriteRotationAngle(aim.normalized, profile.TurretRotationOffset);
-                }
+                if (weaponStates[i].SlotId == slotId)
+                    return i;
             }
 
-            if (!_turretAnglesByEntity.TryGetValue(entity, out float currentAngle))
-                currentAngle = desiredAngle;
+            return -1;
+        }
 
-            currentAngle = Mathf.MoveTowardsAngle(
-                currentAngle, desiredAngle, profile.TurretTurnSpeed * Time.deltaTime);
-            _turretAnglesByEntity[entity] = currentAngle;
-            return currentAngle;
+        private static int GetStableSlotId(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return 0;
+
+            value = value.Trim();
+
+            unchecked
+            {
+                uint hash = 2166136261;
+
+                for (int i = 0; i < value.Length; i++)
+                {
+                    char character = char.ToLowerInvariant(value[i]);
+                    hash ^= (byte)(character & 0xFF);
+                    hash *= 16777619;
+                    hash ^= (byte)(character >> 8);
+                    hash *= 16777619;
+                }
+
+                int result = (int)(hash & 0x7FFFFFFF);
+                return result == 0 ? 1 : result;
+            }
         }
 
         private static float GetSpriteRotationAngle(Vector2 direction, float rotationOffset)
         {
             if (direction.sqrMagnitude <= 0.0001f) return rotationOffset;
             return -Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg + rotationOffset;
+        }
+
+        private static float GetSpriteRotationAngle(
+            float worldAngleRadians,
+            float rotationOffsetDegrees)
+        {
+            return math.degrees(worldAngleRadians) - 90f + rotationOffsetDegrees;
         }
 
         private static Vector2 Rotate(Vector2 value, float degrees)
@@ -514,9 +460,6 @@ namespace ModernWarfareRTS.Presentation.Units
             _bodyInstancesBySprite.Clear();
             _turretInstancesBySprite.Clear();
             _weaponInstancesBySprite.Clear();
-            _turretAnglesByEntity.Clear();
-            _weaponAngles.Clear();
-            _activeEntities.Clear();
         }
     }
 }
