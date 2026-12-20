@@ -318,7 +318,16 @@ namespace ModernWarfareRTS.Simulation.Units
                     SpreadAngleRadians = profile.SpreadAngleRadians,
                     ExplosionRadius = profile.ExplosionRadius,
                     FuseDelay = profile.FuseDelay,
-                    GravityScale = profile.GravityScale
+                    GravityScale = profile.GravityScale,
+                    UseBurstFire = profile.UseBurstFire,
+                    BurstSizeMin = profile.BurstSizeMin,
+                    BurstSizeMax = profile.BurstSizeMax,
+                    BurstShotInterval = profile.BurstShotInterval,
+                    BurstPauseMin = profile.BurstPauseMin,
+                    BurstPauseMax = profile.BurstPauseMax,
+                    ShortBurstPauseMaxFactor = profile.ShortBurstPauseMaxFactor,
+                    BurstShotsRemaining = 0,
+                    BurstShotsTotal = 0
                 });
 
                 for (int pointIndex = 0; pointIndex < firePoints.Length; pointIndex++)
