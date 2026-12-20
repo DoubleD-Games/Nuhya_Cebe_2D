@@ -18,7 +18,7 @@ namespace ModernWarfareRTS.Presentation.Testing
         private const int BLUE_TEAM = 0;
         private const int RED_TEAM = 1;
 
-        private const int BMP_VISUAL_PROFILE_ID = 4;
+        private const int BMP_DEFINITION_ID = 1005;
 
         private static readonly string[] TEAM_NAMES =
         {
@@ -308,7 +308,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _selectedTeam,
                 _spawnCount,
                 new float2(x, y),
-                BMP_VISUAL_PROFILE_ID
+                BMP_DEFINITION_ID
             );
 
             _statusMessage = "Создано юнитов: " + created + ".";
@@ -344,7 +344,7 @@ namespace ModernWarfareRTS.Presentation.Testing
             int team,
             int count,
             float2 center,
-            int visualProfileId)
+            int unitDefinitionId)
         {
             if (_weaponProfileCatalogQuery.IsEmptyIgnoreFilter)
             {
@@ -390,7 +390,7 @@ namespace ModernWarfareRTS.Presentation.Testing
 
                 matchingRoleCount++;
 
-                if (candidate.VisualProfileId != visualProfileId)
+                if (candidate.DefinitionId != unitDefinitionId)
                     continue;
 
                 unitDefinition = candidate;
@@ -417,7 +417,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                     _statusMessage =
                         matchingRoleCount == 0
                             ? $"В ECS-каталоге нет игрового профиля роли {role}. Проверьте массив Unit Definitions в UnitVehicleSpritePresentation."
-                            : $"Для роли {role} найдено профилей: {matchingRoleCount}, совпадений с визуальным профилем {visualProfileId}: {matchingVisualCount}. Назначьте уникальные игровые профили.";
+                            : $"Для роли {role} найдено профилей: {matchingRoleCount}, совпадений с DefinitionId {unitDefinitionId}: {matchingVisualCount}. Назначьте уникальные игровые профили.";
 
                     UnityEngine.Debug.LogError(_statusMessage);
                     return 0;
@@ -568,7 +568,7 @@ namespace ModernWarfareRTS.Presentation.Testing
             for (int i = 0; i < profiles.Length; i++)
             {
                 UnitWeaponProfileData profile = profiles[i];
-                if (profile.DefinitionId != profileId)
+                if (profile.DefinitionId != definitionId)
                     continue;
 
                 float initialWeaponAngle =
@@ -613,7 +613,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 for (int pointIndex = 0; pointIndex < firePoints.Length; pointIndex++)
                 {
                     UnitWeaponProfileFirePointData firePoint = firePoints[pointIndex];
-                    if (firePoint.DefinitionId != profileId || firePoint.SlotId != profile.SlotId)
+                    if (firePoint.DefinitionId != definitionId || firePoint.SlotId != profile.SlotId)
                         continue;
 
                     unitFirePoints.Add(new UnitWeaponFirePointState
