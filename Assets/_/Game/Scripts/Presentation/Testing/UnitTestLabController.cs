@@ -125,7 +125,7 @@ namespace ModernWarfareRTS.Presentation.Testing
             {
                 UnitWeaponProfileCatalogRuntime.Ensure(
                     _entityManager,
-                    presentation.ProfilesById
+                    presentation.UnitDefinitions
                 );
 
                 UnitDefinitionCatalogRuntime.Ensure(
@@ -484,7 +484,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 CopyWeaponProfileToUnit(
                     _entityManager,
                     entity,
-                    resolvedVisualProfileId,
+                    unitDefinition.DefinitionId,
                     initialTurretAngle,
                     weaponProfiles,
                     profileFirePoints
@@ -568,7 +568,7 @@ namespace ModernWarfareRTS.Presentation.Testing
             for (int i = 0; i < profiles.Length; i++)
             {
                 UnitWeaponProfileData profile = profiles[i];
-                if (profile.ProfileId != profileId)
+                if (profile.DefinitionId != profileId)
                     continue;
 
                 float initialWeaponAngle =
@@ -613,7 +613,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 for (int pointIndex = 0; pointIndex < firePoints.Length; pointIndex++)
                 {
                     UnitWeaponProfileFirePointData firePoint = firePoints[pointIndex];
-                    if (firePoint.ProfileId != profileId || firePoint.SlotId != profile.SlotId)
+                    if (firePoint.DefinitionId != profileId || firePoint.SlotId != profile.SlotId)
                         continue;
 
                     unitFirePoints.Add(new UnitWeaponFirePointState
