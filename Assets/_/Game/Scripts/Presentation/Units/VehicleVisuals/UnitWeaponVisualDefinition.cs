@@ -32,6 +32,28 @@ namespace ModernWarfareRTS.Presentation.Units
         [Min(0f)]
         public float TurnSpeed = 180f;
 
+        [Header("Стрельба очередями")]
+        [Tooltip("Включает стрельбу короткими очередями. Для крупнокалиберных пушек оставьте выключенным.")]
+        public bool UseBurstFire;
+
+        [Tooltip("Минимальное количество выстрелов в очереди.")]
+        [Min(2)] public int BurstSizeMin = 2;
+
+        [Tooltip("Максимальное количество выстрелов в очереди.")]
+        [Range(2, 10)] public int BurstSizeMax = 4;
+
+        [Tooltip("Интервал между выстрелами внутри одной очереди, в секундах.")]
+        [Min(0.01f)] public float BurstShotInterval = 0.12f;
+
+        [Tooltip("Минимальная пауза между очередями, в секундах.")]
+        [Min(0f)] public float BurstPauseMin = 0.8f;
+
+        [Tooltip("Максимальная пауза между очередями, в секундах.")]
+        [Min(0f)] public float BurstPauseMax = 1.5f;
+
+        [Tooltip("Для очередей из 2–3 выстрелов диапазон паузы сжимается к минимуму. 0.25 означает верхнюю границу в первой четверти диапазона.")]
+        [Range(0f, 1f)] public float ShortBurstPauseMaxFactor = 0.25f;
+
         [Header("Боевые характеристики")]
         [Min(0f)] public float Damage = 10f;
         [Min(0f)] public float Range = 4f;
@@ -56,6 +78,12 @@ namespace ModernWarfareRTS.Presentation.Units
             if (FirePoints == null)
                 FirePoints = Array.Empty<UnitWeaponFirePoint>();
 
+            BurstSizeMin = Mathf.Clamp(BurstSizeMin, 2, 10);
+            BurstSizeMax = Mathf.Clamp(BurstSizeMax, BurstSizeMin, 10);
+            BurstShotInterval = Mathf.Max(0.01f, BurstShotInterval);
+            BurstPauseMin = Mathf.Max(0f, BurstPauseMin);
+            BurstPauseMax = Mathf.Max(BurstPauseMin, BurstPauseMax);
+            ShortBurstPauseMaxFactor = Mathf.Clamp01(ShortBurstPauseMaxFactor);
             TurnSpeed = Mathf.Max(0f, TurnSpeed);
             Damage = Mathf.Max(0f, Damage);
             Range = Mathf.Max(0f, Range);
