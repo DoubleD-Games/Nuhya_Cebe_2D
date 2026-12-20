@@ -47,6 +47,13 @@ namespace ModernWarfareRTS.Simulation.Units
             float2 toDestination = group.Destination - group.CurrentPosition;
             float distanceSq = math.lengthsq(toDestination);
 
+            // Остановленная группа не должна повторно выдавать приказы к тем же слотам.
+            if (group.IsMoving == 0 &&
+                distanceSq <= ARRIVAL_DISTANCE * ARRIVAL_DISTANCE)
+            {
+                return;
+            }
+
             if (distanceSq <= ARRIVAL_DISTANCE * ARRIVAL_DISTANCE)
             {
                 group.CurrentPosition = group.Destination;
