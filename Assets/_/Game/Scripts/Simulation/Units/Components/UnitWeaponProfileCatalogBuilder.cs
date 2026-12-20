@@ -101,7 +101,6 @@ namespace ModernWarfareRTS.Presentation.Units
                         SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees),
                         ExplosionRadius = weapon.ExplosionRadius,
                         FuseDelay = weapon.FuseDelay,
-                        GravityScale = weapon.GravityScale,
                         UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0),
                         BurstSizeMin = math.clamp(weapon.BurstSizeMin, 2, 10),
                         BurstSizeMax = math.clamp(weapon.BurstSizeMax, math.clamp(weapon.BurstSizeMin, 2, 10), 10),
