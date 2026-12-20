@@ -232,6 +232,21 @@ namespace ModernWarfareRTS.Presentation.Units
                     state.ExplosionRadius = definition.ExplosionRadius;
                     state.FuseDelay = definition.FuseDelay;
                     state.GravityScale = definition.GravityScale;
+                    byte previousBurstMode = state.UseBurstFire;
+                    state.UseBurstFire = (byte)(definition.UseBurstFire ? 1 : 0);
+                    state.BurstSizeMin = Mathf.Clamp(definition.BurstSizeMin, 2, 10);
+                    state.BurstSizeMax = Mathf.Clamp(definition.BurstSizeMax, state.BurstSizeMin, 10);
+                    state.BurstShotInterval = Mathf.Max(0.01f, definition.BurstShotInterval);
+                    state.BurstPauseMin = Mathf.Max(0f, definition.BurstPauseMin);
+                    state.BurstPauseMax = Mathf.Max(state.BurstPauseMin, definition.BurstPauseMax);
+                    state.ShortBurstPauseMaxFactor = Mathf.Clamp01(definition.ShortBurstPauseMaxFactor);
+
+                    if (previousBurstMode != state.UseBurstFire)
+                    {
+                        state.BurstShotsRemaining = 0;
+                        state.BurstShotsTotal = 0;
+                        state.CooldownRemaining = 0f;
+                    }
 
                     if (stateIndex >= 0)
                         states[stateIndex] = state;
