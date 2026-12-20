@@ -30,7 +30,6 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField, Range(0f, 180f)] private float spreadAngleDegrees;
         [SerializeField, Min(0f)] private float explosionRadius;
         [SerializeField, Min(0f)] private float fuseDelay;
-        [SerializeField] private float gravityScale;
 
         [Header("Стрельба очередями")]
         [SerializeField] private bool useBurstFire;
@@ -54,7 +53,6 @@ namespace ModernWarfareRTS.Presentation.Units
         public float SpreadAngleDegrees => spreadAngleDegrees;
         public float ExplosionRadius => explosionRadius;
         public float FuseDelay => fuseDelay;
-        public float GravityScale => gravityScale;
         public bool UseBurstFire => useBurstFire;
         public int BurstSizeMin => burstSizeMin;
         public int BurstSizeMax => burstSizeMax;
