@@ -10,7 +10,7 @@ namespace ModernWarfareRTS.Presentation.Units
     {
         public static void Ensure(
             EntityManager entityManager,
-            UnitVehicleVisualProfile[] profiles)
+            UnitDefinition[] definitions)
         {
             using EntityQuery query = entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
@@ -24,7 +24,7 @@ namespace ModernWarfareRTS.Presentation.Units
             );
 
             UnitWeaponProfileCatalogBuilder.Build(
-                profiles,
+                definitions,
                 out var weapons,
                 out var firePoints
             );
@@ -53,7 +53,7 @@ namespace ModernWarfareRTS.Presentation.Units
             UnitVehicleVisualProfile[] profiles)
         {
             UnitWeaponProfileCatalogBuilder.Build(
-                profiles,
+                definitions,
                 out var weapons,
                 out var firePoints
             );
