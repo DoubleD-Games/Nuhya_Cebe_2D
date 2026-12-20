@@ -52,7 +52,26 @@ namespace ModernWarfareRTS.Simulation.Units
                     }
                 }
 
-                // Если ручная цель недоступна для этой установки, выбираем ближайшую обнаруженную.
+                // Если ручной приказ не применим, сохраняем текущую цель,
+                // пока она остаётся живой и находится в дальности этого оружия.
+                // Это предотвращает переключение между равноудалёнными целями каждый кадр.
+                if (selectedTarget == Entity.Null &&
+                    range > 0f &&
+                    IsValidEnemy(weapon.Target, unitTeam.Value))
+                {
+                    float currentDistanceSq = math.distancesq(
+                        unitPosition.Value,
+                        PositionLookup[weapon.Target].Value
+                    );
+
+                    if (currentDistanceSq <= rangeSq)
+                    {
+                        selectedTarget = weapon.Target;
+                        bestDistanceSq = currentDistanceSq;
+                    }
+                }
+
+                // Если текущая цель потеряна или вышла из дальности, выбираем ближайшую обнаруженную.
                 if (selectedTarget == Entity.Null && range > 0f)
                 {
                     for (int targetIndex = 0; targetIndex < detectedTargets.Length; targetIndex++)
