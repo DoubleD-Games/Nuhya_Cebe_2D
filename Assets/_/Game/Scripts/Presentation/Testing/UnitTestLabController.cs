@@ -151,6 +151,11 @@ namespace ModernWarfareRTS.Presentation.Testing
                     _entityManager,
                     presentation.ProfilesById
                 );
+
+                UnitDefinitionCatalogRuntime.Ensure(
+                    _entityManager,
+                    presentation.UnitDefinitions
+                );
             }
 
             _unitArchetype = _entityManager.CreateArchetype(

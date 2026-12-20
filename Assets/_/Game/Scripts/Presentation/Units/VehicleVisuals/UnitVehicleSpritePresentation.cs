@@ -19,13 +19,6 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private UnitVehicleVisualProfile[] profilesById = new UnitVehicleVisualProfile[6];
 
         public UnitVehicleVisualProfile[] ProfilesById => profilesById;
-
-        [Header("Игровые профили юнитов")]
-        [Tooltip("Массив игровых профилей. Он не обязан совпадать по индексам с массивом визуальных профилей.")]
-        [SerializeField] private UnitDefinition[] unitDefinitions = System.Array.Empty<UnitDefinition>();
-
-        public UnitDefinition[] UnitDefinitions => unitDefinitions;
-
         [Header("Отображение")]
         [SerializeField, Min(0.01f)] private float visualScale = 1f;
         [SerializeField] private bool showDebugMessages = true;
@@ -42,7 +35,6 @@ namespace ModernWarfareRTS.Presentation.Units
         private World _world;
         private bool _queryCreated;
         private string[] _profileSnapshots;
-        private string[] _definitionSnapshots;
         private bool _capacityWarningShown;
         private float _nextDiagnosticTime;
         private int _diagnosticEntityCount, _diagnosticProfileCount, _diagnosticBodyCount, _diagnosticTurretCount;
@@ -65,9 +57,7 @@ namespace ModernWarfareRTS.Presentation.Units
 
             _entityManager = _world.EntityManager;
             UnitWeaponProfileCatalogRuntime.Ensure(_entityManager, profilesById);
-            UnitDefinitionCatalogRuntime.Ensure(_entityManager, unitDefinitions);
             _profileSnapshots = CaptureProfileSnapshots();
-            _definitionSnapshots = CaptureDefinitionSnapshots();
             _unitQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.ReadOnly<UnitPosition>(),
@@ -83,7 +73,6 @@ namespace ModernWarfareRTS.Presentation.Units
         {
             if (!_queryCreated) return;
             RefreshChangedProfiles();
-            RefreshChangedUnitDefinitions();
             CollectInstances();
             _diagnosticDrawCalls = _diagnosticMeshFailures = _diagnosticMaterialFailures = 0;
             _diagnosticRenderInfo = "отрисовка ещё не проверена";
@@ -94,47 +83,6 @@ namespace ModernWarfareRTS.Presentation.Units
                 _nextDiagnosticTime = Time.unscaledTime + 2f;
                 LogDiagnostics();
             }
-        }
-
-        private string[] CaptureDefinitionSnapshots()
-        {
-            if (unitDefinitions == null)
-                return System.Array.Empty<string>();
-
-            string[] snapshots = new string[unitDefinitions.Length];
-            for (int i = 0; i < unitDefinitions.Length; i++)
-            {
-                UnitDefinition definition = unitDefinitions[i];
-                snapshots[i] = definition == null ? null : JsonUtility.ToJson(definition);
-            }
-
-            return snapshots;
-        }
-
-        private void RefreshChangedUnitDefinitions()
-        {
-            string[] currentSnapshots = CaptureDefinitionSnapshots();
-            int previousLength = _definitionSnapshots == null ? 0 : _definitionSnapshots.Length;
-            bool hasChanges = currentSnapshots.Length != previousLength;
-
-            for (int i = 0; i < currentSnapshots.Length; i++)
-            {
-                string previous = i < previousLength ? _definitionSnapshots[i] : null;
-                if (!string.Equals(previous, currentSnapshots[i], System.StringComparison.Ordinal))
-                {
-                    hasChanges = true;
-                    break;
-                }
-            }
-
-            if (!hasChanges)
-                return;
-
-            UnitDefinitionCatalogRuntime.Refresh(_entityManager, unitDefinitions);
-            _definitionSnapshots = currentSnapshots;
-
-            if (showDebugMessages)
-                UnityEngine.Debug.Log("Каталог игровых профилей юнитов обновлён из ScriptableObject.");
         }
 
         private string[] CaptureProfileSnapshots()
