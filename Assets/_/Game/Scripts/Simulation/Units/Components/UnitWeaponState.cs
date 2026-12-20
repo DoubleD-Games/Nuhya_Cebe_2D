@@ -41,5 +41,17 @@ namespace ModernWarfareRTS.Simulation.Units
         public float ExplosionRadius;
         public float FuseDelay;
         public float GravityScale;
+        // Настройки очередей. Общие для любой сущности с UnitWeaponState, включая будущую пехоту.
+        public byte UseBurstFire;
+        public int BurstSizeMin;
+        public int BurstSizeMax;
+        public float BurstShotInterval;
+        public float BurstPauseMin;
+        public float BurstPauseMax;
+        public float ShortBurstPauseMaxFactor;
+
+        // Текущее состояние очереди конкретной установки.
+        public int BurstShotsRemaining;
+        public int BurstShotsTotal;
     }
 }
