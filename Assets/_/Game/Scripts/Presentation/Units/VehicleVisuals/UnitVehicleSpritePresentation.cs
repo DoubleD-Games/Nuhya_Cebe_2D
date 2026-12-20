@@ -38,6 +38,10 @@ namespace ModernWarfareRTS.Presentation.Units
         private float _nextDiagnosticTime;
         private int _diagnosticEntityCount, _diagnosticProfileCount, _diagnosticBodyCount, _diagnosticTurretCount;
         private int _diagnosticDrawCalls, _diagnosticMeshFailures, _diagnosticMaterialFailures;
+        private int _diagnosticWeaponDefinitions, _diagnosticWeaponSpritesAssigned;
+        private int _diagnosticWeaponStateBuffers, _diagnosticWeaponStates;
+        private int _diagnosticWeaponStateMatches, _diagnosticWeaponStateMisses;
+        private int _diagnosticWeaponsWithoutSprite, _diagnosticNullWeaponDefinitions;
         private string _diagnosticRenderInfo = "отрисовка ещё не проверена";
 
         private void Start()
@@ -84,6 +88,10 @@ namespace ModernWarfareRTS.Presentation.Units
             ClearInstanceLists(_turretInstancesBySprite);
             ClearInstanceLists(_weaponInstancesBySprite);
             _diagnosticEntityCount = _diagnosticProfileCount = _diagnosticBodyCount = _diagnosticTurretCount = 0;
+            _diagnosticWeaponDefinitions = _diagnosticWeaponSpritesAssigned = 0;
+            _diagnosticWeaponStateBuffers = _diagnosticWeaponStates = 0;
+            _diagnosticWeaponStateMatches = _diagnosticWeaponStateMisses = 0;
+            _diagnosticWeaponsWithoutSprite = _diagnosticNullWeaponDefinitions = 0;
 
             using NativeArray<Entity> entities = _unitQuery.ToEntityArray(Allocator.Temp);
             _diagnosticEntityCount = entities.Length;
@@ -173,23 +181,39 @@ namespace ModernWarfareRTS.Presentation.Units
             float turretAngle)
         {
             UnitWeaponVisualDefinition[] weapons = profile.WeaponVisuals;
-            if (weapons == null || weapons.Length == 0 ||
-                !_entityManager.HasBuffer<UnitWeaponState>(entity))
-            {
+            if (weapons == null || weapons.Length == 0)
                 return;
-            }
 
+            _diagnosticWeaponDefinitions += weapons.Length;
+
+            if (!_entityManager.HasBuffer<UnitWeaponState>(entity))
+                return;
+
+            _diagnosticWeaponStateBuffers++;
             DynamicBuffer<UnitWeaponState> weaponStates =
                 _entityManager.GetBuffer<UnitWeaponState>(entity, true);
+            _diagnosticWeaponStates += weaponStates.Length;
 
             for (int i = 0; i < weapons.Length; i++)
             {
                 UnitWeaponVisualDefinition weapon = weapons[i];
-                if (weapon == null || weapon.Sprite == null)
+                if (weapon == null)
+                {
+                    _diagnosticNullWeaponDefinitions++;
                     continue;
+                }
 
+                if (weapon.Sprite == null)
+                {
+                    _diagnosticWeaponsWithoutSprite++;
+                    continue;
+                }
+
+                _diagnosticWeaponSpritesAssigned++;
                 int slotId = GetStableSlotId(weapon.SlotId);
                 int stateIndex = FindWeaponState(weaponStates, slotId);
+                if (stateIndex >= 0) _diagnosticWeaponStateMatches++;
+                else _diagnosticWeaponStateMisses++;
 
                 Vector2 parentPivot = weapon.AttachToTurret ? turretPivot : bodyPivot;
                 float parentAngle = weapon.AttachToTurret ? turretAngle : bodyAngle;
@@ -425,6 +449,14 @@ namespace ModernWarfareRTS.Presentation.Units
                 "; корпусов: " + CountInstances(_bodyInstancesBySprite) +
                 "; башен: " + CountInstances(_turretInstancesBySprite) +
                 "; отдельных спрайтов вооружения: " + CountInstances(_weaponInstancesBySprite) +
+                "; записей WeaponVisuals: " + _diagnosticWeaponDefinitions +
+                "; назначено спрайтов оружия: " + _diagnosticWeaponSpritesAssigned +
+                "; установок без спрайта: " + _diagnosticWeaponsWithoutSprite +
+                "; пустых записей оружия: " + _diagnosticNullWeaponDefinitions +
+                "; юнитов с буфером WeaponState: " + _diagnosticWeaponStateBuffers +
+                "; записей WeaponState: " + _diagnosticWeaponStates +
+                "; совпадений SlotId: " + _diagnosticWeaponStateMatches +
+                "; несовпадений SlotId: " + _diagnosticWeaponStateMisses +
                 "; вызовов GPU-отрисовки: " + _diagnosticDrawCalls +
                 "; ошибок Mesh: " + _diagnosticMeshFailures +
                 "; ошибок Material: " + _diagnosticMaterialFailures +
