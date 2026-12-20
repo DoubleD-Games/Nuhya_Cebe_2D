@@ -30,14 +30,14 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 if (!usedDefinitionIds.Add(definition.DefinitionId))
                 {
-                    Debug.LogError($"В каталоге вооружения повторяется DefinitionId: {definition.DefinitionId}.", definition);
+                    UnityEngine.Debug.LogError($"В каталоге вооружения повторяется DefinitionId: {definition.DefinitionId}.", definition);
                     continue;
                 }
 
                 UnitVehicleVisualProfile visualProfile = definition.VisualProfile;
                 if (visualProfile == null)
                 {
-                    Debug.LogError($"Для игрового профиля «{definition.name}» не назначен визуальный профиль техники.", definition);
+                    UnityEngine.Debug.LogError($"Для игрового профиля «{definition.name}» не назначен визуальный профиль техники.", definition);
                     continue;
                 }
                 UnitWeaponVisualDefinition[] mounts = visualProfile.WeaponVisuals;
@@ -58,21 +58,21 @@ namespace ModernWarfareRTS.Presentation.Units
 
                     if (slotName.Length == 0)
                     {
-                        Debug.LogError($"В визуальном профиле «{visualProfile.name}» у установки №{mountIndex} не задан SlotId.", visualProfile);
+                        UnityEngine.Debug.LogError($"В визуальном профиле «{visualProfile.name}» у установки №{mountIndex} не задан SlotId.", visualProfile);
                         continue;
                     }
 
                     int slotId = GetStableId(slotName);
                     if (!usedSlotIds.Add(slotId))
                     {
-                        Debug.LogError($"В визуальном профиле «{visualProfile.name}» повторяется SlotId: {slotName}.", visualProfile);
+                        UnityEngine.Debug.LogError($"В визуальном профиле «{visualProfile.name}» повторяется SlotId: {slotName}.", visualProfile);
                         continue;
                     }
 
                     WeaponDefinition weapon = FindAssignedWeapon(definition, slotName);
                     if (weapon == null)
                     {
-                        Debug.LogError($"Для установки «{slotName}» игрового профиля «{definition.name}» не назначен WeaponDefinition.", definition);
+                        UnityEngine.Debug.LogError($"Для установки «{slotName}» игрового профиля «{definition.name}» не назначен WeaponDefinition.", definition);
                         continue;
                     }
 
