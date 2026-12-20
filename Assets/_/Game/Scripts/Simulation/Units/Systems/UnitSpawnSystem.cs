@@ -74,6 +74,9 @@ namespace ModernWarfareRTS.Simulation.Units
                 return;
             }
 
+            if (_weaponProfileCatalogQuery.IsEmptyIgnoreFilter)
+                return;
+
             EntityManager entityManager = state.EntityManager;
 
             bool hasWeaponProfileCatalog = !_weaponProfileCatalogQuery.IsEmptyIgnoreFilter;
