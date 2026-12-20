@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b8a4c6d1e3f4059a7b8c9d0e1f23456, type: 3}
   m_Name: BMP_1
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   bodySprite: {fileID: 6128299156075563123, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
   turretSprite: {fileID: -2423230811885516303, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
   bodyRotationOffset: 0
@@ -27,7 +27,6 @@ MonoBehaviour:
     RotationOffset: 0
     AimIndependently: 0
     TurnSpeed: 0
-    weaponDefinition: {fileID: 11400000, guid: 6f9c1e4a8b2d4570a3f6c9e1d4b72850, type: 2}
     FirePoints: []
   - SlotId: coaxial_mount
     Sprite: {fileID: 736943083, guid: 1640f9ca911627345a26935e2d27d525, type: 3}
@@ -36,7 +35,6 @@ MonoBehaviour:
     RotationOffset: 0
     AimIndependently: 1
     TurnSpeed: 180
-    weaponDefinition: {fileID: 11400000, guid: b7e20a4f8d3c4b6192e5f0a7d4c83619, type: 2}
     FirePoints: []
   legacyBodyFrames: []
   legacyTurretFrames: []
