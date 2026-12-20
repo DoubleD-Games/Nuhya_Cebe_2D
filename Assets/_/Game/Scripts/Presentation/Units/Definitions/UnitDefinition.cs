@@ -35,7 +35,11 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField, Range(0f, 89f)] private float maxSteeringAngleDegrees;
         [SerializeField] private bool canPivotTurn = true;
 
-        [Header("Основное вооружение")]
+        [Header("Назначения вооружения")]
+        [Tooltip("Боевые профили назначаются визуальным установкам по SlotId. Пустой список использует DefaultWeapon как резервное оружие.")]
+        [SerializeField] private UnitWeaponAssignment[] weaponAssignments = System.Array.Empty<UnitWeaponAssignment>();
+
+        [Header("Резервное вооружение")]
         [SerializeField] private WeaponDefinition defaultWeapon;
 
         public int DefinitionId => definitionId;
@@ -54,6 +58,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public float WheelBase => wheelBase;
         public float MaxSteeringAngleDegrees => maxSteeringAngleDegrees;
         public bool CanPivotTurn => canPivotTurn;
+        public UnitWeaponAssignment[] WeaponAssignments => weaponAssignments;
         public WeaponDefinition DefaultWeapon => defaultWeapon;
 
         private void OnValidate()
@@ -69,7 +74,7 @@ namespace ModernWarfareRTS.Presentation.Units
             maxTurnRateDegrees = Mathf.Max(0f, maxTurnRateDegrees);
             minTurnRadius = Mathf.Max(0f, minTurnRadius);
             wheelBase = Mathf.Max(0f, wheelBase);
-            maxSteeringAngleDegrees = Mathf.Clamp(maxSteeringAngleDegrees, 0f, 89f);
+            maxSteeringAngleDegrees = Mathf.Clamp(maxSteeringAngleDegrees, 0f, 89f);\n            if (weaponAssignments == null) weaponAssignments = System.Array.Empty<UnitWeaponAssignment>();
 
         }
     }
