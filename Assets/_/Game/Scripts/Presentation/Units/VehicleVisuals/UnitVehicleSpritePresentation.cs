@@ -376,7 +376,6 @@ namespace ModernWarfareRTS.Presentation.Units
                     state.SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees);
                     state.ExplosionRadius = weapon.ExplosionRadius;
                     state.FuseDelay = weapon.FuseDelay;
-                    state.GravityScale = weapon.GravityScale;
 
                     byte previousBurstMode = state.UseBurstFire;
                     state.UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0);
@@ -717,7 +716,6 @@ namespace ModernWarfareRTS.Presentation.Units
             state.SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees);
             state.ExplosionRadius = weapon.ExplosionRadius;
             state.FuseDelay = weapon.FuseDelay;
-            state.GravityScale = weapon.GravityScale;
 
             byte previousBurstMode = state.UseBurstFire;
             state.UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0);
