@@ -1,6 +1,5 @@
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 
 namespace ModernWarfareRTS.Simulation.Units
 {
@@ -33,27 +32,6 @@ namespace ModernWarfareRTS.Simulation.Units
                 Entity groupEntity = groups[groupIndex];
                 if (!entityManager.Exists(groupEntity))
                     continue;
-
-                if (!entityManager.HasComponent<UnitFormationCombatState>(groupEntity))
-                {
-                    entityManager.AddComponentData(groupEntity,
-                        new UnitFormationCombatState
-                        {
-                            Target = Entity.Null,
-                            LastKnownTarget = Entity.Null,
-                            LastKnownPosition = float2.zero,
-                            TacticalDestination = float2.zero,
-                            SearchDestination = float2.zero,
-                            SearchElapsed = 0f,
-                            SearchRadius = 0f,
-                            SearchWaypointIndex = 0,
-                            HasTarget = 0,
-                            HasLastKnownPosition = 0,
-                            HasTacticalDestination = 0,
-                            IsSearching = 0,
-                            HasSearchDestination = 0
-                        });
-                }
 
                 DynamicBuffer<UnitFormationMemberElement> members =
                     entityManager.GetBuffer<UnitFormationMemberElement>(groupEntity);
