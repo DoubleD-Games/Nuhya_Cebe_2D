@@ -299,17 +299,20 @@ namespace ModernWarfareRTS.Simulation.Units
             uint sequence,
             uint salt)
         {
-            uint value = (uint)entityIndex;
-            value ^= (uint)slotId * 0x9E3779B9u;
-            value ^= sequence * 0x85EBCA6Bu;
-            value ^= salt;
-            value ^= value >> 16;
-            value *= 0x7FEB352Du;
-            value ^= value >> 15;
-            value *= 0x846CA68Bu;
-            value ^= value >> 16;
+            unchecked
+            {
+                uint value = (uint)entityIndex;
+                value ^= (uint)slotId * 0x9E3779B9u;
+                value ^= sequence * 0x85EBCA6Bu;
+                value ^= salt;
+                value ^= value >> 16;
+                value *= 0x7FEB352Du;
+                value ^= value >> 15;
+                value *= 0x846CA68Bu;
+                value ^= value >> 16;
 
-            return (value & 0x00FFFFFFu) / 16777215f;
+                return (value & 0x00FFFFFFu) / 16777215f;
+            }
         }
 
         private bool IsValidEnemy(Entity target, int ownTeam)
