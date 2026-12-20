@@ -136,6 +136,16 @@ namespace ModernWarfareRTS.Presentation.Units
                             profile.TurretRotationOffset
                         );
                     }
+                    else
+                    {
+                        // Резервный режим для сущностей старого архетипа.
+                        turretAngle = GetLegacyTurretRotationAngle(
+                            entity,
+                            heading,
+                            profile,
+                            position.Value
+                        );
+                    }
 
                     turretPivot = bodyCenter +
                         Rotate(profile.BodyTurretMountOffset, bodyAngle) * visualScale;
@@ -181,23 +191,32 @@ namespace ModernWarfareRTS.Presentation.Units
                 int slotId = GetStableSlotId(weapon.SlotId);
                 int stateIndex = FindWeaponState(weaponStates, slotId);
 
-                if (stateIndex < 0)
-                    continue;
-
-                UnitWeaponState weaponState = weaponStates[stateIndex];
-
                 Vector2 parentPivot = weapon.AttachToTurret ? turretPivot : bodyPivot;
                 float parentAngle = weapon.AttachToTurret ? turretAngle : bodyAngle;
 
-                Vector2 mountOffset = weaponState.HasSeparateMount != 0
-                    ? new Vector2(weaponState.MountOffset.x, weaponState.MountOffset.y)
-                    : Vector2.zero;
+                Vector2 mountOffset = Vector2.zero;
+                float spriteAngle = parentAngle + weapon.RotationOffset;
 
+                if (stateIndex >= 0)
+                {
+                    UnitWeaponState weaponState = weaponStates[stateIndex];
+
+                    if (weaponState.HasSeparateMount != 0)
+                    {
+                        mountOffset = new Vector2(
+                            weaponState.MountOffset.x,
+                            weaponState.MountOffset.y
+                        );
+                    }
+
+                    // ECS хранит мировой угол от оси +X; спрайт ориентирован локальной осью +Y.
+                    spriteAngle = math.degrees(weaponState.CurrentAngleRadians) - 90f;
+                }
+
+                // Если ECS-запись ещё не создана или профиль был обновлён после спавна,
+                // сохраняем видимость спрайта и его привязку к родительской части.
                 Vector2 weaponPivot = parentPivot +
                     Rotate(mountOffset, parentAngle) * visualScale;
-
-                // ECS хранит мировой угол от оси +X; спрайт ориентирован локальной осью +Y.
-                float spriteAngle = math.degrees(weaponState.CurrentAngleRadians) - 90f;
 
                 Matrix4x4 weaponMatrix = Matrix4x4.TRS(
                     new Vector3(weaponPivot.x, weaponPivot.y, DRAW_Z - 0.002f),
@@ -206,6 +225,46 @@ namespace ModernWarfareRTS.Presentation.Units
 
                 AddInstance(_weaponInstancesBySprite, weapon.Sprite, weaponMatrix);
             }
+        }
+
+        private float GetLegacyTurretRotationAngle(
+            Entity entity,
+            Vector2 bodyHeading,
+            UnitVehicleVisualProfile profile,
+            float2 unitPosition)
+        {
+            float desiredAngle = GetSpriteRotationAngle(
+                bodyHeading,
+                profile.TurretRotationOffset
+            );
+
+            if (_entityManager.HasComponent<UnitCurrentTarget>(entity))
+            {
+                Entity target = _entityManager.GetComponentData<UnitCurrentTarget>(entity).Value;
+
+                if (target != Entity.Null &&
+                    _entityManager.Exists(target) &&
+                    _entityManager.HasComponent<UnitPosition>(target))
+                {
+                    float2 targetPosition =
+                        _entityManager.GetComponentData<UnitPosition>(target).Value;
+
+                    Vector2 aim = new Vector2(
+                        targetPosition.x - unitPosition.x,
+                        targetPosition.y - unitPosition.y
+                    );
+
+                    if (aim.sqrMagnitude > 0.0001f)
+                    {
+                        desiredAngle = GetSpriteRotationAngle(
+                            aim.normalized,
+                            profile.TurretRotationOffset
+                        );
+                    }
+                }
+            }
+
+            return desiredAngle;
         }
 
         private static int FindWeaponState(
