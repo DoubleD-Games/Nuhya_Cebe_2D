@@ -238,29 +238,6 @@ namespace ModernWarfareRTS.Presentation.Units
                     else
                         states.Add(state);
 
-                    if (definition.FirePoints == null)
-                        continue;
-
-                    for (int pointIndex = 0; pointIndex < definition.FirePoints.Length; pointIndex++)
-                    {
-                        UnitWeaponFirePoint point = definition.FirePoints[pointIndex];
-                        if (point == null)
-                            continue;
-
-                        string pointName = string.IsNullOrWhiteSpace(point.PointId)
-                            ? "point_" + pointIndex
-                            : point.PointId.Trim();
-
-                        firePoints.Add(new UnitWeaponFirePointState
-                        {
-                            SlotId = slotId,
-                            PointId = GetStableSlotId(pointName),
-                            LocalPosition = new float2(
-                                point.LocalPosition.x,
-                                point.LocalPosition.y
-                            )
-                        });
-                    }
                 }
             }
 
