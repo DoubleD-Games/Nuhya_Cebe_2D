@@ -398,9 +398,58 @@ namespace ModernWarfareRTS.Presentation.Units
                 }
             }
 
+            // Если у модели пока нет назначенных установок, используем резервное оружие.
+            // Это также позволяет менять комплект вооружения в Inspector без потери стрельбы.
+            if (validSlotIds.Count == 0)
+            {
+                WeaponDefinition fallbackWeapon = unitDefinition.DefaultWeapon;
+                if (fallbackWeapon == null && unitDefinition.WeaponAssignments != null)
+                {
+                    for (int i = 0; i < unitDefinition.WeaponAssignments.Length; i++)
+                    {
+                        UnitWeaponAssignment assignment = unitDefinition.WeaponAssignments[i];
+                        if (assignment != null && assignment.Weapon != null)
+                        {
+                            fallbackWeapon = assignment.Weapon;
+                            break;
+                        }
+                    }
+                }
+
+                if (fallbackWeapon != null)
+                {
+                    int fallbackIndex = FindWeaponState(
+                        states,
+                        UnitWeaponStateFactory.DefinitionWeaponSlotId);
+
+                    UnitWeaponState fallbackState = fallbackIndex >= 0
+                        ? states[fallbackIndex]
+                        : new UnitWeaponState
+                        {
+                            SlotId = UnitWeaponStateFactory.DefinitionWeaponSlotId,
+                            ParentPart = UnitWeaponParentPart.Body,
+                            CurrentAngleRadians = bodyAngle,
+                            DesiredAngleRadians = bodyAngle,
+                            Target = Entity.Null
+                        };
+
+                    ApplyWeaponDefinition(ref fallbackState, fallbackWeapon);
+
+                    if (fallbackIndex >= 0)
+                        states[fallbackIndex] = fallbackState;
+                    else
+                        states.Add(fallbackState);
+                }
+            }
+
             for (int i = states.Length - 1; i >= 0; i--)
             {
-                if (!validSlotIds.Contains(states[i].SlotId))
+                int slotId = states[i].SlotId;
+                bool keepFallback =
+                    validSlotIds.Count == 0 &&
+                    slotId == UnitWeaponStateFactory.DefinitionWeaponSlotId;
+
+                if (!keepFallback && !validSlotIds.Contains(slotId))
                     states.RemoveAt(i);
             }
 
@@ -646,6 +695,39 @@ namespace ModernWarfareRTS.Presentation.Units
             }
 
             return desiredAngle;
+        }
+
+        private static void ApplyWeaponDefinition(
+            ref UnitWeaponState state,
+            WeaponDefinition weapon)
+        {
+            state.Damage = weapon.Damage;
+            state.Range = weapon.Range;
+            state.ReloadTime = weapon.ReloadTime;
+            state.ProjectileSpeed = weapon.ProjectileSpeed;
+            state.ProjectileType = (int)weapon.ProjectileType;
+            state.MaxLifetime = weapon.MaxLifetime;
+            state.MaxTravelDistance = weapon.MaxTravelDistance;
+            state.SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees);
+            state.ExplosionRadius = weapon.ExplosionRadius;
+            state.FuseDelay = weapon.FuseDelay;
+            state.GravityScale = weapon.GravityScale;
+
+            byte previousBurstMode = state.UseBurstFire;
+            state.UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0);
+            state.BurstSizeMin = Mathf.Clamp(weapon.BurstSizeMin, 2, 10);
+            state.BurstSizeMax = Mathf.Clamp(weapon.BurstSizeMax, state.BurstSizeMin, 10);
+            state.BurstShotInterval = Mathf.Max(0.01f, weapon.BurstShotInterval);
+            state.BurstPauseMin = Mathf.Max(0f, weapon.BurstPauseMin);
+            state.BurstPauseMax = Mathf.Max(state.BurstPauseMin, weapon.BurstPauseMax);
+            state.ShortBurstPauseMaxFactor = Mathf.Clamp01(weapon.ShortBurstPauseMaxFactor);
+
+            if (previousBurstMode != state.UseBurstFire)
+            {
+                state.BurstShotsRemaining = 0;
+                state.BurstShotsTotal = 0;
+                state.CooldownRemaining = 0f;
+            }
         }
 
         private static int FindWeaponState(
