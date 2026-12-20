@@ -80,7 +80,14 @@ namespace ModernWarfareRTS.Presentation.Units
                         SpreadAngleRadians = math.radians(weapon.SpreadAngleDegrees),
                         ExplosionRadius = weapon.ExplosionRadius,
                         FuseDelay = weapon.FuseDelay,
-                        GravityScale = weapon.GravityScale
+                        GravityScale = weapon.GravityScale,
+                        UseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0),
+                        BurstSizeMin = math.clamp(weapon.BurstSizeMin, 2, 10),
+                        BurstSizeMax = math.clamp(weapon.BurstSizeMax, math.clamp(weapon.BurstSizeMin, 2, 10), 10),
+                        BurstShotInterval = math.max(0.01f, weapon.BurstShotInterval),
+                        BurstPauseMin = math.max(0f, weapon.BurstPauseMin),
+                        BurstPauseMax = math.max(math.max(0f, weapon.BurstPauseMin), weapon.BurstPauseMax),
+                        ShortBurstPauseMaxFactor = math.clamp(weapon.ShortBurstPauseMaxFactor, 0f, 1f)
                     });
 
                     if (weapon.FirePoints == null)
