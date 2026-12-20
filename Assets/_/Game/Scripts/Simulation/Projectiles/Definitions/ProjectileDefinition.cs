@@ -41,10 +41,5 @@ namespace ModernWarfareRTS.Simulation.Projectiles
         [Min(0f)]
         public float FuseDelay = 0f;
 
-        [Header("Баллистика")]
-
-        [Tooltip("Множитель силы гравитации.")]
-        [Min(0f)]
-        public float GravityScale = 0f;
     }
 }
