@@ -20,4 +20,3 @@ MonoBehaviour:
   SpreadAngleDegrees: 6.2
   ExplosionRadius: 3
   FuseDelay: 0
-  GravityScale: 20
