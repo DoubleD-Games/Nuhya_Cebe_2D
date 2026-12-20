@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6f19d3e7c2b4a58b1d0e9f6c3a82745, type: 3}
+  m_Name: Armor_TankCannon
+  m_EditorClassIdentifier: 
+  damage: 120
+  range: 6
+  reloadTime: 1.8
+  projectileSpeed: 40
+  projectileType: 1
+  maxLifetime: 10
+  maxTravelDistance: 100
+  spreadAngleDegrees: 6.2
+  explosionRadius: 0
+  fuseDelay: 0
+  gravityScale: 6
+  useBurstFire: 0
+  burstSizeMin: 2
+  burstSizeMax: 4
+  burstShotInterval: 0.12
+  burstPauseMin: 0.8
+  burstPauseMax: 1.5
+  shortBurstPauseMaxFactor: 0.25

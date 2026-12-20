@@ -9,7 +9,6 @@ namespace ModernWarfareRTS.Simulation.Units
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(UnitWeaponTargetSelectionSystem))]
-    [UpdateBefore(typeof(UnitAttackSystem))]
     public partial struct UnitWeaponFireSystem : ISystem
     {
         public void OnCreate(ref SystemState state)

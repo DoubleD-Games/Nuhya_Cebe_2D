@@ -49,7 +49,6 @@ namespace ModernWarfareRTS.Presentation.Testing
         private EntityQuery _damageEventQuery;
         private EntityQuery _explosionEventQuery;
         private EntityQuery _formationQuery;
-        private EntityQuery _catalogQuery;
         private EntityQuery _weaponProfileCatalogQuery;
         private EntityQuery _unitDefinitionCatalogQuery;
 
@@ -129,9 +128,6 @@ namespace ModernWarfareRTS.Presentation.Testing
                 ComponentType.ReadOnly<UnitFormationGroup>()
             );
 
-            _catalogQuery = _entityManager.CreateEntityQuery(
-                ComponentType.ReadOnly<DefaultProjectileDefinitionTag>()
-            );
             _weaponProfileCatalogQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
             );
@@ -172,9 +168,6 @@ namespace ModernWarfareRTS.Presentation.Testing
                 typeof(UnitWeaponState),
                 typeof(UnitWeaponFirePointState),
                 typeof(UnitHealth),
-                typeof(UnitWeaponStats),
-                typeof(UnitWeaponCooldown),
-                typeof(UnitShotSequence),
                 typeof(UnitPlayerOrder),
                 typeof(UnitAttackTargetOrder)
             );
@@ -382,41 +375,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             float2 center,
             int visualProfileId)
         {
-            if (_catalogQuery.IsEmptyIgnoreFilter)
-            {
-                _statusMessage =
-                    "Не найден каталог боеприпасов. Проверьте объект ProjectileDefinitionsScene.";
-                UnityEngine.Debug.LogError(_statusMessage);
-                return 0;
-            }
-
-            Entity catalogEntity = _catalogQuery.GetSingletonEntity();
-
-            DynamicBuffer<ProjectileDefinitionData> definitions =
-                _entityManager.GetBuffer<ProjectileDefinitionData>(
-                    catalogEntity,
-                    true
-                );
-
-            int projectileType = GetProjectileTypeForRole(role);
-
-            if (!TryGetDefinition(
-                definitions,
-                projectileType,
-                out ProjectileDefinitionData definition))
-            {
-                if (!TryGetDefinition(
-                    definitions,
-                    (int)ProjectileType.Bullet,
-                    out definition))
-                {
-                    _statusMessage =
-                        "В каталоге отсутствует стандартная конфигурация пули.";
-                    UnityEngine.Debug.LogError(_statusMessage);
-                    return 0;
-                }
-            }
-
             if (_weaponProfileCatalogQuery.IsEmptyIgnoreFilter)
             {
                 _statusMessage =
@@ -522,6 +480,14 @@ namespace ModernWarfareRTS.Presentation.Testing
                     weaponProfiles,
                     profileFirePoints
                 );
+                DynamicBuffer<UnitWeaponState> weaponStates =
+                    _entityManager.GetBuffer<UnitWeaponState>(entity);
+                if (weaponStates.Length == 0)
+                {
+                    weaponStates.Add(UnitWeaponStateFactory.CreateFromDefinition(
+                        unitDefinition,
+                        initialTurretAngle));
+                }
 
                 _entityManager.SetComponentData(entity,
                     new UnitMovementIntent
@@ -554,28 +520,6 @@ namespace ModernWarfareRTS.Presentation.Testing
                         Current = unitDefinition.MaxHealth,
                         Max = unitDefinition.MaxHealth
                     });
-
-                _entityManager.SetComponentData(entity,
-                    new UnitWeaponStats
-                    {
-                        Damage = definition.Damage * unitDefinition.DamageMultiplier,
-                        Range = unitDefinition.WeaponRange,
-                        ReloadTime = unitDefinition.ReloadTime,
-                        ProjectileSpeed = definition.Speed,
-                        ProjectileType = definition.Type,
-                        MaxLifetime = definition.MaxLifetime,
-                        MaxTravelDistance = definition.MaxTravelDistance,
-                        SpreadAngleDegrees = definition.SpreadAngleDegrees,
-                        ExplosionRadius = definition.ExplosionRadius,
-                        FuseDelay = definition.FuseDelay,
-                        GravityScale = definition.GravityScale
-                    });
-
-                _entityManager.SetComponentData(entity,
-                    new UnitWeaponCooldown { Remaining = 0f });
-
-                _entityManager.SetComponentData(entity,
-                    new UnitShotSequence { Value = 0 });
 
                 _entityManager.SetComponentData(entity,
                     new UnitPlayerOrder
@@ -706,43 +650,6 @@ namespace ModernWarfareRTS.Presentation.Testing
             Time.timeScale = speed;
         }
 
-        private static int GetProjectileTypeForRole(UnitRole role)
-        {
-            switch (role)
-            {
-                case UnitRole.Armor:
-                case UnitRole.InfantryFightingVehicle:
-                    return (int)ProjectileType.TankShell;
-
-                case UnitRole.FireSupport:
-                    return (int)ProjectileType.ArtilleryShell;
-
-                case UnitRole.Infantry:
-                case UnitRole.Recon:
-                case UnitRole.Support:
-                default:
-                    return (int)ProjectileType.Bullet;
-            }
-        }
-
-        private static bool TryGetDefinition(
-            DynamicBuffer<ProjectileDefinitionData> definitions,
-            int type,
-            out ProjectileDefinitionData definition)
-        {
-            for (int i = 0; i < definitions.Length; i++)
-            {
-                if (definitions[i].Type != type)
-                    continue;
-
-                definition = definitions[i];
-                return true;
-            }
-
-            definition = default;
-            return false;
-        }
-
         private void OnDestroy()
         {
             Time.timeScale = 1f;
@@ -762,7 +669,6 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _damageEventQuery.Dispose();
                 _explosionEventQuery.Dispose();
                 _formationQuery.Dispose();
-                _catalogQuery.Dispose();
                 _weaponProfileCatalogQuery.Dispose();
                 _unitDefinitionCatalogQuery.Dispose();
                 _queriesCreated = false;

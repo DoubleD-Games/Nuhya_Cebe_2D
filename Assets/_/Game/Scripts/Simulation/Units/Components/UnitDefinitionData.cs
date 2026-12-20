@@ -4,6 +4,7 @@ namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
     /// Игровые характеристики одного профиля, перенесённые в ECS.
+    /// В буфере нет ссылок на ScriptableObject: только blittable-значения.
     /// </summary>
     public struct UnitDefinitionData : IBufferElementData
     {
@@ -13,8 +14,23 @@ namespace ModernWarfareRTS.Simulation.Units
         public float MaxHealth;
         public float DetectionRange;
         public UnitMovementConfiguration Movement;
+        public float WeaponDamage;
         public float WeaponRange;
-        public float DamageMultiplier;
-        public float ReloadTime;
+        public float WeaponReloadTime;
+        public float WeaponProjectileSpeed;
+        public int WeaponProjectileType;
+        public float WeaponMaxLifetime;
+        public float WeaponMaxTravelDistance;
+        public float WeaponSpreadAngleRadians;
+        public float WeaponExplosionRadius;
+        public float WeaponFuseDelay;
+        public float WeaponGravityScale;
+        public byte WeaponUseBurstFire;
+        public int WeaponBurstSizeMin;
+        public int WeaponBurstSizeMax;
+        public float WeaponBurstShotInterval;
+        public float WeaponBurstPauseMin;
+        public float WeaponBurstPauseMax;
+        public float WeaponShortBurstPauseMaxFactor;
     }
 }

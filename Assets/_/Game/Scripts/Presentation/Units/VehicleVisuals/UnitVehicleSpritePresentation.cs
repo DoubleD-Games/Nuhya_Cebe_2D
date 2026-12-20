@@ -107,7 +107,18 @@ namespace ModernWarfareRTS.Presentation.Units
             for (int i = 0; i < unitDefinitions.Length; i++)
             {
                 UnitDefinition definition = unitDefinitions[i];
-                snapshots[i] = definition == null ? null : JsonUtility.ToJson(definition);
+                if (definition == null)
+                {
+                    snapshots[i] = null;
+                    continue;
+                }
+
+                System.Text.StringBuilder snapshot = new System.Text.StringBuilder(
+                    JsonUtility.ToJson(definition));
+                WeaponDefinition weapon = definition.DefaultWeapon;
+                snapshot.Append('|');
+                snapshot.Append(weapon == null ? "null" : JsonUtility.ToJson(weapon));
+                snapshots[i] = snapshot.ToString();
             }
 
             return snapshots;

@@ -28,6 +28,4 @@ MonoBehaviour:
   wheelBase: 0
   maxSteeringAngleDegrees: 0
   canPivotTurn: 1
-  weaponRange: 6
-  damageMultiplier: 2
-  reloadTime: 1.8
+  defaultWeapon: {fileID: 11400000, guid: 7a0d3f5b9c2e4168a1d4f7b0c3e62985, type: 2}

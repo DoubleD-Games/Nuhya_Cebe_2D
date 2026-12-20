@@ -10,17 +10,13 @@ namespace ModernWarfareRTS.Presentation.Units
     /// </summary>
     public static class UnitDefinitionCatalogBuilder
     {
-        public static void Build(
-            UnitDefinition[] definitions,
-            out List<UnitDefinitionData> catalog)
+        public static void Build(UnitDefinition[] definitions, out List<UnitDefinitionData> catalog)
         {
             catalog = new List<UnitDefinitionData>();
-
             if (definitions == null)
                 return;
 
             var usedIds = new HashSet<int>();
-
             for (int i = 0; i < definitions.Length; i++)
             {
                 UnitDefinition definition = definitions[i];
@@ -31,8 +27,16 @@ namespace ModernWarfareRTS.Presentation.Units
                 {
                     UnityEngine.Debug.LogError(
                         $"В каталоге игровых профилей обнаружен повторяющийся DefinitionId: {definition.DefinitionId}.",
-                        definition
-                    );
+                        definition);
+                    continue;
+                }
+
+                WeaponDefinition weapon = definition.DefaultWeapon;
+                if (weapon == null)
+                {
+                    UnityEngine.Debug.LogError(
+                        $"Для игрового профиля «{definition.name}» не назначен профиль основного оружия.",
+                        definition);
                     continue;
                 }
 
@@ -53,13 +57,27 @@ namespace ModernWarfareRTS.Presentation.Units
                         MaxTurnRate = math.radians(math.max(0f, definition.MaxTurnRateDegrees)),
                         MinTurnRadius = math.max(0f, definition.MinTurnRadius),
                         WheelBase = math.max(0f, definition.WheelBase),
-                        MaxSteeringAngle = math.radians(
-                            math.clamp(definition.MaxSteeringAngleDegrees, 0f, 89f)),
+                        MaxSteeringAngle = math.radians(math.clamp(definition.MaxSteeringAngleDegrees, 0f, 89f)),
                         CanPivotTurn = (byte)(definition.CanPivotTurn ? 1 : 0)
                     },
-                    WeaponRange = math.max(0f, definition.WeaponRange),
-                    DamageMultiplier = math.max(0f, definition.DamageMultiplier),
-                    ReloadTime = math.max(0.01f, definition.ReloadTime)
+                    WeaponDamage = math.max(0f, weapon.Damage),
+                    WeaponRange = math.max(0f, weapon.Range),
+                    WeaponReloadTime = math.max(0.01f, weapon.ReloadTime),
+                    WeaponProjectileSpeed = math.max(0f, weapon.ProjectileSpeed),
+                    WeaponProjectileType = (int)weapon.ProjectileType,
+                    WeaponMaxLifetime = math.max(0f, weapon.MaxLifetime),
+                    WeaponMaxTravelDistance = math.max(0f, weapon.MaxTravelDistance),
+                    WeaponSpreadAngleRadians = math.radians(math.clamp(weapon.SpreadAngleDegrees, 0f, 180f)),
+                    WeaponExplosionRadius = math.max(0f, weapon.ExplosionRadius),
+                    WeaponFuseDelay = math.max(0f, weapon.FuseDelay),
+                    WeaponGravityScale = weapon.GravityScale,
+                    WeaponUseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0),
+                    WeaponBurstSizeMin = math.clamp(weapon.BurstSizeMin, 2, 10),
+                    WeaponBurstSizeMax = math.clamp(weapon.BurstSizeMax, math.clamp(weapon.BurstSizeMin, 2, 10), 10),
+                    WeaponBurstShotInterval = math.max(0.01f, weapon.BurstShotInterval),
+                    WeaponBurstPauseMin = math.max(0f, weapon.BurstPauseMin),
+                    WeaponBurstPauseMax = math.max(math.max(0f, weapon.BurstPauseMin), weapon.BurstPauseMax),
+                    WeaponShortBurstPauseMaxFactor = math.clamp(weapon.ShortBurstPauseMaxFactor, 0f, 1f)
                 });
             }
         }

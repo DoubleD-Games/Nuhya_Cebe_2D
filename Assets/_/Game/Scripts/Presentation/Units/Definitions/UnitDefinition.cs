@@ -35,10 +35,8 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField, Range(0f, 89f)] private float maxSteeringAngleDegrees;
         [SerializeField] private bool canPivotTurn = true;
 
-        [Header("Базовые параметры оружия")]
-        [SerializeField, Min(0f)] private float weaponRange = 4f;
-        [SerializeField, Min(0f)] private float damageMultiplier = 1f;
-        [SerializeField, Min(0.01f)] private float reloadTime = 1f;
+        [Header("Основное вооружение")]
+        [SerializeField] private WeaponDefinition defaultWeapon;
 
         public int DefinitionId => definitionId;
         public UnitRole Role => role;
@@ -56,9 +54,7 @@ namespace ModernWarfareRTS.Presentation.Units
         public float WheelBase => wheelBase;
         public float MaxSteeringAngleDegrees => maxSteeringAngleDegrees;
         public bool CanPivotTurn => canPivotTurn;
-        public float WeaponRange => weaponRange;
-        public float DamageMultiplier => damageMultiplier;
-        public float ReloadTime => reloadTime;
+        public WeaponDefinition DefaultWeapon => defaultWeapon;
 
         private void OnValidate()
         {
@@ -74,9 +70,7 @@ namespace ModernWarfareRTS.Presentation.Units
             minTurnRadius = Mathf.Max(0f, minTurnRadius);
             wheelBase = Mathf.Max(0f, wheelBase);
             maxSteeringAngleDegrees = Mathf.Clamp(maxSteeringAngleDegrees, 0f, 89f);
-            weaponRange = Mathf.Max(0f, weaponRange);
-            damageMultiplier = Mathf.Max(0f, damageMultiplier);
-            reloadTime = Mathf.Max(0.01f, reloadTime);
+
         }
     }
 }

@@ -3,7 +3,6 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-using ModernWarfareRTS.Simulation.Projectiles;
 using ModernWarfareRTS.Simulation.Testing;
 
 namespace ModernWarfareRTS.Simulation.Units
@@ -22,7 +21,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
         public void OnCreate(ref SystemState state)
         {
-            state.RequireForUpdate<DefaultProjectileDefinitionTag>();
             _testLabModeQuery = state.GetEntityQuery(
                 ComponentType.ReadOnly<UnitTestLabModeTag>()
             );
@@ -44,39 +42,6 @@ namespace ModernWarfareRTS.Simulation.Units
 
             if (_hasSpawned)
                 return;
-
-            Entity catalogEntity =
-                SystemAPI.GetSingletonEntity<DefaultProjectileDefinitionTag>();
-
-            DynamicBuffer<ProjectileDefinitionData> definitions =
-                state.EntityManager.GetBuffer<ProjectileDefinitionData>(
-                    catalogEntity,
-                    true
-                );
-
-            if (!TryGetDefinition(
-                    definitions,
-                    (int)ProjectileType.Bullet,
-                    out ProjectileDefinitionData defaultDefinition) ||
-                !TryGetDefinition(
-                    definitions,
-                    (int)ProjectileType.TankShell,
-                    out _) ||
-                !TryGetDefinition(
-                    definitions,
-                    (int)ProjectileType.ArtilleryShell,
-                    out _) ||
-                !TryGetDefinition(
-                    definitions,
-                    (int)ProjectileType.Grenade,
-                    out _))
-            {
-                UnityEngine.Debug.LogError(
-                    "В ECS-каталоге отсутствует одна или несколько конфигураций боеприпасов."
-                );
-
-                return;
-            }
 
             if (_weaponProfileCatalogQuery.IsEmptyIgnoreFilter ||
                 _unitDefinitionCatalogQuery.IsEmptyIgnoreFilter)
@@ -141,9 +106,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     typeof(UnitCurrentTarget),
                     typeof(UnitAttackTargetOrder),
                     typeof(UnitHealth),
-                    typeof(UnitWeaponStats),
-                    typeof(UnitWeaponCooldown),
-                    typeof(UnitShotSequence),
                     typeof(UnitTurretState),
                     typeof(UnitWeaponState),
                     typeof(UnitWeaponFirePointState)
@@ -180,16 +142,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     role,
                     out UnitDefinitionData unitDefinition))
                     continue;
-
-                int projectileType = GetProjectileTypeForRole(role);
-
-                if (!TryGetDefinition(
-                    definitions,
-                    projectileType,
-                    out ProjectileDefinitionData definition))
-                {
-                    definition = defaultDefinition;
-                }
 
                 entityManager.SetComponentData(entities[i],
                     new UnitPosition { Value = position });
@@ -254,6 +206,14 @@ namespace ModernWarfareRTS.Simulation.Units
                         profileFirePoints
                     );
                 }
+                DynamicBuffer<UnitWeaponState> weaponStates =
+                    entityManager.GetBuffer<UnitWeaponState>(entities[i]);
+                if (weaponStates.Length == 0)
+                {
+                    weaponStates.Add(UnitWeaponStateFactory.CreateFromDefinition(
+                        unitDefinition,
+                        initialTurretAngle));
+                }
                 entityManager.SetComponentData(entities[i],
                     new UnitCurrentTarget { Value = Entity.Null });
                 entityManager.SetComponentData(entities[i],
@@ -268,25 +228,6 @@ namespace ModernWarfareRTS.Simulation.Units
                         Current = unitDefinition.MaxHealth,
                         Max = unitDefinition.MaxHealth
                     });
-                entityManager.SetComponentData(entities[i],
-                    new UnitWeaponStats
-                    {
-                        Damage = definition.Damage * unitDefinition.DamageMultiplier,
-                        Range = unitDefinition.WeaponRange,
-                        ReloadTime = unitDefinition.ReloadTime,
-                        ProjectileSpeed = definition.Speed,
-                        ProjectileType = definition.Type,
-                        MaxLifetime = definition.MaxLifetime,
-                        MaxTravelDistance = definition.MaxTravelDistance,
-                        SpreadAngleDegrees = definition.SpreadAngleDegrees,
-                        ExplosionRadius = definition.ExplosionRadius,
-                        FuseDelay = definition.FuseDelay,
-                        GravityScale = definition.GravityScale
-                    });
-                entityManager.SetComponentData(entities[i],
-                    new UnitWeaponCooldown { Remaining = 0f });
-                entityManager.SetComponentData(entities[i],
-                    new UnitShotSequence { Value = 0 });
             }
 
             _hasSpawned = true;
@@ -378,41 +319,5 @@ namespace ModernWarfareRTS.Simulation.Units
             }
         }
 
-        private static int GetProjectileTypeForRole(UnitRole role)
-        {
-            switch (role)
-            {
-                case UnitRole.Armor:
-                case UnitRole.InfantryFightingVehicle:
-                    return (int)ProjectileType.TankShell;
-
-                case UnitRole.FireSupport:
-                    return (int)ProjectileType.ArtilleryShell;
-
-                case UnitRole.Infantry:
-                case UnitRole.Recon:
-                case UnitRole.Support:
-                default:
-                    return (int)ProjectileType.Bullet;
-            }
-        }
-
-        private static bool TryGetDefinition(
-            DynamicBuffer<ProjectileDefinitionData> definitions,
-            int type,
-            out ProjectileDefinitionData definition)
-        {
-            for (int i = 0; i < definitions.Length; i++)
-            {
-                if (definitions[i].Type != type)
-                    continue;
-
-                definition = definitions[i];
-                return true;
-            }
-
-            definition = default;
-            return false;
-        }
     }
 }
