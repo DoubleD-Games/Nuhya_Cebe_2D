@@ -8,7 +8,7 @@ namespace ModernWarfareRTS.Simulation.Units
     /// </summary>
     public struct UnitWeaponProfileData : IBufferElementData
     {
-        public int ProfileId;
+        public int DefinitionId;
         public int SlotId;
         public UnitWeaponParentPart ParentPart;
         public float2 MountOffset;
