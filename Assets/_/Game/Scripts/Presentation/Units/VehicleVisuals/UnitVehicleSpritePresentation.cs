@@ -18,6 +18,8 @@ namespace ModernWarfareRTS.Presentation.Units
         [Header("Профили визуальных моделей")]
         [Tooltip("Индекс массива соответствует UnitVisualProfileId.Value.")]
         [SerializeField] private UnitVehicleVisualProfile[] profilesById = new UnitVehicleVisualProfile[6];
+
+        public UnitVehicleVisualProfile[] ProfilesById => profilesById;
         [Header("Отображение")]
         [SerializeField, Min(0.01f)] private float visualScale = 1f;
         [SerializeField] private bool showDebugMessages = true;
