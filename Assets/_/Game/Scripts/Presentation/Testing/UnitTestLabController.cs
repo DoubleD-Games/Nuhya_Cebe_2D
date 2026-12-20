@@ -405,14 +405,52 @@ namespace ModernWarfareRTS.Presentation.Testing
                     true
                 );
 
-            if (!UnitDefinitionCatalogUtility.TryGetUniqueByRole(
-                unitDefinitions,
-                role,
-                out UnitDefinitionData unitDefinition))
+            // Сначала ищем профиль по тактической роли и выбранной визуальной модели.
+            // Это позволяет иметь несколько игровых моделей одной роли.
+            UnitDefinitionData unitDefinition = default;
+            int matchingRoleCount = 0;
+            int matchingVisualCount = 0;
+
+            for (int i = 0; i < unitDefinitions.Length; i++)
             {
-                _statusMessage = $"Для роли {role} не найден ровно один игровой профиль.";
-                UnityEngine.Debug.LogError(_statusMessage);
-                return 0;
+                UnitDefinitionData candidate = unitDefinitions[i];
+                if (candidate.Role != role)
+                    continue;
+
+                matchingRoleCount++;
+
+                if (candidate.VisualProfileId != visualProfileId)
+                    continue;
+
+                unitDefinition = candidate;
+                matchingVisualCount++;
+            }
+
+            if (matchingVisualCount != 1)
+            {
+                // Если выбранный визуальный профиль не привязан к игровому,
+                // разрешаем автоматический выбор только при единственной роли.
+                if (matchingVisualCount == 0 && matchingRoleCount == 1)
+                {
+                    for (int i = 0; i < unitDefinitions.Length; i++)
+                    {
+                        if (unitDefinitions[i].Role == role)
+                        {
+                            unitDefinition = unitDefinitions[i];
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    _statusMessage =
+                        matchingRoleCount == 0
+                            ? $"В ECS-каталоге нет игрового профиля роли {role}. Проверьте массив Unit Definitions в UnitVehicleSpritePresentation."
+                            : $"Для роли {role} найдено профилей: {matchingRoleCount}, совпадений с визуальным профилем {visualProfileId}: {matchingVisualCount}. Назначьте уникальные игровые профили.";
+
+                    UnityEngine.Debug.LogError(_statusMessage);
+                    return 0;
+                }
             }
 
             int resolvedVisualProfileId = unitDefinition.VisualProfileId >= 0
