@@ -87,7 +87,6 @@ namespace ModernWarfareRTS.Presentation.Units
                     WeaponSpreadAngleRadians = math.radians(math.clamp(weapon.SpreadAngleDegrees, 0f, 180f)),
                     WeaponExplosionRadius = math.max(0f, weapon.ExplosionRadius),
                     WeaponFuseDelay = math.max(0f, weapon.FuseDelay),
-                    WeaponGravityScale = weapon.GravityScale,
                     WeaponUseBurstFire = (byte)(weapon.UseBurstFire ? 1 : 0),
                     WeaponBurstSizeMin = math.clamp(weapon.BurstSizeMin, 2, 10),
                     WeaponBurstSizeMax = math.clamp(weapon.BurstSizeMax, math.clamp(weapon.BurstSizeMin, 2, 10), 10),
