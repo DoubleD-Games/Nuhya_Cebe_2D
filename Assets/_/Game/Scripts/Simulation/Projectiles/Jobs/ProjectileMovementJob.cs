@@ -218,9 +218,12 @@ namespace ModernWarfareRTS.Simulation.Projectiles
             // Если снаряд прошёл плоскость цели, значит он промахнулся.
             // Завершаем полёт в ближайшей к цели точке траектории, а не
             // позволяем снаряду бесконечно лететь за выбранным противником.
-            float startAlongShot = math.dot(relativeStart, direction);
             float endAlongShot = math.dot(relativeEnd, direction);
-            bool passedTarget = startAlongShot <= 0f && endAlongShot >= 0f;
+
+            // Проверяем положение конца текущего шага относительно плоскости цели.
+            // Не требуем, чтобы начало шага обязательно было перед целью:
+            // снаряд мог пересечь плоскость между кадрами или цель могла сместиться.
+            bool passedTarget = endAlongShot >= -EPSILON;
 
             if (passedTarget)
             {
