@@ -20,13 +20,26 @@ namespace ModernWarfareRTS.Presentation.Units
             if (definitions == null)
                 return;
 
+            HashSet<int> usedDefinitionIds = new HashSet<int>();
+
             for (int definitionIndex = 0; definitionIndex < definitions.Length; definitionIndex++)
             {
                 UnitDefinition definition = definitions[definitionIndex];
-                if (definition == null || definition.VisualProfile == null)
+                if (definition == null)
                     continue;
 
+                if (!usedDefinitionIds.Add(definition.DefinitionId))
+                {
+                    Debug.LogError($"В каталоге вооружения повторяется DefinitionId: {definition.DefinitionId}.", definition);
+                    continue;
+                }
+
                 UnitVehicleVisualProfile visualProfile = definition.VisualProfile;
+                if (visualProfile == null)
+                {
+                    Debug.LogError($"Для игрового профиля «{definition.name}» не назначен визуальный профиль техники.", definition);
+                    continue;
+                }
                 UnitWeaponVisualDefinition[] mounts = visualProfile.WeaponVisuals;
                 if (mounts == null)
                     continue;
