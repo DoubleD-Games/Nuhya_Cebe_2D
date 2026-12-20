@@ -11,8 +11,6 @@ namespace ModernWarfareRTS.Simulation.Projectiles
     public partial struct ProjectileMovementJob : IJobEntity
     {
         private const float HIT_RADIUS = 0.35f;
-        private const float HIT_HEIGHT_RADIUS = 0.45f;
-        private const float GRAVITY_ACCELERATION = 9.81f;
         private const float EPSILON = 0.000001f;
 
         [ReadOnly]
@@ -147,17 +145,8 @@ namespace ModernWarfareRTS.Simulation.Projectiles
             float travelDistance = speed * deltaTime;
             float2 endPosition = startPosition + direction * travelDistance;
 
-            // Рассчитываем вертикальное движение отдельно от игровой плоскости.
-            float gravity = GRAVITY_ACCELERATION * math.max(0f, projectileStats.GravityScale);
-            float startHeight = math.max(0f, flightState.Height);
-            float startVerticalVelocity = flightState.VerticalVelocity;
-            float endHeight = startHeight +
-                startVerticalVelocity * deltaTime -
-                0.5f * gravity * deltaTime * deltaTime;
-            float endVerticalVelocity = startVerticalVelocity - gravity * deltaTime;
-
-            // Проверяем минимальное расстояние между траекторией снаряда
-            // и перемещением цели за текущий шаг симуляции.
+            // Проверяем минимальное расстояние между прямой траекторией
+            // снаряда и перемещением цели за текущий шаг симуляции.
             float2 relativeStart = startPosition - previousTargetPosition;
             float2 relativeEnd = endPosition - targetPosition;
             float2 relativeSegment = relativeEnd - relativeStart;
@@ -179,14 +168,7 @@ namespace ModernWarfareRTS.Simulation.Projectiles
 
             float distanceSq = math.lengthsq(closestRelativePoint);
 
-            float heightAtClosestPoint =
-                startHeight +
-                startVerticalVelocity * deltaTime * closestPointFactor -
-                0.5f * gravity * deltaTime * deltaTime *
-                closestPointFactor * closestPointFactor;
-
-            if (distanceSq <= HIT_RADIUS * HIT_RADIUS &&
-                heightAtClosestPoint <= HIT_HEIGHT_RADIUS)
+            if (distanceSq <= HIT_RADIUS * HIT_RADIUS)
             {
                 float2 impactPosition =
                     startPosition +
@@ -233,64 +215,36 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 return;
             }
 
-            // При баллистическом полёте завершаем движение в момент касания земли.
-            // Это позволяет снаряду перелететь цель по горизонтали только в пределах
-            // рассчитанной дуги, а затем взорваться в фактической точке падения.
-            bool reachedGround =
-                gravity > EPSILON &&
-                startHeight > 0f &&
-                endHeight <= 0f &&
-                endVerticalVelocity < 0f;
+            // Если снаряд прошёл плоскость цели, значит он промахнулся.
+            // Завершаем полёт в ближайшей к цели точке траектории, а не
+            // позволяем снаряду бесконечно лететь за выбранным противником.
+            float endAlongShot = math.dot(relativeEnd, direction);
 
-            if (reachedGround)
+            // Проверяем положение конца текущего шага относительно плоскости цели.
+            // Не требуем, чтобы начало шага обязательно было перед целью:
+            // снаряд мог пересечь плоскость между кадрами или цель могла сместиться.
+            bool passedTarget = endAlongShot >= -EPSILON;
+
+            if (passedTarget)
             {
-                float groundFactor = math.clamp(
-                    startHeight / math.max(EPSILON, startHeight - endHeight),
-                    0f,
-                    1f
-                );
-
-                float2 groundPosition =
+                float2 missPosition =
                     startPosition +
-                    (endPosition - startPosition) * groundFactor;
+                    (endPosition - startPosition) * closestPointFactor;
 
-                projectilePosition.Value = groundPosition;
-                flightState.Height = 0f;
-                flightState.VerticalVelocity = 0f;
-
+                // Взрывные боеприпасы детонируют в точке падения,
+                // даже если прямого попадания по технике не произошло.
                 if (projectileStats.ExplosionRadius > 0f)
-                    CreateExplosionEvent(sortKey, groundPosition, projectileStats);
+                    CreateExplosionEvent(sortKey, missPosition, projectileStats);
 
                 CommandBuffer.DestroyEntity(sortKey, projectileEntity);
                 return;
             }
 
-            // Для прямолинейных боеприпасов сохраняем завершение полёта
-            // при пересечении плоскости выбранной цели.
-            if (gravity <= EPSILON)
-            {
-                float endAlongShot = math.dot(relativeEnd, direction);
-                bool passedTarget = endAlongShot >= -EPSILON;
-
-                if (passedTarget)
-                {
-                    float2 missPosition =
-                        startPosition +
-                        (endPosition - startPosition) * closestPointFactor;
-
-                    if (projectileStats.ExplosionRadius > 0f)
-                        CreateExplosionEvent(sortKey, missPosition, projectileStats);
-
-                    CommandBuffer.DestroyEntity(sortKey, projectileEntity);
-                    return;
-                }
-            }
-
+            // Снаряд движется только по игровой плоскости: высота и гравитация
+            // больше не участвуют в расчёте его траектории.
             projectilePosition.Value = endPosition;
-            flightState.Height = math.max(0f, endHeight);
-            flightState.VerticalVelocity = gravity > EPSILON
-                ? endVerticalVelocity
-                : 0f;
+            flightState.Height = 0f;
+            flightState.VerticalVelocity = 0f;
 
             flightState.ElapsedTime += deltaTime;
             flightState.TraveledDistance += travelDistance;
