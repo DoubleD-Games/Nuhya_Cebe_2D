@@ -215,6 +215,28 @@ namespace ModernWarfareRTS.Simulation.Projectiles
                 return;
             }
 
+            // Если снаряд прошёл плоскость цели, значит он промахнулся.
+            // Завершаем полёт в ближайшей к цели точке траектории, а не
+            // позволяем снаряду бесконечно лететь за выбранным противником.
+            float startAlongShot = math.dot(relativeStart, direction);
+            float endAlongShot = math.dot(relativeEnd, direction);
+            bool passedTarget = startAlongShot <= 0f && endAlongShot >= 0f;
+
+            if (passedTarget)
+            {
+                float2 missPosition =
+                    startPosition +
+                    (endPosition - startPosition) * closestPointFactor;
+
+                // Взрывные боеприпасы детонируют в точке падения,
+                // даже если прямого попадания по технике не произошло.
+                if (projectileStats.ExplosionRadius > 0f)
+                    CreateExplosionEvent(sortKey, missPosition, projectileStats);
+
+                CommandBuffer.DestroyEntity(sortKey, projectileEntity);
+                return;
+            }
+
             // Снаряд движется только по игровой плоскости: высота и гравитация
             // больше не участвуют в расчёте его траектории.
             projectilePosition.Value = endPosition;
