@@ -277,7 +277,6 @@ namespace ModernWarfareRTS.Simulation.Units
                     SpreadAngleRadians = profile.SpreadAngleRadians,
                     ExplosionRadius = profile.ExplosionRadius,
                     FuseDelay = profile.FuseDelay,
-                    GravityScale = profile.GravityScale,
                     UseBurstFire = profile.UseBurstFire,
                     BurstSizeMin = profile.BurstSizeMin,
                     BurstSizeMax = profile.BurstSizeMax,
