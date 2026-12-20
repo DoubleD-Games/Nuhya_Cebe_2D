@@ -18,7 +18,10 @@ namespace ModernWarfareRTS.Presentation.Units
             );
 
             if (!query.IsEmptyIgnoreFilter)
+            {
+                EnsureRevisionComponent(entityManager, query.GetSingletonEntity());
                 return;
+            }
 
             WriteCatalog(entityManager, Entity.Null, definitions);
         }
@@ -49,6 +52,8 @@ namespace ModernWarfareRTS.Presentation.Units
             if (catalogEntity == Entity.Null)
                 catalogEntity = entityManager.CreateEntity(typeof(UnitDefinitionCatalogTag));
 
+            EnsureRevisionComponent(entityManager, catalogEntity);
+
             DynamicBuffer<UnitDefinitionData> buffer;
             if (entityManager.HasBuffer<UnitDefinitionData>(catalogEntity))
             {
@@ -62,6 +67,32 @@ namespace ModernWarfareRTS.Presentation.Units
 
             for (int i = 0; i < entries.Count; i++)
                 buffer.Add(entries[i]);
+
+            UnitDefinitionCatalogRevision revision =
+                entityManager.GetComponentData<UnitDefinitionCatalogRevision>(catalogEntity);
+
+            unchecked
+            {
+                revision.Value++;
+            }
+
+            if (revision.Value == 0)
+                revision.Value = 1;
+
+            entityManager.SetComponentData(catalogEntity, revision);
+        }
+
+        private static void EnsureRevisionComponent(
+            EntityManager entityManager,
+            Entity catalogEntity)
+        {
+            if (entityManager.HasComponent<UnitDefinitionCatalogRevision>(catalogEntity))
+                return;
+
+            entityManager.AddComponentData(
+                catalogEntity,
+                new UnitDefinitionCatalogRevision { Value = 1 }
+            );
         }
     }
 }

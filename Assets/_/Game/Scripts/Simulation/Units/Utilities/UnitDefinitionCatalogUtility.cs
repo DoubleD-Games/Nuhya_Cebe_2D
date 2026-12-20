@@ -3,10 +3,29 @@ using Unity.Entities;
 namespace ModernWarfareRTS.Simulation.Units
 {
     /// <summary>
-    /// Ищет игровой профиль по тактической роли, если для роли назначен ровно один профиль.
+    /// Ищет игровые профили по идентификатору или тактической роли.
     /// </summary>
     public static class UnitDefinitionCatalogUtility
     {
+        public static bool TryGetById(
+            DynamicBuffer<UnitDefinitionData> definitions,
+            int definitionId,
+            out UnitDefinitionData result)
+        {
+            for (int i = 0; i < definitions.Length; i++)
+            {
+                UnitDefinitionData definition = definitions[i];
+                if (definition.DefinitionId != definitionId)
+                    continue;
+
+                result = definition;
+                return true;
+            }
+
+            result = default;
+            return false;
+        }
+
         public static bool TryGetUniqueByRole(
             DynamicBuffer<UnitDefinitionData> definitions,
             UnitRole role,
