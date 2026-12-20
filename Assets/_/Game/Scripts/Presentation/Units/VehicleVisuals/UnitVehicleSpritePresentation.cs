@@ -66,7 +66,7 @@ namespace ModernWarfareRTS.Presentation.Units
             }
 
             _entityManager = _world.EntityManager;
-            UnitWeaponProfileCatalogRuntime.Ensure(_entityManager, profilesById);
+            UnitWeaponProfileCatalogRuntime.Ensure(_entityManager, unitDefinitions);
             UnitDefinitionCatalogRuntime.Ensure(_entityManager, unitDefinitions);
             _profileSnapshots = CaptureProfileSnapshots();
             _definitionSnapshots = CaptureDefinitionSnapshots();
@@ -206,7 +206,7 @@ namespace ModernWarfareRTS.Presentation.Units
                 return;
 
             // Сначала обновляем каталог: новые юниты сразу получат актуальную конфигурацию.
-            UnitWeaponProfileCatalogRuntime.Refresh(_entityManager, profilesById);
+            UnitWeaponProfileCatalogRuntime.Refresh(_entityManager, unitDefinitions);
 
             using NativeArray<Entity> entities = _unitQuery.ToEntityArray(Allocator.Temp);
             for (int i = 0; i < entities.Length; i++)
