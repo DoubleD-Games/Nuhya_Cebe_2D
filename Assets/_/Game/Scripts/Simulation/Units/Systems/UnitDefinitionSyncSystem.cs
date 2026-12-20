@@ -94,7 +94,19 @@ namespace ModernWarfareRTS.Simulation.Units
                 }
                 else if (weapons.Length == 0)
                 {
-                    weapons.Add(UnitWeaponStateFactory.CreateFromDefinition(definition, 0f));
+                    UnitWeaponState fallbackWeapon =
+                        UnitWeaponStateFactory.CreateFromDefinition(definition, 0f);
+
+                    if (entityManager.HasBuffer<UnitWeaponAmmoState>(entity))
+                    {
+                        DynamicBuffer<UnitWeaponAmmoState> ammoStates =
+                            entityManager.GetBuffer<UnitWeaponAmmoState>(entity);
+                        fallbackWeapon.AmmoStartIndex = ammoStates.Length;
+                        fallbackWeapon.AmmoCount = 1;
+                        ammoStates.Add(UnitWeaponStateFactory.CreateAmmoFromDefinition(definition));
+                    }
+
+                    weapons.Add(fallbackWeapon);
                 }
                 updatedCount++;
             }
