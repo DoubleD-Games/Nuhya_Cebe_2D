@@ -24,6 +24,7 @@ namespace ModernWarfareRTS.Simulation.Units
             state.AmmoStartIndex = 0;
             state.AmmoCount = 1;
             state.SelectedAmmoIndex = -1;
+            state.ManualAmmoIndex = -1;
             state.BurstShotsRemaining = 0;
             state.BurstShotsTotal = 0;
             return state;
@@ -34,6 +35,8 @@ namespace ModernWarfareRTS.Simulation.Units
             return new UnitWeaponAmmoState
             {
                 SlotId = DefinitionWeaponSlotId,
+                AmmoId = new Unity.Collections.FixedString64Bytes("default"),
+                RoundsRemaining = -1,
                 TargetMask = WeaponAmmoTargetMask.All,
                 Damage = definition.WeaponDamage,
                 ProjectileSpeed = definition.WeaponProjectileSpeed,

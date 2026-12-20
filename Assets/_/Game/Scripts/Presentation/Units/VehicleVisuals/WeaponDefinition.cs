@@ -22,9 +22,10 @@ namespace ModernWarfareRTS.Presentation.Units
         [SerializeField] private WeaponTargetPriority targetPriority = WeaponTargetPriority.Nearest;
         [SerializeField] private bool requireStationary;
 
-        [Header("Боекомплект")]
-        [Tooltip("Если список заполнен, оружие использует эти варианты боеприпасов. Старое поле ниже используется как резерв.")]
-        [SerializeField] private WeaponAmmoDefinition[] ammoLoadout = System.Array.Empty<WeaponAmmoDefinition>();
+        [Header("Боекомплект оружия")]
+        [SerializeField, Min(1)] private int ammoCapacity = 60;
+        [Tooltip("Состав загруженного боекомплекта. Количество каждого типа задаётся здесь, на уровне оружия.")]
+        [SerializeField] private WeaponAmmoLoadoutEntry[] ammoLoadout = System.Array.Empty<WeaponAmmoLoadoutEntry>();
         [Tooltip("Совместимость со старыми профилями: один боеприпас для всех классов целей.")]
         [SerializeField] private ProjectileDefinition projectileDefinition;
 
@@ -43,7 +44,8 @@ namespace ModernWarfareRTS.Presentation.Units
         public float ReloadTime => reloadTime;
         public WeaponTargetPriority TargetPriority => targetPriority;
         public bool RequireStationary => requireStationary;
-        public WeaponAmmoDefinition[] AmmoLoadout => ammoLoadout;
+        public int AmmoCapacity => ammoCapacity;
+        public WeaponAmmoLoadoutEntry[] AmmoLoadout => ammoLoadout;
         public ProjectileDefinition ProjectileDefinition => projectileDefinition;
         public bool UseBurstFire => useBurstFire;
         public int BurstSizeMin => burstSizeMin;
@@ -56,6 +58,7 @@ namespace ModernWarfareRTS.Presentation.Units
         private void OnValidate()
         {
             damage = Mathf.Max(0f, damage);
+            ammoCapacity = Mathf.Max(1, ammoCapacity);
             range = Mathf.Max(0f, range);
             minRange = Mathf.Clamp(minRange, 0f, range);
             reloadTime = Mathf.Max(0.01f, reloadTime);
@@ -66,7 +69,7 @@ namespace ModernWarfareRTS.Presentation.Units
             burstPauseMax = Mathf.Max(burstPauseMin, burstPauseMax);
             shortBurstPauseMaxFactor = Mathf.Clamp01(shortBurstPauseMaxFactor);
             if (ammoLoadout == null)
-                ammoLoadout = System.Array.Empty<WeaponAmmoDefinition>();
+                ammoLoadout = System.Array.Empty<WeaponAmmoLoadoutEntry>();
         }
     }
 }

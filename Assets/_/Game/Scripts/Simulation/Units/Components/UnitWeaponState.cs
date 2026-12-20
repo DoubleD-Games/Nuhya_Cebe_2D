@@ -42,10 +42,12 @@ namespace ModernWarfareRTS.Simulation.Units
         public float HitRadius;
         public byte DetonateOnMiss;
 
-        // Диапазон боеприпасов в буфере UnitWeaponAmmoState конкретного юнита.
+        // Вместимость и диапазон боеприпасов конкретной установки.
+        public int AmmoCapacity;
         public int AmmoStartIndex;
         public int AmmoCount;
         public int SelectedAmmoIndex;
+        public int ManualAmmoIndex;
 
         public byte UseBurstFire;
         public int BurstSizeMin;

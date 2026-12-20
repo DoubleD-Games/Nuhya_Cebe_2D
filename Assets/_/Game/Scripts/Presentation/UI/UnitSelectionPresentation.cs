@@ -161,6 +161,7 @@ namespace ModernWarfareRTS.Presentation.UI
         private float _singleRange;
         private float _singleReload;
         private int _singleTeam;
+        private Entity _singleSelectedEntity = Entity.Null;
 
         private bool _singleHasMovementDebug;
         private UnitMovementType _singleMovementType;
@@ -333,6 +334,7 @@ namespace ModernWarfareRTS.Presentation.UI
             _totalMaxHealth = 0f;
 
             _hasSingleUnit = false;
+            _singleSelectedEntity = Entity.Null;
             _singleHasMovementDebug = false;
 
             _formationVertices.Clear();
@@ -413,6 +415,7 @@ namespace ModernWarfareRTS.Presentation.UI
                 if (_selectedCount == 1)
                 {
                     _hasSingleUnit = true;
+                    _singleSelectedEntity = entity;
                     selectedEntity = entity;
 
                     _singleHealth = health.Current;
@@ -1407,7 +1410,7 @@ namespace ModernWarfareRTS.Presentation.UI
                 return;
 
             GUILayout.BeginArea(
-                new Rect(15f, 15f, 340f, 390f),
+                new Rect(15f, 15f, 360f, 560f),
                 GUI.skin.box
             );
 
@@ -1457,6 +1460,8 @@ namespace ModernWarfareRTS.Presentation.UI
                     _singleReload.ToString("F2") +
                     " сек."
                 );
+
+                DrawAmmoControls();
 
                 if (_singleHasMovementDebug)
                 {
@@ -1535,6 +1540,91 @@ namespace ModernWarfareRTS.Presentation.UI
             }
 
             GUILayout.EndArea();
+        }
+
+        private void DrawAmmoControls()
+        {
+            if (_singleSelectedEntity == Entity.Null ||
+                !_entityManager.Exists(_singleSelectedEntity) ||
+                !_entityManager.HasBuffer<UnitWeaponState>(_singleSelectedEntity) ||
+                !_entityManager.HasBuffer<UnitWeaponAmmoState>(_singleSelectedEntity))
+                return;
+
+            DynamicBuffer<UnitWeaponState> weapons =
+                _entityManager.GetBuffer<UnitWeaponState>(_singleSelectedEntity);
+            DynamicBuffer<UnitWeaponAmmoState> ammoStates =
+                _entityManager.GetBuffer<UnitWeaponAmmoState>(_singleSelectedEntity);
+
+            GUILayout.Space(8f);
+            GUILayout.Label("БОЕКОМПЛЕКТ");
+
+            for (int weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
+            {
+                UnitWeaponState weapon = weapons[weaponIndex];
+                if (weapon.AmmoCount <= 0)
+                    continue;
+
+                GUILayout.Label("Орудие " + (weaponIndex + 1));
+
+                int totalRounds = 0;
+                bool unlimitedAmmo = false;
+                int ammoStart = math.max(0, weapon.AmmoStartIndex);
+                int ammoEnd = math.min(ammoStates.Length, ammoStart + math.max(0, weapon.AmmoCount));
+                for (int stockIndex = ammoStart; stockIndex < ammoEnd; stockIndex++)
+                {
+                    int roundsRemaining = ammoStates[stockIndex].RoundsRemaining;
+                    if (roundsRemaining < 0)
+                        unlimitedAmmo = true;
+                    else
+                        totalRounds += roundsRemaining;
+                }
+
+                string capacityText = weapon.AmmoCapacity > 0
+                    ? " / " + weapon.AmmoCapacity
+                    : string.Empty;
+                GUILayout.Label("Остаток: " + (unlimitedAmmo ? "∞" : totalRounds.ToString()) + capacityText);
+                string selectedName = weapon.ManualAmmoIndex < 0
+                    ? "Автоматический выбор"
+                    : GetAmmoDisplayName(ammoStates, weapon.ManualAmmoIndex);
+                GUILayout.Label("Режим: " + selectedName);
+
+                if (GUILayout.Button("Автоматический выбор"))
+                {
+                    weapon.ManualAmmoIndex = -1;
+                    weapons[weaponIndex] = weapon;
+                }
+
+                int start = math.max(0, weapon.AmmoStartIndex);
+                int end = math.min(ammoStates.Length, start + math.max(0, weapon.AmmoCount));
+                for (int ammoIndex = start; ammoIndex < end; ammoIndex++)
+                {
+                    UnitWeaponAmmoState ammo = ammoStates[ammoIndex];
+                    string rounds = ammo.RoundsRemaining < 0
+                        ? "∞"
+                        : ammo.RoundsRemaining.ToString();
+                    string label = ammo.AmmoId.ToString() + " — " + rounds + " шт.";
+
+                    if (GUILayout.Button(label))
+                    {
+                        weapon.ManualAmmoIndex = ammoIndex;
+                        weapons[weaponIndex] = weapon;
+                    }
+                }
+            }
+        }
+
+        private static string GetAmmoDisplayName(
+            DynamicBuffer<UnitWeaponAmmoState> ammoStates,
+            int ammoIndex)
+        {
+            if (ammoIndex < 0 || ammoIndex >= ammoStates.Length)
+                return "Боеприпас недоступен";
+
+            UnitWeaponAmmoState ammo = ammoStates[ammoIndex];
+            string name = ammo.AmmoId.ToString();
+            return ammo.RoundsRemaining == 0
+                ? name + " (пусто, авто-подбор)"
+                : name;
         }
 
         private static string GetMovementTypeName(UnitMovementType type)
