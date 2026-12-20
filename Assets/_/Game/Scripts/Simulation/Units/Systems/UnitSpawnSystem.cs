@@ -187,7 +187,7 @@ namespace ModernWarfareRTS.Simulation.Units
                     CopyWeaponProfileToUnit(
                         entityManager,
                         entities[i],
-                        visualProfileId,
+                        unitDefinition.DefinitionId,
                         initialTurretAngle,
                         weaponProfiles,
                         profileFirePoints
@@ -243,7 +243,7 @@ namespace ModernWarfareRTS.Simulation.Units
             for (int i = 0; i < profiles.Length; i++)
             {
                 UnitWeaponProfileData profile = profiles[i];
-                if (profile.ProfileId != profileId)
+                if (profile.DefinitionId != profileId)
                     continue;
 
                 float initialWeaponAngle =
@@ -288,7 +288,7 @@ namespace ModernWarfareRTS.Simulation.Units
                 for (int pointIndex = 0; pointIndex < firePoints.Length; pointIndex++)
                 {
                     UnitWeaponProfileFirePointData firePoint = firePoints[pointIndex];
-                    if (firePoint.ProfileId != profileId || firePoint.SlotId != profile.SlotId)
+                    if (firePoint.DefinitionId != profileId || firePoint.SlotId != profile.SlotId)
                         continue;
 
                     unitFirePoints.Add(new UnitWeaponFirePointState
