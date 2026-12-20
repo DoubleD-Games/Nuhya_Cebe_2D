@@ -20,7 +20,7 @@ namespace ModernWarfareRTS.Presentation.Units
             );
 
             UnitWeaponProfileCatalogBuilder.Build(
-                authoring.ProfilesById,
+                authoring.UnitDefinitions,
                 out var weapons,
                 out var firePoints
             );
