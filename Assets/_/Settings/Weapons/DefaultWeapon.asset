@@ -22,7 +22,6 @@ MonoBehaviour:
   spreadAngleDegrees: 0
   explosionRadius: 0
   fuseDelay: 0
-  gravityScale: 0
   useBurstFire: 0
   burstSizeMin: 2
   burstSizeMax: 4
