@@ -443,7 +443,11 @@ namespace ModernWarfareRTS.Simulation.Units
                     ElapsedTime = 0f,
                     TraveledDistance = 0f,
                     Height = 0f,
-                    VerticalVelocity = 0f,
+                    VerticalVelocity = CalculateInitialVerticalVelocity(
+                        position,
+                        target,
+                        weapon
+                    ),
                     HasImpacted = 0,
                     FuseRemaining = 0f
                 }
@@ -466,6 +470,31 @@ namespace ModernWarfareRTS.Simulation.Units
                     GravityScale = weapon.GravityScale
                 }
             );
+        }
+
+        private float CalculateInitialVerticalVelocity(
+            float2 muzzlePosition,
+            Entity target,
+            UnitWeaponState weapon)
+        {
+            float gravity = 9.81f * math.max(0f, weapon.GravityScale);
+            float speed = math.max(0f, weapon.ProjectileSpeed);
+
+            if (gravity <= EPSILON || speed <= EPSILON ||
+                !PositionLookup.HasComponent(target))
+            {
+                return 0f;
+            }
+
+            // Подбираем начальную вертикальную скорость так, чтобы снаряд
+            // вернулся на уровень земли примерно к моменту достижения цели.
+            float distance = math.distance(
+                muzzlePosition,
+                PositionLookup[target].Value
+            );
+            float flightTime = distance / speed;
+
+            return 0.5f * gravity * flightTime;
         }
 
         private static float2 CalculateInterceptDirection(
