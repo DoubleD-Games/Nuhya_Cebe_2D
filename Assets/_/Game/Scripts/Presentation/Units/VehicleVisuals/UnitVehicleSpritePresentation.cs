@@ -70,6 +70,7 @@ namespace ModernWarfareRTS.Presentation.Units
             }
 
             _entityManager = _world.EntityManager;
+            UnitWeaponProfileCatalogRuntime.Ensure(_entityManager, profilesById);
             _unitQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<UnitTag>(),
                 ComponentType.ReadOnly<UnitPosition>(),
