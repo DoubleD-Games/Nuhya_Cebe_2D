@@ -376,11 +376,10 @@ namespace ModernWarfareRTS.Presentation.Testing
                     true
                 );
 
-            // Сначала ищем профиль по тактической роли и выбранной визуальной модели.
-            // Это позволяет иметь несколько игровых моделей одной роли.
+            // Ищем точный игровой профиль по DefinitionId и проверяем его тактическую роль.
             UnitDefinitionData unitDefinition = default;
             int matchingRoleCount = 0;
-            int matchingVisualCount = 0;
+            int matchingDefinitionCount = 0;
 
             for (int i = 0; i < unitDefinitions.Length; i++)
             {
@@ -394,14 +393,14 @@ namespace ModernWarfareRTS.Presentation.Testing
                     continue;
 
                 unitDefinition = candidate;
-                matchingVisualCount++;
+                matchingDefinitionCount++;
             }
 
-            if (matchingVisualCount != 1)
+            if (matchingDefinitionCount != 1)
             {
                 // Если выбранный визуальный профиль не привязан к игровому,
                 // разрешаем автоматический выбор только при единственной роли.
-                if (matchingVisualCount == 0 && matchingRoleCount == 1)
+                if (matchingDefinitionCount == 0 && matchingRoleCount == 1)
                 {
                     for (int i = 0; i < unitDefinitions.Length; i++)
                     {
@@ -417,7 +416,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                     _statusMessage =
                         matchingRoleCount == 0
                             ? $"В ECS-каталоге нет игрового профиля роли {role}. Проверьте массив Unit Definitions в UnitVehicleSpritePresentation."
-                            : $"Для роли {role} найдено профилей: {matchingRoleCount}, совпадений с DefinitionId {unitDefinitionId}: {matchingVisualCount}. Назначьте уникальные игровые профили.";
+                            : $"Для роли {role} найдено профилей: {matchingRoleCount}, совпадений с DefinitionId {unitDefinitionId}: {matchingDefinitionCount}. Назначьте уникальные игровые профили.";
 
                     UnityEngine.Debug.LogError(_statusMessage);
                     return 0;
@@ -426,7 +425,7 @@ namespace ModernWarfareRTS.Presentation.Testing
 
             int resolvedVisualProfileId = unitDefinition.VisualProfileId >= 0
                 ? unitDefinition.VisualProfileId
-                : visualProfileId;
+                : (int)role;
 
             using NativeArray<Entity> entities = _entityManager.CreateEntity(
                 _unitArchetype,
