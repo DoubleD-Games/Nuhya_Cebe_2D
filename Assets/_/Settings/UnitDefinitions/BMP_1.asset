@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8b1c0d9e7f6a4321c0d9e8f7a6b52345, type: 3}
-  m_Name: FireSupport
+  m_Name: BMP_1
   m_EditorClassIdentifier:
   definitionId: 1005
-  role: 4
+  role: 2
   visualProfileId: 4
   visualProfile: {fileID: 11400000, guid: c30f5e7a9b1d4268c6e0f2a4d5b7c931, type: 2}
   maxHealth: 90
