@@ -6,6 +6,7 @@ using UnityEngine;
 using ModernWarfareRTS.Simulation.Projectiles;
 using ModernWarfareRTS.Simulation.Testing;
 using ModernWarfareRTS.Simulation.Units;
+using ModernWarfareRTS.Presentation.Units;
 
 namespace ModernWarfareRTS.Presentation.Testing
 {
@@ -56,6 +57,7 @@ namespace ModernWarfareRTS.Presentation.Testing
         private EntityQuery _explosionEventQuery;
         private EntityQuery _formationQuery;
         private EntityQuery _catalogQuery;
+        private EntityQuery _weaponProfileCatalogQuery;
 
         private EntityArchetype _unitArchetype;
 
@@ -137,6 +139,19 @@ namespace ModernWarfareRTS.Presentation.Testing
             _catalogQuery = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<DefaultProjectileDefinitionTag>()
             );
+            _weaponProfileCatalogQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<UnitWeaponProfileCatalogTag>()
+            );
+
+            UnitVehicleSpritePresentation presentation =
+                FindFirstObjectByType<UnitVehicleSpritePresentation>();
+            if (presentation != null)
+            {
+                UnitWeaponProfileCatalogRuntime.Ensure(
+                    _entityManager,
+                    presentation.ProfilesById
+                );
+            }
 
             _unitArchetype = _entityManager.CreateArchetype(
                 typeof(UnitTag),
@@ -151,6 +166,9 @@ namespace ModernWarfareRTS.Presentation.Testing
                 typeof(UnitVisualProfileId),
                 typeof(UnitDetectedTarget),
                 typeof(UnitCurrentTarget),
+                typeof(UnitTurretState),
+                typeof(UnitWeaponState),
+                typeof(UnitWeaponFirePointState),
                 typeof(UnitHealth),
                 typeof(UnitWeaponStats),
                 typeof(UnitWeaponCooldown),
@@ -409,6 +427,20 @@ namespace ModernWarfareRTS.Presentation.Testing
                 }
             }
 
+            if (_weaponProfileCatalogQuery.IsEmptyIgnoreFilter)
+            {
+                _statusMessage =
+                    "Не найден ECS-каталог вооружения. Проверьте UnitVehicleSpritePresentation и назначенные профили.";
+                UnityEngine.Debug.LogError(_statusMessage);
+                return 0;
+            }
+
+            Entity weaponCatalogEntity = _weaponProfileCatalogQuery.GetSingletonEntity();
+            DynamicBuffer<UnitWeaponProfileData> weaponProfiles =
+                _entityManager.GetBuffer<UnitWeaponProfileData>(weaponCatalogEntity, true);
+            DynamicBuffer<UnitWeaponProfileFirePointData> profileFirePoints =
+                _entityManager.GetBuffer<UnitWeaponProfileFirePointData>(weaponCatalogEntity, true);
+
             GetRoleStats(
                 role,
                 out float speed,
@@ -453,13 +485,33 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _entityManager.SetComponentData(entity,
                     UnitMovementConfigurationFactory.Create(movementType, speed));
 
+                float2 initialHeading = UnitMovementConfigurationFactory.GetInitialHeading();
                 _entityManager.SetComponentData(entity,
                     new UnitMovementState
                     {
-                        Heading = UnitMovementConfigurationFactory.GetInitialHeading(),
+                        Heading = initialHeading,
                         CurrentSpeed = 0f,
                         AngularVelocity = 0f
                     });
+
+                float initialTurretAngle = math.atan2(initialHeading.y, initialHeading.x);
+                _entityManager.SetComponentData(entity,
+                    new UnitTurretState
+                    {
+                        CurrentAngleRadians = initialTurretAngle,
+                        DesiredAngleRadians = initialTurretAngle,
+                        TurnSpeedRadiansPerSecond = math.PI,
+                        HasTarget = 0
+                    });
+
+                CopyWeaponProfileToUnit(
+                    _entityManager,
+                    entity,
+                    visualProfileId,
+                    initialTurretAngle,
+                    weaponProfiles,
+                    profileFirePoints
+                );
 
                 _entityManager.SetComponentData(entity,
                     new UnitMovementIntent
@@ -532,6 +584,71 @@ namespace ModernWarfareRTS.Presentation.Testing
             }
 
             return entities.Length;
+        }
+
+        private static void CopyWeaponProfileToUnit(
+            EntityManager entityManager,
+            Entity unit,
+            int profileId,
+            float initialParentAngle,
+            DynamicBuffer<UnitWeaponProfileData> profiles,
+            DynamicBuffer<UnitWeaponProfileFirePointData> firePoints)
+        {
+            DynamicBuffer<UnitWeaponState> weaponStates =
+                entityManager.GetBuffer<UnitWeaponState>(unit);
+            DynamicBuffer<UnitWeaponFirePointState> unitFirePoints =
+                entityManager.GetBuffer<UnitWeaponFirePointState>(unit);
+
+            for (int i = 0; i < profiles.Length; i++)
+            {
+                UnitWeaponProfileData profile = profiles[i];
+                if (profile.ProfileId != profileId)
+                    continue;
+
+                float initialWeaponAngle =
+                    initialParentAngle + profile.RotationOffsetRadians;
+
+                weaponStates.Add(new UnitWeaponState
+                {
+                    SlotId = profile.SlotId,
+                    ParentPart = profile.ParentPart,
+                    MountOffset = profile.MountOffset,
+                    RotationOffsetRadians = profile.RotationOffsetRadians,
+                    HasSeparateMount = profile.HasSeparateMount,
+                    AimIndependently = profile.AimIndependently,
+                    TurnSpeedRadiansPerSecond = profile.TurnSpeedRadiansPerSecond,
+                    CurrentAngleRadians = initialWeaponAngle,
+                    DesiredAngleRadians = initialWeaponAngle,
+                    Target = Entity.Null,
+                    CooldownRemaining = 0f,
+                    ShotSequence = 0,
+                    Damage = profile.Damage,
+                    Range = profile.Range,
+                    ReloadTime = profile.ReloadTime,
+                    ProjectileSpeed = profile.ProjectileSpeed,
+                    ProjectileType = profile.ProjectileType,
+                    MaxLifetime = profile.MaxLifetime,
+                    MaxTravelDistance = profile.MaxTravelDistance,
+                    SpreadAngleRadians = profile.SpreadAngleRadians,
+                    ExplosionRadius = profile.ExplosionRadius,
+                    FuseDelay = profile.FuseDelay,
+                    GravityScale = profile.GravityScale
+                });
+
+                for (int pointIndex = 0; pointIndex < firePoints.Length; pointIndex++)
+                {
+                    UnitWeaponProfileFirePointData firePoint = firePoints[pointIndex];
+                    if (firePoint.ProfileId != profileId || firePoint.SlotId != profile.SlotId)
+                        continue;
+
+                    unitFirePoints.Add(new UnitWeaponFirePointState
+                    {
+                        SlotId = firePoint.SlotId,
+                        PointId = firePoint.PointId,
+                        LocalPosition = firePoint.LocalPosition
+                    });
+                }
+            }
         }
 
         private void ClearSimulation()
@@ -692,6 +809,7 @@ namespace ModernWarfareRTS.Presentation.Testing
                 _explosionEventQuery.Dispose();
                 _formationQuery.Dispose();
                 _catalogQuery.Dispose();
+                _weaponProfileCatalogQuery.Dispose();
                 _queriesCreated = false;
             }
         }
